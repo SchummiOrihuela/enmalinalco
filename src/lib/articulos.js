@@ -95,6 +95,10 @@ export const ARTICULOS = [
       'Después de años recibiendo visitantes, esta es la lista honesta: sin patrocinios, sin filtros, solo el sabor que de verdad vale el viaje.',
     excerpt:
       'Del mercado a los rincones de autor, una guía honesta de dónde comer en Malinalco: qué pedir, cuánto cuesta y para qué ocasión es cada lugar.',
+    resumen:
+      'Los 10 restaurantes que un local recomienda en Malinalco: Maíz Criollo (cocina de autor, $250–$300 por persona), Pancho Villa, Los Placeres, Casa Diablitos, Casa Valentina, Las Palomas, El Pochote, Terraza Xolo, Casa Colibrí y Caudillos. Hay opción para cada ocasión: cena especial, desayuno, comida 100% local, familia o cócteles. Lista honesta, sin patrocinios.',
+    fechaActualizadoISO: '2026-11-29',
+    fechaActualizadoDisplay: '29 de noviembre de 2026',
     fechaISO: '2026-05-12',
     fechaDisplay: '12 de mayo de 2026',
     autor: 'Equipo En Malinalco',
@@ -157,6 +161,10 @@ export const ARTICULOS = [
       'Del café de especialidad con baguette recién horneado a los chilaquiles con vista al cerro. Así empiezan las mañanas en el pueblo.',
     excerpt:
       'Seis lugares para desayunar en Malinalco, con precios, horarios y para qué es cada uno. Café de especialidad, desayunos con vista y sabor tradicional.',
+    resumen:
+      'Los 6 mejores lugares para desayunar en Malinalco son Casa Valentina ($120–$180), Casa Colibrí ($150–$220), Maíz Criollo ($200–$280), El Pochote ($90–$140), Las Palomas ($80–$120) y Terraza Xolo ($70–$110), en pesos por persona. Llega temprano el fin de semana, que es cuando más se llenan.',
+    fechaActualizadoISO: '2026-11-29',
+    fechaActualizadoDisplay: '29 de noviembre de 2026',
     fechaISO: '2026-05-15',
     fechaDisplay: '15 de mayo de 2026',
     autor: 'Equipo En Malinalco',
@@ -1292,6 +1300,10 @@ export const ARTICULOS = [
       'Entre el 31 de octubre y el 2 de noviembre, el Pueblo Mágico se llena de cempasúchil, ofrendas y veladoras. Esta es la guía para vivirlo con respeto y aprovecharlo al máximo.',
     excerpt:
       'Día de Muertos en Malinalco 2026 (31 de octubre al 2 de noviembre): ofrendas, panteón, altares, qué hacer, cuándo llegar y dónde hospedarte. Guía completa del Pueblo Mágico.',
+    resumen:
+      'Día de Muertos en Malinalco se vive del 31 de octubre al 2 de noviembre: ofrendas y altares por todo el pueblo, el panteón iluminado de noche, pan de muerto y chocolate. Los días más intensos son el 1 y el 2 de noviembre; llega el 31 de octubre o el 1 por la mañana y reserva hospedaje con anticipación.',
+    fechaActualizadoISO: '2026-11-29',
+    fechaActualizadoDisplay: '29 de noviembre de 2026',
     fechaISO: '2026-10-14',
     fechaDisplay: '14 de octubre de 2026',
     autor: 'Equipo En Malinalco',
@@ -1347,6 +1359,10 @@ export const ARTICULOS = [
       'Del 16 al 24 de diciembre llegan las posadas: piñatas, ponche, villancicos y el pueblo iluminado. Esta es la guía para vivir la Navidad en Malinalco como se debe.',
     excerpt:
       'Posadas navideñas y Navidad en Malinalco: cuándo son las posadas (16–24 de diciembre), qué hacer, tradiciones, clima y dónde hospedarte en diciembre. Guía del Pueblo Mágico.',
+    resumen:
+      'Las posadas en Malinalco son del 16 al 24 de diciembre: son nueve noches de piñatas, ponche caliente, villancicos y procesiones que recorren calles y barrios pidiendo posada. Además puedes pasear por el centro iluminado, comprar artesanía o escaparte al campo. Es temporada alta, así que reserva tu hospedaje con tiempo.',
+    fechaActualizadoISO: '2026-11-29',
+    fechaActualizadoDisplay: '29 de noviembre de 2026',
     fechaISO: '2026-10-14',
     fechaDisplay: '14 de octubre de 2026',
     autor: 'Equipo En Malinalco',
@@ -1464,6 +1480,10 @@ export const ARTICULOS = [
       'El clima templado-cálido del pueblo pide agua casi todo el año. Buenas noticias: sí hay dónde. Esta es la guía rápida de balnearios y albercas para un día en familia.',
     excerpt:
       'Sí, hay balnearios y albercas en Malinalco para un día de agua en familia. Estas son las opciones más conocidas, qué llevar y cómo elegir. Guía rápida del Pueblo Mágico.',
+    resumen:
+      'Sí, en Malinalco y sus alrededores hay varios balnearios y albercas: Cocos Rumberos, Balneario El Molino, AcuaPark La Virgen, Los Tulipanes y Los Cocodrilos, más opciones de camino a Chalma. Gracias al clima semicálido se disfrutan casi todo el año.',
+    fechaActualizadoISO: '2026-11-29',
+    fechaActualizadoDisplay: '29 de noviembre de 2026',
     fechaISO: '2026-10-14',
     fechaDisplay: '14 de octubre de 2026',
     autor: 'Equipo En Malinalco',
