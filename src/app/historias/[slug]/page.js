@@ -5,6 +5,7 @@ import BackToTop from '@/app/components/BackToTop'
 import TrackedLink from '@/app/components/TrackedLink'
 import { getArticulo, getTodosLosSlugs, ARTICULO_POR_SLUG } from '@/lib/articulos'
 import { CATEGORIA_POR_SLUG } from '@/lib/categorias'
+import { ORG_ID, AUTOR_ID, autorLd } from '@/lib/entidad'
 
 const SITE_URL = 'https://enmalinalco.com'
 
@@ -187,14 +188,12 @@ export default async function HistoriaPage({ params }) {
     description: a.excerpt,
     ...(a.imagen ? { image: [`${SITE_URL}${a.imagen}`] } : {}),
     datePublished: a.fechaISO,
-    dateModified: a.fechaISO,
-    author: { '@type': 'Organization', name: a.autor, url: SITE_URL },
-    publisher: {
-      '@type': 'Organization',
-      name: 'En Malinalco',
-      url: SITE_URL,
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon.svg` },
-    },
+    dateModified: a.fechaActualizadoISO || a.fechaISO,
+    // GEO: autor = persona real con experiencia local (E-E-A-T), ligada a la
+    // organización del grafo global (layout).
+    author: { ...autorLd, '@id': AUTOR_ID },
+    publisher: { '@id': ORG_ID, '@type': 'Organization', name: 'En Malinalco', url: SITE_URL },
+    about: { '@type': 'Place', name: 'Malinalco, Estado de México' },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     articleSection: a.categoria,
     inLanguage: 'es-MX',
@@ -240,6 +239,9 @@ export default async function HistoriaPage({ params }) {
         .art-title{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(32px,6vw,48px);font-weight:500;color:#F6F0E0;line-height:1.06}
         .art-sub{margin:16px 0 0;font-size:18px;line-height:1.55;color:rgba(242,237,227,.78)}
         .art-meta{display:flex;flex-wrap:wrap;gap:8px 14px;margin:20px 0 0;font-size:13px;color:rgba(242,237,227,.5)}
+        .art-tldr{margin:22px 0 0;padding:14px 18px;border-left:3px solid #C9A24B;background:rgba(201,162,75,.08);border-radius:8px}
+        .art-tldr-h{margin:0 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#C9A24B;font-weight:700}
+        .art-tldr-p{margin:0;font-size:16px;line-height:1.55;color:rgba(242,237,227,.9)}
         .art-meta span{display:inline-flex;align-items:center;gap:6px}
 
         .art-figure{margin:28px 0 8px}
@@ -347,6 +349,11 @@ export default async function HistoriaPage({ params }) {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
               <time dateTime={a.fechaISO}>{a.fechaDisplay}</time>
             </span>
+            {a.fechaActualizadoISO && a.fechaActualizadoISO !== a.fechaISO && (
+              <span>
+                Actualizado <time dateTime={a.fechaActualizadoISO}>{a.fechaActualizadoDisplay || a.fechaActualizadoISO}</time>
+              </span>
+            )}
             <span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
               {a.lectura} de lectura
@@ -359,6 +366,13 @@ export default async function HistoriaPage({ params }) {
             )}
           </div>
         </header>
+
+        {/* GEO: respuesta directa al inicio ("En corto"). Es el párrafo que
+            una IA puede citar tal cual; usa `resumen` o, si no hay, el excerpt. */}
+        <aside className="art-tldr" aria-label="En corto">
+          <p className="art-tldr-h">En corto</p>
+          <p className="art-tldr-p">{a.resumen || a.excerpt}</p>
+        </aside>
 
         {a.imagen && (
           <figure className="art-figure">

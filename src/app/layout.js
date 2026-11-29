@@ -1,5 +1,6 @@
 import "./globals.css";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { entidadGraphLd } from "@/lib/entidad";
 
 const SITE_URL = "https://enmalinalco.com";
 const TITLE = "En Malinalco — Guía del Pueblo Mágico";
@@ -54,6 +55,11 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
+        {/* GEO: entidad del sitio (Organización + autor + WebSite) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(entidadGraphLd) }}
+        />
         {children}
       </body>
       {process.env.NEXT_PUBLIC_GA_ID && (

@@ -26,6 +26,10 @@
 // - seoDescription  → (opcional) meta description con gancho (~150 caracteres).
 // - fechaISO        → para <time> y Schema (YYYY-MM-DD)
 // - fechaDisplay    → cómo se lee ("12 de mayo de 2026")
+// - fechaActualizadoISO / fechaActualizadoDisplay → (opcional, GEO) última
+//                     revisión; va a dateModified y se muestra "Actualizado".
+// - resumen         → (opcional, GEO) respuesta directa de 1–2 frases con datos
+//                     duros para la caja "En corto"; si falta, se usa excerpt.
 // - autor, lectura
 // - imagen, imagenAlt
 // - cuerpo[]        → bloques (ver renderer en historias/[slug]/page.js):
