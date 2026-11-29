@@ -90,3 +90,11 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   de diciembre (PR #68, nov 2026). Medir su CTR en diciembre; no re-titular de nuevo.
 - Oportunidades SEO aún sin trabajar: `zona-arqueologica`, `chalma-desde-malinalco`
   (problema de posición ~12, necesita enlaces internos, no re-título).
+
+## GEO (nov 2026)
+- `/llms.txt` (`src/app/llms.txt/route.js`) se genera desde `ARTICULOS` + `CATEGORIAS`.
+- `robots.js` permite explícitamente bots de IA (GPTBot, PerplexityBot, ClaudeBot, Google-Extended…).
+- Entidad única en `src/lib/entidad.js` (Organization + Person autor + WebSite) → JSON-LD en `layout.js`
+  y autor de cada historia. `SAME_AS` vacío: llenar con IG/FB/Google Business confirmados.
+- Historias: caja "En corto" (campo opcional `resumen`, fallback `excerpt`) y `fechaActualizadoISO`
+  → `dateModified` + "Actualizado" visible.
