@@ -177,7 +177,7 @@ const VS_GOOGLE = [
 function exportarReporte({ negocio, tier, lectura, acciones, avisos, salud, tasa, ranking, roi, oportunidad, meta, recosPorRed, mom, fase2 }) {
   const fecha = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
   const planName = tier === 3 ? 'Ocēlōtl' : tier === 2 ? 'Cuāuhtli' : 'Malinalli'
-  const sec = (t) => `<h3 style="color:#B98A16;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid #E4D7B4">${t}</h3>`
+  const sec = (t, nueva = false) => `<h3 style="${nueva ? 'break-before:page;page-break-before:always;padding-top:14mm;' : ''}break-after:avoid;page-break-after:avoid;color:#B98A16;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid #E4D7B4">${t}</h3>`
   const kpi = (l, v, c = '#1C3B28') => `<div style="flex:1 1 150px;min-width:140px;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;background:#FBF7EA"><div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8A7A4F;font-weight:700">${l}</div><div style="font-family:Georgia,serif;font-size:24px;color:${c};font-weight:700;margin-top:2px">${v}</div></div>`
   const vp = mom && mom.vistas.pct !== null ? mom.vistas.pct : null
   const kpis = [
@@ -205,7 +205,7 @@ function exportarReporte({ negocio, tier, lectura, acciones, avisos, salud, tasa
   const redLabels = { instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', ficha: 'Tu ficha', contenido: 'Contenido' }
   let recosHtml = ''
   if (recosPorRed && Object.keys(recosPorRed).some((k) => recosPorRed[k]?.length)) {
-    recosHtml = sec('Recomendaciones por red')
+    recosHtml = sec('Recomendaciones por red', true)
     for (const red of Object.keys(recosPorRed)) {
       const items = (recosPorRed[red] || []).slice(0, 2)
       if (!items.length) continue
@@ -220,7 +220,7 @@ function exportarReporte({ negocio, tier, lectura, acciones, avisos, salud, tasa
     if (fase2.atribucion && fase2.atribucion.length) fase2Html += sec('Qué historias y eventos te traen clientes') + fase2.atribucion.slice(0, 8).map((a) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#2A2016;margin:4px 0"><span>${a.tipo === 'historia' ? '📖' : a.tipo === 'evento' ? '🎟️' : '🔗'} <strong>${a.slug || a.ref}</strong></span><span style="white-space:nowrap;opacity:.8">${a.vistas} vistas · ${a.contactos} contactos</span></div>`).join('')
   }
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ojo de Jaguar — ${negocio || 'Mi negocio'}</title>
-  <style>@page{margin:14mm}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}h3,ol,div,li{page-break-inside:avoid}</style></head>
+  <style>@page{margin:0}html{background:#F6F0E0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}h3,ol,div,li{page-break-inside:avoid}</style></head>
   <body style="margin:0;background:#F6F0E0;font-family:Arial,Helvetica,sans-serif;color:#2A2016">
     <div style="max-width:720px;margin:0 auto;padding:36px 28px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
