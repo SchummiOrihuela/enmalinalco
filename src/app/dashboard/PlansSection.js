@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PLANS } from '@/lib/plans'
 import OjoJaguar from '@/app/components/OjoJaguar'
 
@@ -31,6 +31,16 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
   // Sin pago, el negocio no tiene plan activo aunque la columna `plan`
   // traiga el valor por defecto (malinalli).
   const activePlan = isActive ? currentPlan : null
+
+  // Plan que eligió en la portada (antes del login): lo destacamos.
+  const [elegido, setElegido] = useState(null)
+  useEffect(() => {
+    if (activePlan) return
+    try {
+      const k = localStorage.getItem('em_plan_elegido')
+      if (k && PLANS[k]) setElegido(k) // eslint-disable-line react-hooks/set-state-in-effect
+    } catch { /* modo privado */ }
+  }, [activePlan])
 
   async function handleSubscribe(tier) {
     if (loading) return
@@ -78,13 +88,19 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
                 fontSize: '18px',
                 letterSpacing: '0.01em',
                 color: 'var(--oro)',
-              }}>Sin plan activo</strong>. Elige el que mejor le quede a tu negocio.</>}
+              }}>Sin plan activo</strong>. Tu ficha se publica en cuanto activas uno.</>}
       </p>
+      {elegido && (
+        <p style={{ fontSize: '14px', margin: '-10px 0 20px', padding: '10px 14px', borderRadius: '10px', background: 'rgba(220,178,74,0.16)', color: 'var(--ink)' }}>
+          En la portada elegiste <strong>{PLANS[elegido].name}</strong>. Lo marcamos abajo; puedes cambiarlo si otro te queda mejor.
+        </p>
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', alignItems: 'stretch' }}>
         {ORDER.map((tier) => {
           const p = PLANS[tier]
-          const isCurrent = activePlan === tier
+          const isActivo = activePlan === tier
+          const isCurrent = isActivo || (!activePlan && elegido === tier)
           const isHover = hovered === tier
           return (
             <div key={tier}
@@ -112,7 +128,7 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
             }}>
               {/* Cinta de estado (solo el plan activo la lleva; así las 3 alinean) */}
               {isCurrent && (
-                <span style={ribbon('var(--oro)', 'var(--ink)')}>Tu plan actual</span>
+                <span style={ribbon('var(--oro)', 'var(--ink)')}>{activePlan ? 'Tu plan actual' : 'Tu elección'}</span>
               )}
 
               {/* Nombre */}
@@ -167,24 +183,25 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
               {/* Botón (anclado abajo para alinear alturas) */}
               <button
                 onClick={() => handleSubscribe(tier)}
-                disabled={loading !== null || isCurrent}
+                disabled={loading !== null || isActivo}
                 style={{
                   marginTop: 'auto',
                   width: '100%',
                   padding: '12px',
                   borderRadius: '9999px',
-                  border: isCurrent ? '1.5px solid var(--oro)' : 'none',
-                  background: isCurrent ? 'transparent' : 'var(--ink)',
-                  color: isCurrent ? 'var(--oro)' : 'var(--parch)',
+                  border: isActivo ? '1.5px solid var(--oro)' : 'none',
+                  background: isActivo ? 'transparent' : 'var(--ink)',
+                  color: isActivo ? 'var(--oro)' : 'var(--parch)',
                   fontSize: '14px',
                   fontWeight: 600,
                   fontFamily: 'inherit',
-                  cursor: isCurrent ? 'default' : 'pointer',
+                  cursor: isActivo ? 'default' : 'pointer',
                   opacity: loading === tier ? 0.6 : 1,
                 }}
               >
-                {isCurrent ? '✓ Plan activo'
+                {isActivo ? '✓ Plan activo'
                   : loading === tier ? 'Cargando…'
+                  : isCurrent ? `Activar ${p.name} →`
                   : 'Elegir este plan'}
               </button>
             </div>

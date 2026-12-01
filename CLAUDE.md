@@ -98,3 +98,23 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   y autor de cada historia. `SAME_AS` vacío: llenar con IG/FB/Google Business confirmados.
 - Historias: caja "En corto" (campo opcional `resumen`, fallback `excerpt`) y `fechaActualizadoISO`
   → `dateModified` + "Actualizado" visible.
+
+## Arranque del dueño y categorías (dic 2026, PR #87)
+- **Guía de arranque** `dashboard/OnboardingChecklist.js`: 5 pasos (datos → WhatsApp+ubicación → fotos →
+  horario → activar plan) + aviso "tu ficha aún no es visible" mientras `is_active` sea false.
+  Anclas `#sec-negocio/#sec-contacto/#sec-fotos/#sec-horario/#planes`.
+- **Plan elegido en la portada** viaja en `localStorage.em_plan_elegido` (+ `/login?plan=`). NO se pasa
+  por `emailRedirectTo` (riesgo de romper el magic link si la URL no está en la allowlist de Supabase).
+- **Slug** se genera solo del nombre (editable con "Cambiar"); errores de BD traducidos (`mensajeAmigable`).
+- **Insignias públicas**: Cuāuhtli "Recomendado", Ocēlōtl "Destacado". El nombre del plan NUNCA es público.
+- **Contadores del hero VIVOS** vía rpc pública `hero_stats()` (SECURITY DEFINER, solo agregados:
+  negocios visibles, visitas `kind='view'` 30 días, nº reseñas y promedio). Visibles sin animación ni espera.
+- Header del landing: fondo verde nítido también sobre el hero (antes se perdía en laptop).
+- **Nunca títulos GRITADOS**: `src/lib/texto.js` (`nombreBonito`, `textoBonito`) se aplica al guardar
+  (BusinessForm) y al mostrar (ficha, directorio). Solo actúa si el texto es >60% mayúsculas.
+- **15 categorías** en `src/lib/categorias.js` (nuevas: Bares y mezcal, Bodas y eventos, Mercado y alimentos;
+  renombradas con `alias`: Ecoturismo→Experiencias y tours, Ropa y Accesorios→Ropa y Calzado,
+  Veterinarias→Mascotas). Los **slugs no cambian** al renombrar: usa SIEMPRE `slugDeCategoria(nombre)`,
+  nunca `toSlug(b.category)`.
+- Columna **`businesses.giro`** (texto ≤40, opcional): "Carnicería · Mercado y alimentos". Alimenta el buscador.
+- Buscador: coincidencia exacta de sinónimo antes que la parcial ("barbería" no debe caer en "bar").

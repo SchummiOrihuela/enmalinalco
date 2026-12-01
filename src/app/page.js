@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { CATEGORIAS, buscarCategoria } from "@/lib/categorias";
+import { CATEGORIAS, buscarCategoria, slugDeCategoria } from "@/lib/categorias";
 import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
 
@@ -26,6 +26,38 @@ const PILLS = CATEGORIAS.map((c) => `
       </button>`).join('');
 
 const STYLE = `
+.hero-owner{display:inline-block;margin-top:14px;font-size:14px;color:rgba(242,237,227,.85);text-decoration:none}
+.hero-owner strong{color:#DCB24A}
+.hero-owner:hover strong{text-decoration:underline}
+.live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:24px}
+.live-card{display:block;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;background:rgba(242,237,227,.04);border:1px solid rgba(242,237,227,.12);transition:transform .25s,border-color .25s}
+.live-card:hover{transform:translateY(-3px);border-color:rgba(220,178,74,.55)}
+.live-card img,.live-ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:rgba(242,237,227,.06)}
+.live-body{padding:14px 16px}
+.live-cat{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#DCB24A}
+.live-name{font-family:var(--display);font-size:22px;margin-top:4px}
+.oj-demo{margin-top:28px;border:1px solid rgba(220,178,74,.35);border-radius:18px;padding:22px;background:rgba(242,237,227,.03);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.oj-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.oj-biz{font-family:var(--display);font-size:24px}
+.oj-per{font-size:13px;opacity:.65}
+.oj-tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px dashed rgba(220,178,74,.6);color:#DCB24A}
+.oj-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.oj-kpi,.oj-card{background:rgba(242,237,227,.04);border:1px solid rgba(242,237,227,.1);border-radius:12px;padding:14px}
+.oj-v{font-family:var(--display);font-size:34px;line-height:1}
+.oj-v small{font-size:16px;opacity:.6}
+.oj-l{font-size:13px;opacity:.75;margin-top:6px}
+.oj-d{font-size:12px;margin-top:6px;opacity:.7}
+.oj-d.up{color:#7FC28B;opacity:1}
+.oj-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.oj-h{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#DCB24A;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.oj-card p{font-size:14px;line-height:1.55;margin:0}
+.oj-bars{display:flex;align-items:flex-end;gap:6px;height:60px;margin-bottom:4px}
+.oj-bars span{flex:1;background:linear-gradient(180deg,#E7C86A,#DCB24A);border-radius:4px 4px 0 0}
+.oj-ax{display:flex;justify-content:space-between;font-size:11px;opacity:.55;margin-bottom:8px}
+.oj-geo{list-style:none;padding:0;margin:0;font-size:14px}
+.oj-geo li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(242,237,227,.08)}
+.live-all{display:inline-block;margin-top:22px;color:#DCB24A;font-weight:600;text-decoration:none}
+
 /* ═══════════════════════════════════════════
    DESIGN TOKENS
    Palette: Pergamino · Selva · Terracota · Oro
@@ -156,7 +188,7 @@ header.scrolled{
   transition:color var(--dur);
 }
 .logo-name em{color:var(--verde-lt);font-style:italic;font-weight:600}
-.on-hero header:not(.scrolled){background:linear-gradient(to bottom,rgba(18,20,15,.66),rgba(18,20,15,0))}
+.on-hero header:not(.scrolled){background:rgba(28,44,30,.92);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 4px 24px rgba(0,0,0,.18)}
 .on-hero header:not(.scrolled) .logo-name{color:#F2EDE3}
 .on-hero header:not(.scrolled) .logo-name em{color:var(--verde-lt)}
 
@@ -267,8 +299,7 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 
 .hero-stats{display:flex;flex-wrap:wrap;gap:var(--s10);
   padding-top:var(--s8);border-top:1px solid rgba(242,237,227,.1);
-  opacity:0;transform:translateY(14px);
-  transition:opacity .8s ease .82s,transform .8s var(--ease) .82s}
+}
 .hero-stats.in{opacity:1;transform:translateY(0)}
 .hstat-val{font-family:'Fraunces',var(--display);font-size:clamp(1.6rem,1.3rem + 1.5vw,2.8rem);
   font-weight:500;color:#F2EDE3;line-height:1;display:flex;align-items:baseline;gap:.05em;font-variant-numeric:lining-nums}
@@ -526,6 +557,9 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .plan-amt{font-family:'Fraunces',var(--display);font-size:1.7rem;font-weight:500;
   color:#F2EDE3;white-space:nowrap;font-variant-numeric:lining-nums}
 .plan-per{font-size:var(--t-2xs);color:rgba(242,237,227,.3)}
+.plan-cta{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(242,237,227,.08);border:1px solid rgba(242,237,227,.22);color:#F6F0E0}
+.pcrd.star .plan-cta{background:linear-gradient(180deg,#E7C86A,#DCB24A);color:#25201A;border-color:transparent}
+.pcrd:hover .plan-cta{border-color:rgba(220,178,74,.6)}
 .plan-arrow{width:28px;height:28px;border-radius:50%;
   border:1px solid rgba(242,237,227,.12);
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -893,7 +927,7 @@ const MARKUP = `<!-- Progress bar -->
     </a>
 
     <nav class="dnav" aria-label="Navegación principal">
-      <a href="#categorias">Directorio</a>
+      <a href="/directorio">Directorio</a>
       <a href="/mapa">Mapa</a>
       <a href="#destacados">Destacados</a>
       <a href="#negocios">Para negocios</a>
@@ -915,7 +949,7 @@ const MARKUP = `<!-- Progress bar -->
 
 <!-- Mobile nav -->
 <nav class="mnav" id="mnav" aria-label="Menú móvil">
-  <a href="#categorias">Directorio <span>→</span></a>
+  <a href="/directorio">Directorio <span>→</span></a>
   <a href="/mapa">Mapa <span>→</span></a>
   <a href="#destacados">Destacados <span>→</span></a>
   <a href="#negocios">Para negocios <span>→</span></a>
@@ -950,7 +984,7 @@ const MARKUP = `<!-- Progress bar -->
     </p>
 
     <div class="hero-btns" id="hbtns">
-      <a href="#categorias" class="btn-h-p">
+      <a href="/directorio" class="btn-h-p">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         Explorar el directorio
       </a>
@@ -959,23 +993,24 @@ const MARKUP = `<!-- Progress bar -->
         Historias del pueblo
       </a>
     </div>
+    <a href="#negocios" class="hero-owner">¿Tienes un negocio en Malinalco? <strong>Regístralo aquí →</strong></a>
 
-    <div class="hero-stats" id="hstats">
+    <div class="hero-stats" id="hstats" aria-live="polite">
       <div class="hstat">
-        <div class="hstat-val"><span data-count="3">0</span></div>
-        <div class="hstat-lbl">Negocios registrados</div>
+        <div class="hstat-val" id="hs-negocios">·</div>
+        <div class="hstat-lbl">Negocios en el directorio</div>
       </div>
       <div class="hstat">
-        <div class="hstat-val"><span data-count="12">0</span></div>
+        <div class="hstat-val">${CATEGORIAS.length}</div>
         <div class="hstat-lbl">Categorías</div>
       </div>
       <div class="hstat">
-        <div class="hstat-val"><span data-count="54">0</span></div>
-        <div class="hstat-lbl">Visitas al mes</div>
+        <div class="hstat-val" id="hs-visitas">·</div>
+        <div class="hstat-lbl">Visitas en 30 días</div>
       </div>
-      <div class="hstat">
-        <div class="hstat-val"><span data-count="4" data-decimal="8">0</span><sup>/5</sup></div>
-        <div class="hstat-lbl">Calificación promedio</div>
+      <div class="hstat" id="hs-cal-box">
+        <div class="hstat-val"><span id="hs-cal">·</span><sup>/5</sup></div>
+        <div class="hstat-lbl" id="hs-cal-lbl">Calificación promedio</div>
       </div>
     </div>
   </div>
@@ -1028,6 +1063,16 @@ const MARKUP = `<!-- Progress bar -->
   <div class="cat-scroller-wrap inner" id="cat-wrap" style="padding-right:0;max-width:none">
     <div class="cat-scroll" id="cat-scroll" role="list" aria-label="Categorías del directorio">${CAT_CARDS}
     </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ YA EN EL DIRECTORIO ═══════════════════════ -->
+<section class="sec live-sec" id="en-directorio" hidden>
+  <div class="inner">
+    <p class="eyebrow">Ya en el directorio</p>
+    <h2 class="sec-h">Negocios <em>reales</em>, listos para atenderte</h2>
+    <div class="live-grid" id="live-grid"></div>
+    <a href="/directorio" class="live-all">Ver todo el directorio →</a>
   </div>
 </section>
 
@@ -1204,6 +1249,7 @@ const MARKUP = `<!-- Progress bar -->
           <div class="plan-amt">$99</div>
           <div class="plan-per">/mes MXN</div>
         </div>
+        <span class="plan-cta">Elegir Malinalli →</span>
       </div>
 
       <div class="pcrd star" tabindex="0" data-tier="cuauhtli">
@@ -1224,6 +1270,7 @@ const MARKUP = `<!-- Progress bar -->
           <div class="plan-amt">$249</div>
           <div class="plan-per">/mes MXN</div>
         </div>
+        <span class="plan-cta">Elegir Cuāuhtli →</span>
       </div>
 
       <div class="pcrd" tabindex="0" data-tier="ocelotl">
@@ -1243,6 +1290,7 @@ const MARKUP = `<!-- Progress bar -->
           <div class="plan-amt">$449</div>
           <div class="plan-per">/mes MXN</div>
         </div>
+        <span class="plan-cta">Elegir Ocēlōtl →</span>
       </div>
 
       <p style="font-size:var(--t-sm);color:rgba(242,237,227,.6);text-align:center;margin-top:var(--s3);letter-spacing:.01em">
@@ -1460,6 +1508,55 @@ const MARKUP = `<!-- Progress bar -->
   </div>
 </section>
 
+<!-- ═══════════════════════ OJO DE JAGUAR · EJEMPLO ═══════════════════════ -->
+<section class="sec oj-sec" id="ojo-ejemplo">
+  <div class="inner">
+    <p class="eyebrow rv">Ojo de Jaguar · así se ve tu reporte</p>
+    <h2 class="sec-h rv rv-d1">No solo apareces. <em>Sabes qué hacer</em> para vender más.</h2>
+    <p class="sec-p rv rv-d2">Cada mes tu panel te dice cuánta gente te vio, cuántos te escribieron, cuánto vale eso en pesos y qué hacer la próxima semana. Nadie más en el pueblo lo tiene.</p>
+
+    <div class="oj-demo rv">
+      <div class="oj-top">
+        <div><div class="oj-biz">Papelería La Bugambilia</div><div class="oj-per">Reporte de noviembre · Tiendas</div></div>
+        <span class="oj-tag">Ejemplo con números de muestra</span>
+      </div>
+
+      <div class="oj-kpis">
+        <div class="oj-kpi"><div class="oj-v">212</div><div class="oj-l">Vistas a tu ficha</div><div class="oj-d up">▲ 38% vs. octubre</div></div>
+        <div class="oj-kpi"><div class="oj-v">23</div><div class="oj-l">Contactos por WhatsApp</div><div class="oj-d up">Tasa de contacto 10.8%</div></div>
+        <div class="oj-kpi"><div class="oj-v">86<small>/100</small></div><div class="oj-l">Salud de tu ficha</div><div class="oj-d">Falta: horario de domingo</div></div>
+        <div class="oj-kpi"><div class="oj-v">Top 3</div><div class="oj-l">En tu categoría</div><div class="oj-d up">Subiste 2 lugares</div></div>
+      </div>
+
+      <div class="oj-row">
+        <div class="oj-card">
+          <div class="oj-h">Tu mensualidad, en perspectiva</div>
+          <p>23 contactos × ticket promedio de $180 ≈ <strong>$4,140 en ventas posibles</strong>. Tu plan cuesta $249: cada peso invertido regresa ~16.</p>
+        </div>
+        <div class="oj-card">
+          <div class="oj-h">¿A qué hora te buscan?</div>
+          <div class="oj-bars" aria-hidden="true">
+            <span style="height:20%"></span><span style="height:35%"></span><span style="height:70%"></span><span style="height:100%"></span><span style="height:80%"></span><span style="height:45%"></span><span style="height:25%"></span>
+          </div>
+          <div class="oj-ax"><span>8am</span><span>2pm</span><span>8pm</span></div>
+          <p>Pico entre <strong>1 y 4 pm</strong>, sobre todo sábados.</p>
+        </div>
+        <div class="oj-card">
+          <div class="oj-h">¿De dónde vienen?</div>
+          <ul class="oj-geo"><li>Estado de México <b>48%</b></li><li>Ciudad de México <b>31%</b></li><li>Morelos <b>12%</b></li></ul>
+        </div>
+      </div>
+
+      <div class="oj-card oj-cons">
+        <div class="oj-h">${ojoJaguarSVG(16, 'ojdemo')} Tu consultor dice</div>
+        <p>“Tus visitas suben en fin de semana pero el domingo apareces <em>sin horario</em> y la gente no se arriesga. Agrega tu horario dominical y una foto de la temporada escolar: con eso apuntamos a 30 contactos en diciembre.”</p>
+      </div>
+    </div>
+
+    <a href="#negocios" class="live-all">Quiero mi reporte → ver planes</a>
+  </div>
+</section>
+
 <!-- ═══════════════════════ FAQ ═══════════════════════ -->
 <section class="sec faq-sec" id="faq">
   <div class="inner">
@@ -1529,7 +1626,7 @@ const MARKUP = `<!-- Progress bar -->
         <summary>¿Dónde comer y hospedarse en Malinalco?
           <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </summary>
-        <div class="faq-a">Hay desde fondas del mercado y trucha fresca hasta restaurantes con vista, y opciones de hospedaje que van de hoteles boutique a casas y cabañas entre montañas. En nuestro <a href="#categorias">directorio</a> encuentras lugares elegidos por locales, con fotos, contacto y ubicación.</div>
+        <div class="faq-a">Hay desde fondas del mercado y trucha fresca hasta restaurantes con vista, y opciones de hospedaje que van de hoteles boutique a casas y cabañas entre montañas. En nuestro <a href="/directorio">directorio</a> encuentras lugares elegidos por locales, con fotos, contacto y ubicación.</div>
       </details>
 
       <details class="faq-item">
@@ -1596,8 +1693,8 @@ const MARKUP = `<!-- Progress bar -->
         <h5>Directorio</h5>
         <a href="/categoria/restaurantes">Restaurantes</a>
         <a href="/categoria/hospedaje">Hospedaje</a>
-        <a href="/categoria/ecoturismo-aventura">Ecoturismo</a>
-        <a href="/categoria/cultura-turismo">Cultura</a>
+        <a href="/categoria/ecoturismo">Ecoturismo</a>
+        <a href="/categoria/cultura">Cultura</a>
       </div>
 
       <div class="ft-col">
@@ -1710,10 +1807,10 @@ export default function Home() {
           setTimeout(() => hh1   && hh1.classList.add('in'),  180);
           setTimeout(() => hsub  && hsub.classList.add('in'),  520);
           setTimeout(() => hbtns && hbtns.classList.add('in'), 660);
-          setTimeout(() => hstats && hstats.classList.add('in'), 840);
+          setTimeout(() => hstats && hstats.classList.add('in'), 250);
         }
-        if (document.readyState === 'complete') { runHeroAnim(); }
-        else { window.addEventListener('load', runHeroAnim); }
+        // Sin esperar a que cargue la foto del hero (en laptop tardaba segundos).
+        runHeroAnim();
       
         /* Custom cursor */
         const cdot  = document.getElementById('cdot');
@@ -1765,7 +1862,8 @@ export default function Home() {
           const decVal = isDecimal ? parseFloat(el.dataset.decimal) : 0;
           const fullTarget = isDecimal ? parseFloat(target + '.' + el.dataset.decimal) : target;
           const suffix = el.dataset.suffix || '';
-          const dur = 2000;
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const dur = 1400;
           const start = performance.now();
           const step = (now) => {
             const pct = Math.min((now - start) / dur, 1);
@@ -1817,15 +1915,80 @@ export default function Home() {
           });
         }
 
+        // ── Números vivos del hero (agregados públicos del pueblo) ──
+        (async () => {
+          try {
+            const { data } = await createClient().rpc('hero_stats');
+            if (!data) return;
+            const fmt = (n) => Number(n || 0).toLocaleString('es-MX');
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            set('hs-negocios', fmt(data.negocios));
+            set('hs-visitas', fmt(data.visitas_30d));
+            if (data.resenas > 0 && data.calificacion != null) {
+              set('hs-cal', Number(data.calificacion).toFixed(1));
+              set('hs-cal-lbl', 'Calificación · ' + data.resenas + (data.resenas === 1 ? ' reseña' : ' reseñas'));
+            } else {
+              const box = document.getElementById('hs-cal-box'); if (box) box.hidden = true;
+            }
+          } catch (e) { /* sin red: se quedan los puntos */ }
+        })();
+
+        // ── Fichas reales en portada: el visitante ve el directorio vivo ──
+        (async () => {
+          const grid = document.getElementById('live-grid');
+          const sec = document.getElementById('en-directorio');
+          if (!grid || !sec) return;
+          try {
+            const supabase = createClient();
+            const nowIso = new Date().toISOString();
+            const { data: todos } = await supabase.from('businesses')
+              .select('id,name,slug,category,giro,plan')
+              .or('is_active.eq.true,grace_until.gt.' + nowIso);
+            if (!todos || !todos.length) return;
+            const biz = todos.slice(0, 6);
+
+            // Mosaico: primero categorías con negocios; las vacías al final como "Disponible".
+            const porCat = {};
+            for (const b of todos) { const k = slugDeCategoria(b.category); porCat[k] = (porCat[k] || 0) + 1; }
+            const scroller = document.getElementById('cat-scroll');
+            if (scroller) {
+              const cards = [...scroller.querySelectorAll('a.ccard')];
+              const slugOf = (a) => a.getAttribute('href').split('/').pop();
+              cards.sort((x, y) => (porCat[slugOf(y)] || 0) - (porCat[slugOf(x)] || 0));
+              cards.forEach((a, i) => {
+                a.classList.toggle('ccard-wide', i === 0);
+                const n = porCat[slugOf(a)] || 0;
+                const hint = a.querySelector('.ccard-n');
+                if (hint && !n) hint.textContent = 'Disponible · sé el primero';
+                else if (hint) hint.textContent = n + (n === 1 ? ' negocio' : ' negocios');
+                scroller.appendChild(a);
+              });
+            }
+            const { data: photos } = await supabase.from('business_photos')
+              .select('business_id,url,sort_order,is_primary')
+              .in('business_id', biz.map((b) => b.id))
+              .order('is_primary', { ascending: false }).order('sort_order');
+            const foto = {};
+            for (const ph of photos || []) if (!foto[ph.business_id]) foto[ph.business_id] = ph.url;
+            const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+            grid.innerHTML = biz.map((b) => `
+              <a class="live-card" href="/negocio/${encodeURIComponent(b.slug)}">
+                ${foto[b.id] ? `<img src="${esc(foto[b.id])}" alt="${esc(b.name)}" loading="lazy">` : '<div class="live-ph"></div>'}
+                <div class="live-body"><div class="live-cat">${esc(b.giro || b.category)}</div><div class="live-name">${esc(b.name)}</div></div>
+              </a>`).join('');
+            sec.hidden = false;
+          } catch (e) { /* sin red: la sección se queda oculta */ }
+        })();
+
         // ── Buscador: mapea lo que escribe el cliente (o sinónimos) a su categoría ──
         const sInput = document.querySelector('.sbar input[type="search"]');
         const sBtn = document.querySelector('.sbar .sbtn');
         const irACategoria = (texto) => {
           const cat = buscarCategoria(texto);
           if (cat) { window.location.href = '/categoria/' + cat.slug; return true; }
-          // Sin coincidencia: llevamos al cliente al listado de categorías.
-          const cats = document.getElementById('categorias');
-          if (cats) cats.scrollIntoView({ behavior: 'smooth' });
+          // Sin categoría: buscamos negocios por nombre/servicio en el directorio.
+          const t = (texto || '').trim();
+          window.location.href = t ? '/directorio?q=' + encodeURIComponent(t) : '/directorio';
           return false;
         };
         if (sInput) {
@@ -1850,9 +2013,14 @@ export default function Home() {
         // ── pcards del landing → llevan al registro/login (Patrón A) ──
         document.querySelectorAll('.pcrd[data-tier]').forEach(card => {
           card.style.cursor = 'pointer';
-          card.addEventListener('click', () => {
-            window.location.href = '/login';
-          });
+          const elegir = () => {
+            // Recordamos el plan para destacarlo en el panel tras el login.
+            try { localStorage.setItem('em_plan_elegido', card.dataset.tier); } catch (e) { /* modo privado */ }
+            window.location.href = '/login?plan=' + card.dataset.tier;
+          };
+          card.setAttribute('role', 'link');
+          card.addEventListener('click', elegir);
+          card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
         });
 
         // ── Modal "¿Cómo funciona?" ──

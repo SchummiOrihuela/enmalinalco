@@ -1,10 +1,9 @@
 import { createClient } from '@/lib/supabaseServer'
 import Link from 'next/link'
 import PublicShell from '@/app/components/PublicShell'
-import { CATEGORIAS } from '@/lib/categorias'
+import { CATEGORIAS, slugDeCategoria } from '@/lib/categorias'
 import { getPriority } from '@/lib/plans'
 import { applyVisible } from '@/lib/visibility'
-import { toSlug } from '@/lib/slug'
 import { estadoHorario } from '@/lib/hours'
 import MapShell from './MapShell'
 
@@ -70,7 +69,7 @@ export default async function MapaPage() {
       name: b.name,
       slug: b.slug,
       category: b.category || '',
-      categorySlug: toSlug(b.category || ''),
+      categorySlug: slugDeCategoria(b.category || ''),
       lat: Number(b.lat),
       lng: Number(b.lng),
       photo: firstPhoto[b.id] || null,

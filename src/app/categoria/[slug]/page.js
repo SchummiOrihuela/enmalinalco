@@ -1,14 +1,14 @@
 import { createClient } from '@/lib/supabaseServer'
-import { toSlug } from '@/lib/slug'
 import Link from 'next/link'
 import { getPriority, getBadge } from '@/lib/plans'
-import { CATEGORIA_POR_SLUG } from '@/lib/categorias'
+import { CATEGORIA_POR_SLUG, slugDeCategoria } from '@/lib/categorias'
 import PublicShell from '@/app/components/PublicShell'
 import { BrandTile } from '@/app/components/BrandIcon'
 import { applyVisible } from '@/lib/visibility'
 import OpenBadge from '@/app/components/OpenBadge'
 import TrackedLink from '@/app/components/TrackedLink'
 import { estadoHorario } from '@/lib/hours'
+import { ARTICULOS } from '@/lib/articulos'
 
 // Siempre renderizar en el servidor con datos frescos (sin caché estática).
 // Evita que fotos/negocios recién publicados aparezcan solo en unos dispositivos.
@@ -57,7 +57,7 @@ export default async function CategoriaPage({ params }) {
     supabase.from('businesses').select('*')
   )
 
-  const businesses = (all || []).filter((b) => toSlug(b.category) === slug)
+  const businesses = (all || []).filter((b) => slugDeCategoria(b.category) === slug)
     .sort((a, b) => getPriority(b.plan) - getPriority(a.plan))
 
   // Primera foto de cada negocio (la de menor sort_order) para la miniatura
@@ -187,9 +187,11 @@ export default async function CategoriaPage({ params }) {
           {meta.descripcion}
         </p>
       )}
-      <p style={{ color: '#DCB24A', margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: '0.04em' }}>
-        {businesses.length} {businesses.length === 1 ? 'negocio' : 'negocios'}
-      </p>
+      {businesses.length > 0 && (
+        <p style={{ color: '#DCB24A', margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: '0.04em' }}>
+          {businesses.length} {businesses.length === 1 ? 'negocio' : 'negocios'}
+        </p>
+      )}
 
       {/* CTA de reserva directa: solo en Hospedaje (alta intención de compra).
           El enlace lleva UTMs para que GA4 atribuya las visitas a canteraycalma.com. */}
@@ -213,11 +215,39 @@ export default async function CategoriaPage({ params }) {
         </div>
       )}
 
-      {businesses.length === 0 && (
-        <p style={{ color: 'rgba(242,237,227,.5)', marginTop: 24 }}>
-          Aún no hay negocios en esta categoría. Vuelve pronto.
-        </p>
-      )}
+      {businesses.length === 0 && (() => {
+        // Categoría vacía: nunca un callejón sin salida. Al turista le damos
+        // las historias del tema; al dueño, la invitación a ser el primero.
+        const guias = ARTICULOS.filter((a) => a.categoriaDirSlug === slug).slice(0, 3)
+        return (
+          <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {guias.length > 0 && (
+              <div>
+                <p style={{ color: 'rgba(242,237,227,.75)', margin: '0 0 12px' }}>
+                  Mientras sumamos negocios aquí, estas guías escritas por locales te ayudan a decidir:
+                </p>
+                {guias.map((a) => (
+                  <Link key={a.slug} href={`/historias/${a.slug}`} style={{
+                    display: 'block', padding: '14px 16px', marginBottom: 10, borderRadius: 12,
+                    border: '1px solid rgba(242,237,227,.14)', color: '#F6F0E0', textDecoration: 'none',
+                  }}>
+                    <span style={{ fontSize: 11, letterSpacing: '.1em', textTransform: 'uppercase', color: '#DCB24A' }}>{a.categoria}</span>
+                    <span style={{ display: 'block', marginTop: 4, fontWeight: 600 }}>{a.titulo} →</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+            <div style={{ padding: '16px 18px', borderRadius: 12, border: '1px dashed rgba(220,178,74,.5)', background: 'rgba(220,178,74,.06)' }}>
+              <strong style={{ color: '#F6F0E0' }}>¿Tienes un negocio de este giro en Malinalco?</strong>
+              <p style={{ color: 'rgba(242,237,227,.75)', margin: '6px 0 10px', lineHeight: 1.5 }}>
+                Esta categoría está libre: sé el primero que ven los visitantes cuando buscan aquí.
+              </p>
+              <Link href="/#negocios" style={{ color: '#DCB24A', fontWeight: 700, textDecoration: 'none' }}>Registra tu negocio →</Link>
+            </div>
+            <Link href="/directorio" style={{ color: 'rgba(242,237,227,.7)', fontSize: 14 }}>Ver todo el directorio</Link>
+          </div>
+        )
+      })()}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 24 }}>
         {businesses.map((b) => (
@@ -229,6 +259,7 @@ export default async function CategoriaPage({ params }) {
                   {getBadge(b.plan)}
                 </span>
               )}
+              {b.giro && <div style={{ marginTop: 4, fontSize: 13, color: '#DCB24A' }}>{b.giro}</div>}
               {(() => {
                 const e = estadoHorario(hoursByBiz[b.id] || [])
                 return e.label ? <div style={{ marginTop: 6 }}><OpenBadge estado={e} size="sm" /></div> : null

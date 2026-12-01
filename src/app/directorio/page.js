@@ -1,13 +1,13 @@
 import { createClient } from '@/lib/supabaseServer'
 import Link from 'next/link'
 import PublicShell from '@/app/components/PublicShell'
-import { CATEGORIAS } from '@/lib/categorias'
+import { CATEGORIAS, slugDeCategoria } from '@/lib/categorias'
 import { getPriority, getBadge } from '@/lib/plans'
 import { applyVisible } from '@/lib/visibility'
-import { toSlug } from '@/lib/slug'
 import { estadoHorario } from '@/lib/hours'
 import SubscribeForm from '@/app/components/SubscribeForm'
 import DirectoryBrowser from './DirectoryBrowser'
+import { nombreBonito } from '@/lib/texto'
 
 const SITE_URL = 'https://enmalinalco.com'
 
@@ -30,7 +30,8 @@ export const metadata = {
   },
 }
 
-export default async function DirectorioPage() {
+export default async function DirectorioPage({ searchParams }) {
+  const { q: qInicial = '' } = (await searchParams) || {}
   const supabase = await createClient()
 
   const { data: all } = await applyVisible(
@@ -73,10 +74,10 @@ export default async function DirectorioPage() {
     if (b.maps_url || (b.lat && b.lng)) brands.push('maps')
     return {
       id: b.id,
-      name: b.name,
+      name: nombreBonito(b.name),
       slug: b.slug,
-      category: b.category || '',
-      categorySlug: toSlug(b.category || ''),
+      category: b.giro ? `${b.giro} · ${b.category || ''}` : (b.category || ''),
+      categorySlug: slugDeCategoria(b.category || ''),
       address: b.address || '',
       badge: getBadge(b.plan) || null,
       brands,
@@ -86,7 +87,7 @@ export default async function DirectorioPage() {
         return e.label ? { open: e.open, label: e.label, soon: e.soon } : null
       })(),
       // Texto plano para la búsqueda (no se muestra).
-      haystack: [b.name, b.category, b.address, b.description].filter(Boolean).join(' '),
+      haystack: [b.name, b.giro, b.category, b.address, b.description].filter(Boolean).join(' '),
     }
   })
 
@@ -139,7 +140,7 @@ export default async function DirectorioPage() {
           Busca y filtra todo lo que hay en el pueblo: restaurantes, hospedaje, balnearios, ecoturismo, servicios y más.
         </p>
 
-        <DirectoryBrowser businesses={items} categorias={categorias} />
+        <DirectoryBrowser initialQuery={typeof qInicial === 'string' ? qInicial : ''} businesses={items} categorias={categorias} />
 
         <SubscribeForm source="directorio" />
       </div>

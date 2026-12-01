@@ -40,20 +40,25 @@ function Stars({ value, size = 18, gap = 3 }) {
   );
 }
 
-export default function ReviewsList({ businessId }) {
+export default function ReviewsList({ businessId, publico = false }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
-      const supabase = createClient();
-      const { data } = await supabase
-        .from("reviews")
-        .select("*")
-        .eq("business_id", businessId)
-        .order("created_at", { ascending: false });
-      setReviews(data || []);
-      setLoading(false);
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("reviews")
+          .select("*")
+          .eq("business_id", businessId)
+          .order("created_at", { ascending: false });
+        setReviews(data || []);
+      } catch {
+        setReviews([]);
+      } finally {
+        setLoading(false);
+      }
     }
     load();
   }, [businessId]);
@@ -73,7 +78,9 @@ export default function ReviewsList({ businessId }) {
 
       {reviews.length === 0 ? (
         <p style={{ fontSize: "14px", color: "var(--ink)", opacity: 0.5 }}>
-          Aún no hay reseñas. En cuanto tus clientes te califiquen, aparecerán aquí.
+          {publico
+            ? "Aún no hay reseñas. ¿Ya lo visitaste? Sé el primero en contar cómo te fue."
+            : "Aún no hay reseñas. En cuanto tus clientes te califiquen, aparecerán aquí."}
         </p>
       ) : (
         <>

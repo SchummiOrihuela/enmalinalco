@@ -9,12 +9,12 @@ import ReviewForm from '@/app/dashboard/ReviewForm'
 import TrackedLink from '@/app/components/TrackedLink'
 import OpenBadge from '@/app/components/OpenBadge'
 import { estadoHorario } from '@/lib/hours'
-import { toSlug } from '@/lib/slug'
-import { CATEGORIA_POR_SLUG } from '@/lib/categorias'
+import { CATEGORIA_POR_SLUG, slugDeCategoria } from '@/lib/categorias'
 import { BrandTile } from '@/app/components/BrandIcon'
 import { applyVisible } from '@/lib/visibility'
 import PublicShell from '@/app/components/PublicShell'
 import PhotoGallery from '@/app/components/PhotoGallery'
+import { nombreBonito, textoBonito } from '@/lib/texto'
 
 // Siempre renderizar en el servidor con datos frescos (sin caché estática).
 // Evita que fotos/horarios recién publicados aparezcan solo en unos dispositivos.
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }) {
     return { title: 'Negocio no encontrado — En Malinalco' }
   }
 
-  const catSlug = toSlug(b.category || '')
+  const catSlug = slugDeCategoria(b.category || '')
   const catName = CATEGORIA_POR_SLUG[catSlug]?.nombre || b.category || ''
   const title = `${b.name}${catName ? ` — ${catName}` : ''} en Malinalco`
   const description =
@@ -85,6 +85,9 @@ export default async function NegocioPage({ params, searchParams }) {
   ).maybeSingle()
 
   if (!business) notFound()
+  // Nunca mostrar títulos o descripciones GRITADOS.
+  business.name = nombreBonito(business.name)
+  business.description = textoBonito(business.description)
 
   // Origen (atribución) y geografía aproximada para el evento. El `ref` llega en
   // la URL desde historias/eventos (p. ej. ?ref=historia:dia-de-muertos); la geo
@@ -118,7 +121,7 @@ export default async function NegocioPage({ params, searchParams }) {
     .eq('business_id', business.id)
 
   // Migas de pan: Directorio / Categoría / Negocio (para no perder al cliente)
-  const catSlug = toSlug(business.category || '')
+  const catSlug = slugDeCategoria(business.category || '')
   const catName = CATEGORIA_POR_SLUG[catSlug]?.nombre || business.category
 
   // Datos estructurados (Schema.org): esto es lo que leen Google (rich results)
@@ -193,7 +196,7 @@ export default async function NegocioPage({ params, searchParams }) {
           </span>
         )}
       </div>
-      <p style={{ color: '#DCB24A', margin: '6px 0 0', fontSize: 13, fontWeight: 600, letterSpacing: '0.04em' }}>{business.category}</p>
+      <p style={{ color: '#DCB24A', margin: '6px 0 0', fontSize: 13, fontWeight: 600, letterSpacing: '0.04em' }}>{business.giro ? `${business.giro} · ${business.category}` : business.category}</p>
 
       <PhotoGallery photos={photos || []} />
 
@@ -308,7 +311,7 @@ export default async function NegocioPage({ params, searchParams }) {
         </div>
       )}
       <hr style={{ margin: '32px 0' }} />
-      <ReviewsList businessId={business.id} />
+      <ReviewsList businessId={business.id} publico />
       <div style={{ marginTop: 32 }}>
         <ReviewForm businessId={business.id} />
       </div>
