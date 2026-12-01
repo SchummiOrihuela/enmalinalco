@@ -308,7 +308,7 @@ export default async function NegocioPage({ params, searchParams }) {
         </div>
       )}
       <hr style={{ margin: '32px 0' }} />
-      <ReviewsList businessId={business.id} />
+      <ReviewsList businessId={business.id} publico />
       <div style={{ marginTop: 32 }}>
         <ReviewForm businessId={business.id} />
       </div>

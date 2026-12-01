@@ -133,7 +133,7 @@ export const CATEGORIAS = [
     hint: 'Todo lo demás',
     descripcion:
       'Papelerías, lavanderías, mecánicos, bancos y cajeros, internet y todo lo útil del día a día.',
-    sinonimos: ['servicio', 'servicios', 'papeleria', 'papelería', 'lavanderia', 'lavandería', 'mecanico', 'mecánico', 'taller', 'banco', 'cajero', 'internet', 'copias', 'gas', 'gasolinera', 'cerrajero', 'electricista', 'plomero'],
+    sinonimos: ['servicio', 'servicios', 'lavanderia', 'lavandería', 'mecanico', 'mecánico', 'taller', 'banco', 'cajero', 'internet', 'copias', 'gas', 'gasolinera', 'cerrajero', 'electricista', 'plomero'],
     color: '#1C2B24',
     foto: '/img/categorias/07-servicios.webp',
     svg: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6a2 2 0 1 0 2.8 2.8l6-6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-.6-.6-2.1z"/>',
