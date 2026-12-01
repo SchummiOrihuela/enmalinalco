@@ -17,6 +17,7 @@ import PreviewSpace from './PreviewSpace'
 import InsightsDrawer from './InsightsDrawer'
 import MalinalcoPulse from './MalinalcoPulse'
 import FeedbackButton from './FeedbackButton'
+import OnboardingChecklist from './OnboardingChecklist'
 import {
   saludFicha, tasaContacto, rankingCategoria, roiEstimado, oportunidadPerdida,
   contextoRecos, recomendacionesPorRed, recomendaciones, lecturaConsultor,
@@ -242,6 +243,7 @@ export default async function DashboardPage({ searchParams }) {
         margin: '0 auto',
         padding: 'clamp(24px, 6vw, 40px) clamp(16px, 5vw, 24px) 80px',
       }}>
+        <OnboardingChecklist business={business} photos={photos} hours={hours} />
         {/* Encabezado del panel */}
         <div style={{ marginBottom: '32px' }}>
           <p style={{
@@ -489,22 +491,22 @@ export default async function DashboardPage({ searchParams }) {
 
         {/* Secciones — cada tarjeta envuelve un componente hijo */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <Section>
+          <Section id="sec-negocio">
             <BusinessForm business={business} userId={user.id} />
           </Section>
           {business && (
-            <Section>
+            <Section id="sec-contacto">
               <ContactForm business={business} />
             </Section>
           )}
           {business && (
-            <Section>
+            <Section id="sec-horario">
               <HoursForm businessId={business.id} initialHours={hours} />
               <ClosuresForm businessId={business.id} initialClosures={closures} />
             </Section>
           )}
           {business && (
-            <Section>
+            <Section id="sec-fotos">
               <PhotosForm businessId={business.id} initialPhotos={photos} plan={business.plan} />
             </Section>
           )}
@@ -574,9 +576,10 @@ function TierNav({ plan, isActive }) {
 }
 
 /* Tarjeta contenedora reutilizable */
-function Section({ children }) {
+function Section({ children, id }) {
   return (
-    <div style={{
+    <div id={id} style={{
+      scrollMarginTop: '24px',
       background: 'var(--surf)',
       borderRadius: '18px',
       padding: '28px',

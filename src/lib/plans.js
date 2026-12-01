@@ -26,7 +26,7 @@ export const PLANS = {
     tagline: "Que te elijan primero",
     maxPhotos: 10,
     priority: 2,
-    badge: null,
+    badge: "Recomendado",
     benefits: [
       "Ojo de Jaguar con IA: tu consultor que te dice qué hacer esta semana para vender más — tu valor en pesos, a qué hora y de dónde te buscan, tu ranking, alertas y metas. Nadie más en el pueblo lo tiene.",
       "Apareces primero en tu categoría, antes que tu competencia",
@@ -43,7 +43,7 @@ export const PLANS = {
     tagline: "El referente del pueblo, con consultor incluido",
     maxPhotos: 30,
     priority: 3,
-    badge: "Ocēlōtl",
+    badge: "Destacado",
     benefits: [
       "Primer lugar en tu categoría y la portada del pueblo — el primer negocio que ve quien llega a Malinalco",
       "Ojo de Jaguar Total: de dónde viene cada cliente (qué historia o evento lo trajo), a qué hora te buscan, de qué estados, y tu reporte completo exportable",

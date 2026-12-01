@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { CATEGORIAS, buscarCategoria } from "@/lib/categorias";
+import { CATEGORIAS, buscarCategoria, slugDeCategoria } from "@/lib/categorias";
 import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
 
@@ -558,6 +558,9 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .plan-amt{font-family:'Fraunces',var(--display);font-size:1.7rem;font-weight:500;
   color:#F2EDE3;white-space:nowrap;font-variant-numeric:lining-nums}
 .plan-per{font-size:var(--t-2xs);color:rgba(242,237,227,.3)}
+.plan-cta{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(242,237,227,.08);border:1px solid rgba(242,237,227,.22);color:#F6F0E0}
+.pcrd.star .plan-cta{background:linear-gradient(180deg,#E7C86A,#DCB24A);color:#25201A;border-color:transparent}
+.pcrd:hover .plan-cta{border-color:rgba(220,178,74,.6)}
 .plan-arrow{width:28px;height:28px;border-radius:50%;
   border:1px solid rgba(242,237,227,.12);
   display:flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -995,20 +998,20 @@ const MARKUP = `<!-- Progress bar -->
 
     <div class="hero-stats" id="hstats">
       <div class="hstat">
-        <div class="hstat-val"><span data-count="3">3</span></div>
-        <div class="hstat-lbl">Negocios registrados</div>
+        <div class="hstat-val">${CATEGORIAS.length}</div>
+        <div class="hstat-lbl">Categorías del directorio</div>
       </div>
       <div class="hstat">
-        <div class="hstat-val"><span data-count="12">12</span></div>
-        <div class="hstat-lbl">Categorías</div>
+        <div class="hstat-val">0%</div>
+        <div class="hstat-lbl">Comisiones · trato directo</div>
       </div>
       <div class="hstat">
-        <div class="hstat-val"><span data-count="54">54</span></div>
-        <div class="hstat-lbl">Visitas al mes</div>
+        <div class="hstat-val">3,500</div>
+        <div class="hstat-lbl">Años de historia</div>
       </div>
       <div class="hstat">
-        <div class="hstat-val"><span data-count="4" data-decimal="8">4.8</span><sup>/5</sup></div>
-        <div class="hstat-lbl">Calificación promedio</div>
+        <div class="hstat-val">100%</div>
+        <div class="hstat-lbl">Hecho por locales</div>
       </div>
     </div>
   </div>
@@ -1247,6 +1250,7 @@ const MARKUP = `<!-- Progress bar -->
           <div class="plan-amt">$99</div>
           <div class="plan-per">/mes MXN</div>
         </div>
+        <span class="plan-cta">Elegir Malinalli →</span>
       </div>
 
       <div class="pcrd star" tabindex="0" data-tier="cuauhtli">
@@ -1267,6 +1271,7 @@ const MARKUP = `<!-- Progress bar -->
           <div class="plan-amt">$249</div>
           <div class="plan-per">/mes MXN</div>
         </div>
+        <span class="plan-cta">Elegir Cuāuhtli →</span>
       </div>
 
       <div class="pcrd" tabindex="0" data-tier="ocelotl">
@@ -1286,6 +1291,7 @@ const MARKUP = `<!-- Progress bar -->
           <div class="plan-amt">$449</div>
           <div class="plan-per">/mes MXN</div>
         </div>
+        <span class="plan-cta">Elegir Ocēlōtl →</span>
       </div>
 
       <p style="font-size:var(--t-sm);color:rgba(242,237,227,.6);text-align:center;margin-top:var(--s3);letter-spacing:.01em">
@@ -1918,11 +1924,29 @@ export default function Home() {
           try {
             const supabase = createClient();
             const nowIso = new Date().toISOString();
-            const { data: biz } = await supabase.from('businesses')
-              .select('id,name,slug,category,plan')
-              .or('is_active.eq.true,grace_until.gt.' + nowIso)
-              .limit(6);
-            if (!biz || !biz.length) return;
+            const { data: todos } = await supabase.from('businesses')
+              .select('id,name,slug,category,giro,plan')
+              .or('is_active.eq.true,grace_until.gt.' + nowIso);
+            if (!todos || !todos.length) return;
+            const biz = todos.slice(0, 6);
+
+            // Mosaico: primero categorías con negocios; las vacías al final como "Disponible".
+            const porCat = {};
+            for (const b of todos) { const k = slugDeCategoria(b.category); porCat[k] = (porCat[k] || 0) + 1; }
+            const scroller = document.getElementById('cat-scroll');
+            if (scroller) {
+              const cards = [...scroller.querySelectorAll('a.ccard')];
+              const slugOf = (a) => a.getAttribute('href').split('/').pop();
+              cards.sort((x, y) => (porCat[slugOf(y)] || 0) - (porCat[slugOf(x)] || 0));
+              cards.forEach((a, i) => {
+                a.classList.toggle('ccard-wide', i === 0);
+                const n = porCat[slugOf(a)] || 0;
+                const hint = a.querySelector('.ccard-n');
+                if (hint && !n) hint.textContent = 'Disponible · sé el primero';
+                else if (hint) hint.textContent = n + (n === 1 ? ' negocio' : ' negocios');
+                scroller.appendChild(a);
+              });
+            }
             const { data: photos } = await supabase.from('business_photos')
               .select('business_id,url,sort_order,is_primary')
               .in('business_id', biz.map((b) => b.id))
@@ -1933,7 +1957,7 @@ export default function Home() {
             grid.innerHTML = biz.map((b) => `
               <a class="live-card" href="/negocio/${encodeURIComponent(b.slug)}">
                 ${foto[b.id] ? `<img src="${esc(foto[b.id])}" alt="${esc(b.name)}" loading="lazy">` : '<div class="live-ph"></div>'}
-                <div class="live-body"><div class="live-cat">${esc(b.category)}</div><div class="live-name">${esc(b.name)}</div></div>
+                <div class="live-body"><div class="live-cat">${esc(b.giro || b.category)}</div><div class="live-name">${esc(b.name)}</div></div>
               </a>`).join('');
             sec.hidden = false;
           } catch (e) { /* sin red: la sección se queda oculta */ }
@@ -1972,9 +1996,14 @@ export default function Home() {
         // ── pcards del landing → llevan al registro/login (Patrón A) ──
         document.querySelectorAll('.pcrd[data-tier]').forEach(card => {
           card.style.cursor = 'pointer';
-          card.addEventListener('click', () => {
-            window.location.href = '/login';
-          });
+          const elegir = () => {
+            // Recordamos el plan para destacarlo en el panel tras el login.
+            try { localStorage.setItem('em_plan_elegido', card.dataset.tier); } catch (e) { /* modo privado */ }
+            window.location.href = '/login?plan=' + card.dataset.tier;
+          };
+          card.setAttribute('role', 'link');
+          card.addEventListener('click', elegir);
+          card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
         });
 
         // ── Modal "¿Cómo funciona?" ──

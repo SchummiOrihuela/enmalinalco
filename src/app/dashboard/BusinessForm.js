@@ -177,18 +177,37 @@ function CategorySelect({ value, onChange }) {
   )
 }
 
+// Traduce errores de la base de datos a algo que un dueño entienda.
+function mensajeAmigable(error) {
+  const t = `${error?.code || ''} ${error?.message || ''}`.toLowerCase()
+  if (t.includes('23505') || t.includes('duplicate')) {
+    if (t.includes('slug')) return 'esa dirección ya la usa otro negocio. Toca "Cambiar" y prueba otra (por ejemplo, agrega tu colonia).'
+    return 'ya tienes un negocio registrado con esta cuenta.'
+  }
+  if (t.includes('network') || t.includes('fetch')) return 'no hay conexión. Revisa tu internet e intenta de nuevo.'
+  return 'no pudimos guardar. Intenta de nuevo y, si sigue, escríbenos con el botón de ayuda.'
+}
+
 export default function BusinessForm({ business, userId }) {
   const [name, setName] = useState(business?.name || '')
   const [description, setDescription] = useState(business?.description || '')
   const [category, setCategory] = useState(business?.category || '')
+  const [giro, setGiro] = useState(business?.giro || '')
   const [slug, setSlug] = useState(business?.slug || '')
+  // Mientras el dueño no edite la dirección a mano, se genera sola del nombre.
+  const [slugManual, setSlugManual] = useState(!!business?.slug)
+  const [editSlug, setEditSlug] = useState(false)
   const [msg, setMsg] = useState(null)
   const supabase = createClient()
   const router = useRouter()
 
   async function handleSave() {
+    const finalSlug = toSlug(slug || name)
+    if (!name.trim()) { setMsg('Error: escribe el nombre de tu negocio.'); return }
+    if (!category) { setMsg('Error: elige una categoría para que te encuentren.'); return }
+    if (!finalSlug) { setMsg('Error: el nombre necesita al menos una letra o número.'); return }
     setMsg('Guardando...')
-    const datos = { name, description, category, slug, owner_id: userId }
+    const datos = { name: name.trim(), description, category, giro: giro.trim() || null, slug: finalSlug, owner_id: userId }
     let error
     if (business) {
       ({ error } = await supabase
@@ -201,9 +220,10 @@ export default function BusinessForm({ business, userId }) {
         .insert(datos))
     }
     if (error) {
-      setMsg('Error: ' + error.message)
+      setMsg('Error: ' + mensajeAmigable(error))
     } else {
-      setMsg('Guardado correctamente.')
+      setSlug(finalSlug)
+      setMsg(business ? 'Guardado correctamente.' : '¡Listo! Tu negocio quedó creado. Sigue con el paso 2: WhatsApp y ubicación.')
       // Refresca el server component para que aparezcan (al crear) o se
       // actualicen las demás secciones del panel sin recargar a mano.
       router.refresh()
@@ -225,7 +245,7 @@ export default function BusinessForm({ business, userId }) {
       <label style={labelStyle}>Nombre</label>
       <input
         value={name}
-        onChange={(e) => setName(e.target.value)}
+        onChange={(e) => { setName(e.target.value); if (!slugManual) setSlug(toSlug(e.target.value)) }}
         style={{ ...inputStyle, marginBottom: '18px' }}
       />
 
@@ -241,27 +261,39 @@ export default function BusinessForm({ business, userId }) {
       <label style={labelStyle}>Categoría</label>
       <CategorySelect value={category} onChange={setCategory} />
 
-      <label style={labelStyle}>Slug (dirección de tu ficha)</label>
+      <label style={labelStyle}>Giro (opcional)</label>
       <input
-        value={slug}
-        onChange={(e) => setSlug(e.target.value)}
-        onBlur={() => slug && setSlug(toSlug(slug))}
-        placeholder="cantera-y-calma"
+        value={giro}
+        onChange={(e) => setGiro(e.target.value.slice(0, 40))}
+        placeholder="Ej. Carnicería, Barbería, Mezcalería, Jardín para bodas"
         style={inputStyle}
       />
+      <p style={helpStyle}>Lo que eres exactamente. Aparece junto a tu categoría y hace que te encuentren cuando buscan esa palabra.</p>
+
       <p style={helpStyle}>
-        Es la parte final de tu enlace, la que compartes con tus clientes. Usa solo
-        minúsculas y guiones — sin espacios ni acentos.
-        {slug && (
-          <>
-            <br />
-            Tu ficha vivirá en:{' '}
-            <span style={{ color: 'var(--verde)', fontWeight: 600 }}>
-              enmalinalco.com/negocio/{toSlug(slug)}
-            </span>
-          </>
+        Tu ficha vivirá en:{' '}
+        <span style={{ color: 'var(--verde)', fontWeight: 600, wordBreak: 'break-all' }}>
+          enmalinalco.com/negocio/{toSlug(slug || name) || 'tu-negocio'}
+        </span>{' '}
+        {!editSlug && (
+          <button type="button" onClick={() => setEditSlug(true)} style={{
+            background: 'none', border: 'none', padding: 0, color: 'var(--oro)', fontWeight: 700, cursor: 'pointer', fontSize: 'inherit',
+          }}>Cambiar</button>
         )}
       </p>
+      {editSlug && (
+        <>
+          <label style={labelStyle}>Dirección de tu ficha</label>
+          <input
+            value={slug}
+            onChange={(e) => { setSlugManual(true); setSlug(e.target.value) }}
+            onBlur={() => slug && setSlug(toSlug(slug))}
+            placeholder="papeleria-la-bugambilia"
+            style={inputStyle}
+          />
+          <p style={helpStyle}>Es el enlace que compartes con tus clientes. Puedes usar letras, números y guiones.</p>
+        </>
+      )}
 
       <button onClick={handleSave} style={btnStyle}>
         Guardar

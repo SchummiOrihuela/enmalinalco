@@ -1,8 +1,7 @@
 import { createClient } from '@/lib/supabaseServer'
-import { toSlug } from '@/lib/slug'
 import Link from 'next/link'
 import { getPriority, getBadge } from '@/lib/plans'
-import { CATEGORIA_POR_SLUG } from '@/lib/categorias'
+import { CATEGORIA_POR_SLUG, slugDeCategoria } from '@/lib/categorias'
 import PublicShell from '@/app/components/PublicShell'
 import { BrandTile } from '@/app/components/BrandIcon'
 import { applyVisible } from '@/lib/visibility'
@@ -58,7 +57,7 @@ export default async function CategoriaPage({ params }) {
     supabase.from('businesses').select('*')
   )
 
-  const businesses = (all || []).filter((b) => toSlug(b.category) === slug)
+  const businesses = (all || []).filter((b) => slugDeCategoria(b.category) === slug)
     .sort((a, b) => getPriority(b.plan) - getPriority(a.plan))
 
   // Primera foto de cada negocio (la de menor sort_order) para la miniatura
@@ -260,6 +259,7 @@ export default async function CategoriaPage({ params }) {
                   {getBadge(b.plan)}
                 </span>
               )}
+              {b.giro && <div style={{ marginTop: 4, fontSize: 13, color: '#DCB24A' }}>{b.giro}</div>}
               {(() => {
                 const e = estadoHorario(hoursByBiz[b.id] || [])
                 return e.label ? <div style={{ marginTop: 6 }}><OpenBadge estado={e} size="sm" /></div> : null

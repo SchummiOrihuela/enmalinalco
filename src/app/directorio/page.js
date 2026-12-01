@@ -1,10 +1,9 @@
 import { createClient } from '@/lib/supabaseServer'
 import Link from 'next/link'
 import PublicShell from '@/app/components/PublicShell'
-import { CATEGORIAS } from '@/lib/categorias'
+import { CATEGORIAS, slugDeCategoria } from '@/lib/categorias'
 import { getPriority, getBadge } from '@/lib/plans'
 import { applyVisible } from '@/lib/visibility'
-import { toSlug } from '@/lib/slug'
 import { estadoHorario } from '@/lib/hours'
 import SubscribeForm from '@/app/components/SubscribeForm'
 import DirectoryBrowser from './DirectoryBrowser'
@@ -76,8 +75,8 @@ export default async function DirectorioPage({ searchParams }) {
       id: b.id,
       name: b.name,
       slug: b.slug,
-      category: b.category || '',
-      categorySlug: toSlug(b.category || ''),
+      category: b.giro ? `${b.giro} · ${b.category || ''}` : (b.category || ''),
+      categorySlug: slugDeCategoria(b.category || ''),
       address: b.address || '',
       badge: getBadge(b.plan) || null,
       brands,
@@ -87,7 +86,7 @@ export default async function DirectorioPage({ searchParams }) {
         return e.label ? { open: e.open, label: e.label, soon: e.soon } : null
       })(),
       // Texto plano para la búsqueda (no se muestra).
-      haystack: [b.name, b.category, b.address, b.description].filter(Boolean).join(' '),
+      haystack: [b.name, b.giro, b.category, b.address, b.description].filter(Boolean).join(' '),
     }
   })
 

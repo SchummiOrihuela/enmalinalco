@@ -1,12 +1,23 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { PLANS } from '@/lib/plans'
 import { createClient } from '@/lib/supabaseBrowser'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [enviado, setEnviado] = useState(false)
   const [error, setError] = useState(null)
+  const [planElegido, setPlanElegido] = useState(null)
   const supabase = createClient()
+
+  // Si viene de elegir un plan en la portada, se lo confirmamos.
+  useEffect(() => {
+    const k = new URLSearchParams(window.location.search).get('plan')
+    if (k && PLANS[k]) {
+      setPlanElegido(PLANS[k]) // eslint-disable-line react-hooks/set-state-in-effect
+      try { localStorage.setItem('em_plan_elegido', k) } catch { /* modo privado */ }
+    }
+  }, [])
 
   async function handleLogin() {
     setError(null)
@@ -84,6 +95,11 @@ export default function LoginPage() {
               <p style={{ margin: '0 0 28px', fontSize: '15px', lineHeight: 1.6, color: 'var(--ink)', opacity: 0.55 }}>
                 Escribe tu correo y te enviamos un enlace para entrar a tu panel. ¿Es tu primera vez? Tu cuenta se crea sola — sin contraseñas que recordar.
               </p>
+              {planElegido && (
+                <p style={{ margin: '0 0 16px', padding: '10px 14px', borderRadius: 10, background: 'rgba(220,178,74,0.14)', fontSize: 14, color: 'var(--ink)' }}>
+                  Elegiste <strong>{planElegido.name}</strong> (${planElegido.price}/mes). Primero creas tu ficha y al final lo activas.
+                </p>
+              )}
 
               <input
                 type="email"
