@@ -8,8 +8,8 @@ import OpenBadge from '@/app/components/OpenBadge'
 const norm = (s) =>
   (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
-export default function DirectoryBrowser({ businesses, categorias }) {
-  const [q, setQ] = useState('')
+export default function DirectoryBrowser({ businesses, categorias, initialQuery = '' }) {
+  const [q, setQ] = useState(initialQuery)
   const [cat, setCat] = useState('all')
   const [openOnly, setOpenOnly] = useState(false)
 

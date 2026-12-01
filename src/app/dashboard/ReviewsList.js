@@ -46,14 +46,19 @@ export default function ReviewsList({ businessId }) {
 
   useEffect(() => {
     async function load() {
-      const supabase = createClient();
-      const { data } = await supabase
-        .from("reviews")
-        .select("*")
-        .eq("business_id", businessId)
-        .order("created_at", { ascending: false });
-      setReviews(data || []);
-      setLoading(false);
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("reviews")
+          .select("*")
+          .eq("business_id", businessId)
+          .order("created_at", { ascending: false });
+        setReviews(data || []);
+      } catch {
+        setReviews([]);
+      } finally {
+        setLoading(false);
+      }
     }
     load();
   }, [businessId]);

@@ -30,7 +30,8 @@ export const metadata = {
   },
 }
 
-export default async function DirectorioPage() {
+export default async function DirectorioPage({ searchParams }) {
+  const { q: qInicial = '' } = (await searchParams) || {}
   const supabase = await createClient()
 
   const { data: all } = await applyVisible(
@@ -139,7 +140,7 @@ export default async function DirectorioPage() {
           Busca y filtra todo lo que hay en el pueblo: restaurantes, hospedaje, balnearios, ecoturismo, servicios y más.
         </p>
 
-        <DirectoryBrowser businesses={items} categorias={categorias} />
+        <DirectoryBrowser initialQuery={typeof qInicial === 'string' ? qInicial : ''} businesses={items} categorias={categorias} />
 
         <SubscribeForm source="directorio" />
       </div>

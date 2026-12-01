@@ -26,6 +26,18 @@ const PILLS = CATEGORIAS.map((c) => `
       </button>`).join('');
 
 const STYLE = `
+.hero-owner{display:inline-block;margin-top:14px;font-size:14px;color:rgba(242,237,227,.85);text-decoration:none}
+.hero-owner strong{color:#DCB24A}
+.hero-owner:hover strong{text-decoration:underline}
+.live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:24px}
+.live-card{display:block;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;background:rgba(242,237,227,.04);border:1px solid rgba(242,237,227,.12);transition:transform .25s,border-color .25s}
+.live-card:hover{transform:translateY(-3px);border-color:rgba(220,178,74,.55)}
+.live-card img,.live-ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:rgba(242,237,227,.06)}
+.live-body{padding:14px 16px}
+.live-cat{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#DCB24A}
+.live-name{font-family:var(--display);font-size:22px;margin-top:4px}
+.live-all{display:inline-block;margin-top:22px;color:#DCB24A;font-weight:600;text-decoration:none}
+
 /* ═══════════════════════════════════════════
    DESIGN TOKENS
    Palette: Pergamino · Selva · Terracota · Oro
@@ -893,7 +905,7 @@ const MARKUP = `<!-- Progress bar -->
     </a>
 
     <nav class="dnav" aria-label="Navegación principal">
-      <a href="#categorias">Directorio</a>
+      <a href="/directorio">Directorio</a>
       <a href="/mapa">Mapa</a>
       <a href="#destacados">Destacados</a>
       <a href="#negocios">Para negocios</a>
@@ -915,7 +927,7 @@ const MARKUP = `<!-- Progress bar -->
 
 <!-- Mobile nav -->
 <nav class="mnav" id="mnav" aria-label="Menú móvil">
-  <a href="#categorias">Directorio <span>→</span></a>
+  <a href="/directorio">Directorio <span>→</span></a>
   <a href="/mapa">Mapa <span>→</span></a>
   <a href="#destacados">Destacados <span>→</span></a>
   <a href="#negocios">Para negocios <span>→</span></a>
@@ -950,7 +962,7 @@ const MARKUP = `<!-- Progress bar -->
     </p>
 
     <div class="hero-btns" id="hbtns">
-      <a href="#categorias" class="btn-h-p">
+      <a href="/directorio" class="btn-h-p">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         Explorar el directorio
       </a>
@@ -959,22 +971,23 @@ const MARKUP = `<!-- Progress bar -->
         Historias del pueblo
       </a>
     </div>
+    <a href="#negocios" class="hero-owner">¿Tienes un negocio en Malinalco? <strong>Regístralo aquí →</strong></a>
 
     <div class="hero-stats" id="hstats">
       <div class="hstat">
-        <div class="hstat-val"><span data-count="3">0</span></div>
+        <div class="hstat-val"><span data-count="3">3</span></div>
         <div class="hstat-lbl">Negocios registrados</div>
       </div>
       <div class="hstat">
-        <div class="hstat-val"><span data-count="12">0</span></div>
+        <div class="hstat-val"><span data-count="12">12</span></div>
         <div class="hstat-lbl">Categorías</div>
       </div>
       <div class="hstat">
-        <div class="hstat-val"><span data-count="54">0</span></div>
+        <div class="hstat-val"><span data-count="54">54</span></div>
         <div class="hstat-lbl">Visitas al mes</div>
       </div>
       <div class="hstat">
-        <div class="hstat-val"><span data-count="4" data-decimal="8">0</span><sup>/5</sup></div>
+        <div class="hstat-val"><span data-count="4" data-decimal="8">4.8</span><sup>/5</sup></div>
         <div class="hstat-lbl">Calificación promedio</div>
       </div>
     </div>
@@ -1028,6 +1041,16 @@ const MARKUP = `<!-- Progress bar -->
   <div class="cat-scroller-wrap inner" id="cat-wrap" style="padding-right:0;max-width:none">
     <div class="cat-scroll" id="cat-scroll" role="list" aria-label="Categorías del directorio">${CAT_CARDS}
     </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ YA EN EL DIRECTORIO ═══════════════════════ -->
+<section class="sec live-sec" id="en-directorio" hidden>
+  <div class="inner">
+    <p class="eyebrow">Ya en el directorio</p>
+    <h2 class="sec-h">Negocios <em>reales</em>, listos para atenderte</h2>
+    <div class="live-grid" id="live-grid"></div>
+    <a href="/directorio" class="live-all">Ver todo el directorio →</a>
   </div>
 </section>
 
@@ -1529,7 +1552,7 @@ const MARKUP = `<!-- Progress bar -->
         <summary>¿Dónde comer y hospedarse en Malinalco?
           <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </summary>
-        <div class="faq-a">Hay desde fondas del mercado y trucha fresca hasta restaurantes con vista, y opciones de hospedaje que van de hoteles boutique a casas y cabañas entre montañas. En nuestro <a href="#categorias">directorio</a> encuentras lugares elegidos por locales, con fotos, contacto y ubicación.</div>
+        <div class="faq-a">Hay desde fondas del mercado y trucha fresca hasta restaurantes con vista, y opciones de hospedaje que van de hoteles boutique a casas y cabañas entre montañas. En nuestro <a href="/directorio">directorio</a> encuentras lugares elegidos por locales, con fotos, contacto y ubicación.</div>
       </details>
 
       <details class="faq-item">
@@ -1596,8 +1619,8 @@ const MARKUP = `<!-- Progress bar -->
         <h5>Directorio</h5>
         <a href="/categoria/restaurantes">Restaurantes</a>
         <a href="/categoria/hospedaje">Hospedaje</a>
-        <a href="/categoria/ecoturismo-aventura">Ecoturismo</a>
-        <a href="/categoria/cultura-turismo">Cultura</a>
+        <a href="/categoria/ecoturismo">Ecoturismo</a>
+        <a href="/categoria/cultura">Cultura</a>
       </div>
 
       <div class="ft-col">
@@ -1765,7 +1788,8 @@ export default function Home() {
           const decVal = isDecimal ? parseFloat(el.dataset.decimal) : 0;
           const fullTarget = isDecimal ? parseFloat(target + '.' + el.dataset.decimal) : target;
           const suffix = el.dataset.suffix || '';
-          const dur = 2000;
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const dur = 1400;
           const start = performance.now();
           const step = (now) => {
             const pct = Math.min((now - start) / dur, 1);
@@ -1817,15 +1841,44 @@ export default function Home() {
           });
         }
 
+        // ── Fichas reales en portada: el visitante ve el directorio vivo ──
+        (async () => {
+          const grid = document.getElementById('live-grid');
+          const sec = document.getElementById('en-directorio');
+          if (!grid || !sec) return;
+          try {
+            const supabase = createClient();
+            const nowIso = new Date().toISOString();
+            const { data: biz } = await supabase.from('businesses')
+              .select('id,name,slug,category,plan')
+              .or('is_active.eq.true,grace_until.gt.' + nowIso)
+              .limit(6);
+            if (!biz || !biz.length) return;
+            const { data: photos } = await supabase.from('business_photos')
+              .select('business_id,url,sort_order,is_primary')
+              .in('business_id', biz.map((b) => b.id))
+              .order('is_primary', { ascending: false }).order('sort_order');
+            const foto = {};
+            for (const ph of photos || []) if (!foto[ph.business_id]) foto[ph.business_id] = ph.url;
+            const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+            grid.innerHTML = biz.map((b) => `
+              <a class="live-card" href="/negocio/${encodeURIComponent(b.slug)}">
+                ${foto[b.id] ? `<img src="${esc(foto[b.id])}" alt="${esc(b.name)}" loading="lazy">` : '<div class="live-ph"></div>'}
+                <div class="live-body"><div class="live-cat">${esc(b.category)}</div><div class="live-name">${esc(b.name)}</div></div>
+              </a>`).join('');
+            sec.hidden = false;
+          } catch (e) { /* sin red: la sección se queda oculta */ }
+        })();
+
         // ── Buscador: mapea lo que escribe el cliente (o sinónimos) a su categoría ──
         const sInput = document.querySelector('.sbar input[type="search"]');
         const sBtn = document.querySelector('.sbar .sbtn');
         const irACategoria = (texto) => {
           const cat = buscarCategoria(texto);
           if (cat) { window.location.href = '/categoria/' + cat.slug; return true; }
-          // Sin coincidencia: llevamos al cliente al listado de categorías.
-          const cats = document.getElementById('categorias');
-          if (cats) cats.scrollIntoView({ behavior: 'smooth' });
+          // Sin categoría: buscamos negocios por nombre/servicio en el directorio.
+          const t = (texto || '').trim();
+          window.location.href = t ? '/directorio?q=' + encodeURIComponent(t) : '/directorio';
           return false;
         };
         if (sInput) {
