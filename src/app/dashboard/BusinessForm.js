@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabaseBrowser'
 import { CATEGORIAS } from '@/lib/categorias'
+import { nombreBonito, textoBonito } from '@/lib/texto'
 
 const labelStyle = {
   display: 'block',
@@ -207,7 +208,7 @@ export default function BusinessForm({ business, userId }) {
     if (!category) { setMsg('Error: elige una categoría para que te encuentren.'); return }
     if (!finalSlug) { setMsg('Error: el nombre necesita al menos una letra o número.'); return }
     setMsg('Guardando...')
-    const datos = { name: name.trim(), description, category, giro: giro.trim() || null, slug: finalSlug, owner_id: userId }
+    const datos = { name: nombreBonito(name.trim()), description: textoBonito(description), category, giro: giro.trim() || null, slug: finalSlug, owner_id: userId }
     let error
     if (business) {
       ({ error } = await supabase
@@ -223,6 +224,8 @@ export default function BusinessForm({ business, userId }) {
       setMsg('Error: ' + mensajeAmigable(error))
     } else {
       setSlug(finalSlug)
+      setName(datos.name)
+      setDescription(datos.description)
       setMsg(business ? 'Guardado correctamente.' : '¡Listo! Tu negocio quedó creado. Sigue con el paso 2: WhatsApp y ubicación.')
       // Refresca el server component para que aparezcan (al crear) o se
       // actualicen las demás secciones del panel sin recargar a mano.

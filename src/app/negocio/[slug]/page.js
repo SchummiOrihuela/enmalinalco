@@ -14,6 +14,7 @@ import { BrandTile } from '@/app/components/BrandIcon'
 import { applyVisible } from '@/lib/visibility'
 import PublicShell from '@/app/components/PublicShell'
 import PhotoGallery from '@/app/components/PhotoGallery'
+import { nombreBonito, textoBonito } from '@/lib/texto'
 
 // Siempre renderizar en el servidor con datos frescos (sin caché estática).
 // Evita que fotos/horarios recién publicados aparezcan solo en unos dispositivos.
@@ -84,6 +85,9 @@ export default async function NegocioPage({ params, searchParams }) {
   ).maybeSingle()
 
   if (!business) notFound()
+  // Nunca mostrar títulos o descripciones GRITADOS.
+  business.name = nombreBonito(business.name)
+  business.description = textoBonito(business.description)
 
   // Origen (atribución) y geografía aproximada para el evento. El `ref` llega en
   // la URL desde historias/eventos (p. ej. ?ref=historia:dia-de-muertos); la geo

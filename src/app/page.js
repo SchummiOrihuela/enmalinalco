@@ -188,7 +188,7 @@ header.scrolled{
   transition:color var(--dur);
 }
 .logo-name em{color:var(--verde-lt);font-style:italic;font-weight:600}
-.on-hero header:not(.scrolled){background:linear-gradient(to bottom,rgba(18,20,15,.66),rgba(18,20,15,0))}
+.on-hero header:not(.scrolled){background:rgba(28,44,30,.92);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 4px 24px rgba(0,0,0,.18)}
 .on-hero header:not(.scrolled) .logo-name{color:#F2EDE3}
 .on-hero header:not(.scrolled) .logo-name em{color:var(--verde-lt)}
 
@@ -299,8 +299,7 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 
 .hero-stats{display:flex;flex-wrap:wrap;gap:var(--s10);
   padding-top:var(--s8);border-top:1px solid rgba(242,237,227,.1);
-  opacity:0;transform:translateY(14px);
-  transition:opacity .8s ease .82s,transform .8s var(--ease) .82s}
+}
 .hero-stats.in{opacity:1;transform:translateY(0)}
 .hstat-val{font-family:'Fraunces',var(--display);font-size:clamp(1.6rem,1.3rem + 1.5vw,2.8rem);
   font-weight:500;color:#F2EDE3;line-height:1;display:flex;align-items:baseline;gap:.05em;font-variant-numeric:lining-nums}
@@ -996,22 +995,22 @@ const MARKUP = `<!-- Progress bar -->
     </div>
     <a href="#negocios" class="hero-owner">¿Tienes un negocio en Malinalco? <strong>Regístralo aquí →</strong></a>
 
-    <div class="hero-stats" id="hstats">
+    <div class="hero-stats" id="hstats" aria-live="polite">
+      <div class="hstat">
+        <div class="hstat-val" id="hs-negocios">·</div>
+        <div class="hstat-lbl">Negocios en el directorio</div>
+      </div>
       <div class="hstat">
         <div class="hstat-val">${CATEGORIAS.length}</div>
-        <div class="hstat-lbl">Categorías del directorio</div>
+        <div class="hstat-lbl">Categorías</div>
       </div>
       <div class="hstat">
-        <div class="hstat-val">0%</div>
-        <div class="hstat-lbl">Comisiones · trato directo</div>
+        <div class="hstat-val" id="hs-visitas">·</div>
+        <div class="hstat-lbl">Visitas en 30 días</div>
       </div>
-      <div class="hstat">
-        <div class="hstat-val">3,500</div>
-        <div class="hstat-lbl">Años de historia</div>
-      </div>
-      <div class="hstat">
-        <div class="hstat-val">100%</div>
-        <div class="hstat-lbl">Hecho por locales</div>
+      <div class="hstat" id="hs-cal-box">
+        <div class="hstat-val"><span id="hs-cal">·</span><sup>/5</sup></div>
+        <div class="hstat-lbl" id="hs-cal-lbl">Calificación promedio</div>
       </div>
     </div>
   </div>
@@ -1808,10 +1807,10 @@ export default function Home() {
           setTimeout(() => hh1   && hh1.classList.add('in'),  180);
           setTimeout(() => hsub  && hsub.classList.add('in'),  520);
           setTimeout(() => hbtns && hbtns.classList.add('in'), 660);
-          setTimeout(() => hstats && hstats.classList.add('in'), 840);
+          setTimeout(() => hstats && hstats.classList.add('in'), 250);
         }
-        if (document.readyState === 'complete') { runHeroAnim(); }
-        else { window.addEventListener('load', runHeroAnim); }
+        // Sin esperar a que cargue la foto del hero (en laptop tardaba segundos).
+        runHeroAnim();
       
         /* Custom cursor */
         const cdot  = document.getElementById('cdot');
@@ -1915,6 +1914,24 @@ export default function Home() {
             if (!open) catScroll.scrollLeft = 0;
           });
         }
+
+        // ── Números vivos del hero (agregados públicos del pueblo) ──
+        (async () => {
+          try {
+            const { data } = await createClient().rpc('hero_stats');
+            if (!data) return;
+            const fmt = (n) => Number(n || 0).toLocaleString('es-MX');
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            set('hs-negocios', fmt(data.negocios));
+            set('hs-visitas', fmt(data.visitas_30d));
+            if (data.resenas > 0 && data.calificacion != null) {
+              set('hs-cal', Number(data.calificacion).toFixed(1));
+              set('hs-cal-lbl', 'Calificación · ' + data.resenas + (data.resenas === 1 ? ' reseña' : ' reseñas'));
+            } else {
+              const box = document.getElementById('hs-cal-box'); if (box) box.hidden = true;
+            }
+          } catch (e) { /* sin red: se quedan los puntos */ }
+        })();
 
         // ── Fichas reales en portada: el visitante ve el directorio vivo ──
         (async () => {

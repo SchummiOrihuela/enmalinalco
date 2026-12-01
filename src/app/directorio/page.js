@@ -7,6 +7,7 @@ import { applyVisible } from '@/lib/visibility'
 import { estadoHorario } from '@/lib/hours'
 import SubscribeForm from '@/app/components/SubscribeForm'
 import DirectoryBrowser from './DirectoryBrowser'
+import { nombreBonito } from '@/lib/texto'
 
 const SITE_URL = 'https://enmalinalco.com'
 
@@ -73,7 +74,7 @@ export default async function DirectorioPage({ searchParams }) {
     if (b.maps_url || (b.lat && b.lng)) brands.push('maps')
     return {
       id: b.id,
-      name: b.name,
+      name: nombreBonito(b.name),
       slug: b.slug,
       category: b.giro ? `${b.giro} · ${b.category || ''}` : (b.category || ''),
       categorySlug: slugDeCategoria(b.category || ''),
