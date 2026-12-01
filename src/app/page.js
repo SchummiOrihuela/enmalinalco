@@ -36,6 +36,26 @@ const STYLE = `
 .live-body{padding:14px 16px}
 .live-cat{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#DCB24A}
 .live-name{font-family:var(--display);font-size:22px;margin-top:4px}
+.oj-demo{margin-top:28px;border:1px solid rgba(220,178,74,.35);border-radius:18px;padding:22px;background:rgba(242,237,227,.03);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.oj-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.oj-biz{font-family:var(--display);font-size:24px}
+.oj-per{font-size:13px;opacity:.65}
+.oj-tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px dashed rgba(220,178,74,.6);color:#DCB24A}
+.oj-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.oj-kpi,.oj-card{background:rgba(242,237,227,.04);border:1px solid rgba(242,237,227,.1);border-radius:12px;padding:14px}
+.oj-v{font-family:var(--display);font-size:34px;line-height:1}
+.oj-v small{font-size:16px;opacity:.6}
+.oj-l{font-size:13px;opacity:.75;margin-top:6px}
+.oj-d{font-size:12px;margin-top:6px;opacity:.7}
+.oj-d.up{color:#7FC28B;opacity:1}
+.oj-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.oj-h{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#DCB24A;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.oj-card p{font-size:14px;line-height:1.55;margin:0}
+.oj-bars{display:flex;align-items:flex-end;gap:6px;height:60px;margin-bottom:4px}
+.oj-bars span{flex:1;background:linear-gradient(180deg,#E7C86A,#DCB24A);border-radius:4px 4px 0 0}
+.oj-ax{display:flex;justify-content:space-between;font-size:11px;opacity:.55;margin-bottom:8px}
+.oj-geo{list-style:none;padding:0;margin:0;font-size:14px}
+.oj-geo li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(242,237,227,.08)}
 .live-all{display:inline-block;margin-top:22px;color:#DCB24A;font-weight:600;text-decoration:none}
 
 /* ═══════════════════════════════════════════
@@ -1480,6 +1500,55 @@ const MARKUP = `<!-- Progress bar -->
     <div class="art-all rv">
       <a href="/historias">Ver todas las historias <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
     </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ OJO DE JAGUAR · EJEMPLO ═══════════════════════ -->
+<section class="sec oj-sec" id="ojo-ejemplo">
+  <div class="inner">
+    <p class="eyebrow rv">Ojo de Jaguar · así se ve tu reporte</p>
+    <h2 class="sec-h rv rv-d1">No solo apareces. <em>Sabes qué hacer</em> para vender más.</h2>
+    <p class="sec-p rv rv-d2">Cada mes tu panel te dice cuánta gente te vio, cuántos te escribieron, cuánto vale eso en pesos y qué hacer la próxima semana. Nadie más en el pueblo lo tiene.</p>
+
+    <div class="oj-demo rv">
+      <div class="oj-top">
+        <div><div class="oj-biz">Papelería La Bugambilia</div><div class="oj-per">Reporte de noviembre · Tiendas</div></div>
+        <span class="oj-tag">Ejemplo con números de muestra</span>
+      </div>
+
+      <div class="oj-kpis">
+        <div class="oj-kpi"><div class="oj-v">212</div><div class="oj-l">Vistas a tu ficha</div><div class="oj-d up">▲ 38% vs. octubre</div></div>
+        <div class="oj-kpi"><div class="oj-v">23</div><div class="oj-l">Contactos por WhatsApp</div><div class="oj-d up">Tasa de contacto 10.8%</div></div>
+        <div class="oj-kpi"><div class="oj-v">86<small>/100</small></div><div class="oj-l">Salud de tu ficha</div><div class="oj-d">Falta: horario de domingo</div></div>
+        <div class="oj-kpi"><div class="oj-v">Top 3</div><div class="oj-l">En tu categoría</div><div class="oj-d up">Subiste 2 lugares</div></div>
+      </div>
+
+      <div class="oj-row">
+        <div class="oj-card">
+          <div class="oj-h">Tu mensualidad, en perspectiva</div>
+          <p>23 contactos × ticket promedio de $180 ≈ <strong>$4,140 en ventas posibles</strong>. Tu plan cuesta $249: cada peso invertido regresa ~16.</p>
+        </div>
+        <div class="oj-card">
+          <div class="oj-h">¿A qué hora te buscan?</div>
+          <div class="oj-bars" aria-hidden="true">
+            <span style="height:20%"></span><span style="height:35%"></span><span style="height:70%"></span><span style="height:100%"></span><span style="height:80%"></span><span style="height:45%"></span><span style="height:25%"></span>
+          </div>
+          <div class="oj-ax"><span>8am</span><span>2pm</span><span>8pm</span></div>
+          <p>Pico entre <strong>1 y 4 pm</strong>, sobre todo sábados.</p>
+        </div>
+        <div class="oj-card">
+          <div class="oj-h">¿De dónde vienen?</div>
+          <ul class="oj-geo"><li>Estado de México <b>48%</b></li><li>Ciudad de México <b>31%</b></li><li>Morelos <b>12%</b></li></ul>
+        </div>
+      </div>
+
+      <div class="oj-card oj-cons">
+        <div class="oj-h">${ojoJaguarSVG(16, 'ojdemo')} Tu consultor dice</div>
+        <p>“Tus visitas suben en fin de semana pero el domingo apareces <em>sin horario</em> y la gente no se arriesga. Agrega tu horario dominical y una foto de la temporada escolar: con eso apuntamos a 30 contactos en diciembre.”</p>
+      </div>
+    </div>
+
+    <a href="#negocios" class="live-all">Quiero mi reporte → ver planes</a>
   </div>
 </section>
 
