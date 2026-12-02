@@ -174,10 +174,13 @@ const VS_GOOGLE = [
 // Exporta el reporte COMPLETO a una ventana imprimible (PDF). Premium y sólido:
 // consultor, alertas, acciones, KPIs, ROI, oportunidad, meta, recomendaciones por
 // red y Fase 2 (mejor franja, geo y atribución). Nada se queda fuera.
-function exportarReporte({ negocio, tier, lectura, acciones, avisos, salud, tasa, ranking, roi, oportunidad, meta, recosPorRed, mom, fase2 }) {
+function exportarReporte({ negocio, tier, diagnostico, lectura, acciones, avisos, salud, tasa, ranking, roi, oportunidad, meta, recosPorRed, mom, fase2 }) {
   const fecha = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
   const planName = tier === 3 ? 'Ocēlōtl' : tier === 2 ? 'Cuāuhtli' : 'Malinalli'
+  const escD = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))
+  const diagItems = diagnostico ? (tier >= 2 ? diagnostico.items : diagnostico.items.slice(0, 1)) : []
   const sec = (t, nueva = false) => `<h3 style="${nueva ? 'break-before:page;page-break-before:always;padding-top:14mm;' : ''}break-after:avoid;page-break-after:avoid;color:#B98A16;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid #E4D7B4">${t}</h3>`
+  const diagHtml = diagItems.length ? sec('Diagnóstico del Jaguar · lo que Google jamás te dirá') + diagItems.map((d) => `<div style="break-inside:avoid;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:14px;line-height:1.5;color:#223"><span style="display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7A5A10;background:#F3E9CC;border-radius:6px;padding:2px 8px;margin-bottom:4px">${escD(d.tag)}</span><br><strong>${escD(d.titulo)}</strong> ${escD(d.texto)}<div style="margin-top:4px;color:#2E5A3A;font-weight:600">→ ${escD(d.accion)}</div><div style="margin-top:4px;font-size:12px;font-weight:800;color:#3A6B47">${escD(d.impacto)}</div></div>`).join('') : ''
   const kpi = (l, v, c = '#1C3B28') => `<div style="flex:1 1 150px;min-width:140px;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;background:#FBF7EA"><div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8A7A4F;font-weight:700">${l}</div><div style="font-family:Georgia,serif;font-size:24px;color:${c};font-weight:700;margin-top:2px">${v}</div></div>`
   const vp = mom && mom.vistas.pct !== null ? mom.vistas.pct : null
   const kpis = [
@@ -232,6 +235,7 @@ function exportarReporte({ negocio, tier, lectura, acciones, avisos, salud, tasa
       <div style="color:#8A7A4F;font-size:12px;font-style:italic;margin-bottom:18px">Lo que Google Maps no te puede decir</div>
       ${avisosHtml}
       ${lectura ? sec('La lectura de tu consultor') + `<div style="background:#EAF4EC;border:1px solid #CFE3D4;border-left:4px solid #3A6B47;border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.6;color:#223">${lectura}<div style="margin-top:8px;font-size:12px;color:#6B6052;font-style:italic">— Tu consultor En Malinalco</div></div>` : ''}
+      ${diagHtml}
       ${sec('Tus 3 acciones de la semana')}<ol style="padding-left:18px;margin:0">${accs}</ol>
       ${sec('Tus números')}<div style="display:flex;flex-wrap:wrap;gap:10px">${kpis}</div>
       ${roiHtml}
@@ -428,7 +432,7 @@ function wrapText(x, text, px, py, maxW, lh) {
 export default function InsightsDrawer({ insights }) {
   const [open, setOpen] = useState(false)
   const [red, setRed] = useState(null)
-  const { tier, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, mom, negocio, negocioId } = insights
+  const { tier, diagnostico, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, mom, negocio, negocioId } = insights
   const [meta, setMeta] = useState(insights.meta)
   const [metaInput, setMetaInput] = useState('')
   const [editMeta, setEditMeta] = useState(false)
@@ -619,6 +623,64 @@ export default function InsightsDrawer({ insights }) {
                   <div style={{ marginTop: '10px', fontSize: '12px', fontStyle: 'italic', opacity: 0.7 }}>— Tu consultor En Malinalco</div>
                 </div>
               )}
+
+              {/* DIAGNÓSTICO DEL JAGUAR — lo que Google jamás te dirá */}
+              {diagnostico && (() => {
+                const visibles = tier >= 2 ? diagnostico.items : diagnostico.items.slice(0, 1)
+                const ocultos = diagnostico.items.length - visibles.length
+                const TAG = {
+                  facebook: ['#9DB8FF', 'rgba(120,150,255,.45)', 'rgba(66,103,178,.18)'],
+                  instagram: ['#F3A6D0', 'rgba(225,48,108,.45)', 'rgba(225,48,108,.14)'],
+                  google: ['#A8D1FF', 'rgba(66,133,244,.45)', 'rgba(66,133,244,.14)'],
+                  whatsapp: ['#8FD3A0', 'rgba(111,184,128,.45)', 'rgba(37,211,102,.12)'],
+                  historias: ['#E7C86A', 'rgba(220,178,74,.5)', 'rgba(220,178,74,.12)'],
+                  competencia: ['#F0A890', 'rgba(230,140,110,.45)', 'rgba(200,90,60,.14)'],
+                }
+                return (
+                  <div className="ventaja-card" style={{
+                    borderRadius: '20px', overflow: 'hidden', position: 'relative', marginTop: '18px',
+                    border: '1px solid rgba(220,178,74,0.55)',
+                    background: 'radial-gradient(560px 220px at 85% -20%, rgba(220,178,74,0.26), transparent 68%), linear-gradient(160deg, #203A26 0%, #10190F 100%)',
+                  }}>
+                    <div className="ventaja-top" style={{ height: '4px', width: '100%' }} />
+                    <div style={{ padding: '18px 20px 6px', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                      <OjoJaguar size={34} style={{ flexShrink: 0, animation: 'ojoGlow 2.6s ease-in-out infinite', filter: 'drop-shadow(0 3px 10px rgba(220,178,74,0.6))' }} />
+                      <div>
+                        <div style={{ display: 'inline-block', fontSize: '10px', letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 800, color: '#1F1A12', background: 'linear-gradient(180deg,#F0D77A,#DCB24A)', padding: '3px 10px', borderRadius: '9999px', marginBottom: '6px' }}>Diagnóstico del Jaguar</div>
+                        <div className="ventaja-title" style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: 'clamp(19px, 5.2vw, 23px)', fontWeight: 700, lineHeight: 1.1 }}>Lo que Google jamás te dirá</div>
+                        <div style={{ fontSize: '13px', color: 'rgba(243,238,226,0.72)', marginTop: '6px', lineHeight: 1.5 }}>Tus últimos 30 días, leídos contra los negocios de tu categoría: el problema, qué hacer y cuánto vale.</div>
+                      </div>
+                    </div>
+                    <div style={{ padding: '4px 14px 14px' }}>
+                      {visibles.length === 0 && (
+                        <div style={{ padding: '14px 8px', fontSize: '14px', lineHeight: 1.55, color: '#F3EEE2', borderTop: '1px solid rgba(220,178,74,0.14)' }}>
+                          {diagnostico.conDatos
+                            ? 'Todo en orden: ningún canal se te está fugando contra tu categoría. Sigue así y revisa la semana que entra.'
+                            : `Llevas ${diagnostico.vistas} visitas en 30 días. Con 10 o más, el Jaguar te dice por qué red se te van los clientes y cuánto valen. Comparte tu ficha hoy para acelerarlo.`}
+                        </div>
+                      )}
+                      {visibles.map((d, i) => {
+                        const [col, bor, bg] = TAG[d.red] || TAG.historias
+                        return (
+                          <div key={i} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', flexWrap: 'wrap', padding: '14px 8px', borderTop: '1px solid rgba(220,178,74,0.14)' }}>
+                            <span style={{ flexShrink: 0, minWidth: '92px', textAlign: 'center', fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', padding: '5px 8px', borderRadius: '8px', color: col, border: `1px solid ${bor}`, background: bg }}>{d.tag}</span>
+                            <div style={{ flex: '1 1 220px', fontSize: '14px', lineHeight: 1.5, color: '#F3EEE2' }}>
+                              <strong style={{ color: '#F6E7B0' }}>{d.titulo}</strong> {d.texto}
+                              <span style={{ display: 'block', marginTop: '4px', color: '#CFE9D5', fontWeight: 600 }}>→ {d.accion}</span>
+                              <span style={{ display: 'inline-block', marginTop: '6px', fontSize: '11.5px', fontWeight: 800, color: '#1F1A12', background: 'linear-gradient(180deg,#9EDBAE,#6FB880)', padding: '2px 9px', borderRadius: '999px' }}>{d.impacto}</span>
+                            </div>
+                          </div>
+                        )
+                      })}
+                      {ocultos > 0 && (
+                        <a href="#planes" style={{ display: 'block', margin: '4px 8px 0', padding: '12px 14px', borderRadius: '12px', fontSize: '13.5px', color: '#F3EEE2', background: 'rgba(220,178,74,0.10)', border: '1px dashed rgba(220,178,74,0.45)', textDecoration: 'none' }}>
+                          🔒 El Jaguar encontró <strong style={{ color: '#F6E7B0' }}>{ocultos} {ocultos === 1 ? 'diagnóstico más' : 'diagnósticos más'}</strong> en tu negocio. Desbloquéalos con Cuāuhtli →
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )
+              })()}
 
               {/* 3 ACCIONES DE LA SEMANA */}
               {acciones && acciones.length > 0 && (

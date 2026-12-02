@@ -22,9 +22,10 @@ import {
   saludFicha, tasaContacto, rankingCategoria, roiEstimado, oportunidadPerdida,
   contextoRecos, recomendacionesPorRed, recomendaciones, lecturaConsultor,
   alertas, metaProgreso, mesVsMes,
-  heatmap, atribucion, origenGeografico, serieTiempo,
+  heatmap, atribucion, origenGeografico, serieTiempo, diagnosticoJaguar,
 } from '@/lib/insights'
 import { BrandTile } from '@/app/components/BrandIcon'
+import { ARTICULOS } from '@/lib/articulos'
 import ScrollProgress from '@/app/components/ScrollProgress'
 
 export default async function DashboardPage({ searchParams }) {
@@ -125,6 +126,7 @@ export default async function DashboardPage({ searchParams }) {
     // El drawer decide qué secciones mostrar por nivel: tendencia a todos; "a qué
     // hora" y "de dónde vienen" en Cuāuhtli+; atribución (la joya) en Ocēlōtl.
     let fase2 = null
+    let diagnostico = null
     {
       // Ventana de 90 días para la consulta, dentro de un cargador async (no en render).
       // eslint-disable-next-line react-hooks/purity
@@ -137,6 +139,9 @@ export default async function DashboardPage({ searchParams }) {
         .order('created_at', { ascending: false })
         .limit(5000)
       const ev = evRows || []
+      // Diagnóstico del Jaguar: tu mezcla de canales vs. agregados de tu categoría.
+      const { data: bench } = await supabase.rpc('canales_benchmark', { p_category: business.category || '' })
+      diagnostico = diagnosticoJaguar({ business, events: ev, bench, hours, peers: tierP >= 2 ? peersCat : null, tituloHistoria: (sl) => ARTICULOS.find((a) => a.slug === sl)?.titulo })
       fase2 = {
         total: ev.length,
         serie: serieTiempo(ev, 30),
@@ -145,7 +150,7 @@ export default async function DashboardPage({ searchParams }) {
         geo: origenGeografico(ev),
       }
     }
-    insights = { tier: tierP, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, meta, mom, negocioId: business.id, negocio: business.name, categoria: business.category }
+    insights = { tier: tierP, diagnostico, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, meta, mom, negocioId: business.id, negocio: business.name, categoria: business.category }
   }
 
   // El Pulso de Malinalco: demanda del PUEBLO entero (todos los tiers lo ven).

@@ -15,6 +15,7 @@ import { applyVisible } from '@/lib/visibility'
 import PublicShell from '@/app/components/PublicShell'
 import PhotoGallery from '@/app/components/PhotoGallery'
 import { nombreBonito, textoBonito } from '@/lib/texto'
+import { refDeOrigen } from '@/lib/insights'
 
 // Siempre renderizar en el servidor con datos frescos (sin caché estática).
 // Evita que fotos/horarios recién publicados aparezcan solo en unos dispositivos.
@@ -93,7 +94,11 @@ export default async function NegocioPage({ params, searchParams }) {
   // la URL desde historias/eventos (p. ej. ?ref=historia:dia-de-muertos); la geo
   // la da el edge de Vercel por cabeceras (sin IP, sin dato personal).
   const hdrs = await headers()
-  const ref = typeof sp.ref === 'string' ? sp.ref.slice(0, 80) : null
+  // Sin ?ref interno: deducimos la red/buscador de origen (Referer o utm_source)
+  // para que Ojo de Jaguar sepa cuánto te trae Facebook, Instagram o Google.
+  const ref = typeof sp.ref === 'string'
+    ? sp.ref.slice(0, 80)
+    : refDeOrigen(hdrs.get('referer'), typeof sp.utm_source === 'string' ? sp.utm_source : null)
   const country = hdrs.get('x-vercel-ip-country') || null
   const region = hdrs.get('x-vercel-ip-country-region') || hdrs.get('x-vercel-ip-city') || null
 

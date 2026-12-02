@@ -560,3 +560,164 @@ export function pesos(n) {
     style: 'currency', currency: 'MXN', maximumFractionDigits: 0,
   }).format(n || 0)
 }
+
+// ── 7) Diagnóstico del Jaguar — "lo que Google jamás te dirá" ───────────────
+// Pasa de mostrar datos a DIAGNOSTICAR: por canal, problema → acción → impacto.
+// Compara tu mezcla de canales contra el promedio (solo agregados) de tu
+// categoría, cruza tu hora pico con tu horario, lee qué historia te trae
+// clientes y cuánto te falta para rebasar al de arriba en el ranking.
+// Honesto: cada regla exige un mínimo de datos; si no alcanza, no opina.
+
+// Canal de un `ref` de evento (espejo de public.canal_de_ref en la BD).
+export function canalDeRef(r) {
+  if (!r) return 'directo'
+  if (r.startsWith('red:facebook')) return 'facebook'
+  if (r.startsWith('red:instagram')) return 'instagram'
+  if (r.startsWith('red:whatsapp')) return 'whatsapp'
+  if (r.startsWith('red:')) return 'otras_redes'
+  if (r.startsWith('buscador:')) return 'google'
+  if (r.startsWith('historia') || r.startsWith('evento')) return 'historias'
+  return 'directorio'
+}
+
+// `ref` a partir del Referer / utm_source de quien llega de fuera del sitio.
+export function refDeOrigen(referer, utm) {
+  const s = `${utm || ''} ${referer || ''}`.toLowerCase()
+  if (!s.trim()) return null
+  if (/enmalinalco\.com/.test(referer || '') && !utm) return null
+  if (/facebook|fb\.com|fb\.me|\bfb\b|messenger/.test(s)) return 'red:facebook'
+  if (/instagram|\big\b/.test(s)) return 'red:instagram'
+  if (/whatsapp|wa\.me/.test(s)) return 'red:whatsapp'
+  if (/tiktok/.test(s)) return 'red:tiktok'
+  if (/t\.co|twitter|x\.com/.test(s)) return 'red:x'
+  if (/google\./.test(s) || /\bgoogle\b/.test(s)) return 'buscador:google'
+  if (/bing\.|duckduckgo|yahoo\.|ecosia/.test(s)) return 'buscador:otro'
+  return null
+}
+
+const NOMBRE_CANAL = { facebook: 'Facebook', instagram: 'Instagram', google: 'Google', historias: 'Historias' }
+const DIA_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+
+function horaMx(iso) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: '2-digit', hour12: false })
+    .formatToParts(new Date(iso))
+  const map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
+  return { dow: map[parts.find((p) => p.type === 'weekday')?.value] ?? 0, h: (parseInt(parts.find((p) => p.type === 'hour')?.value, 10) || 0) % 24 }
+}
+const toMin = (t) => { if (!t) return null; const [h, m] = String(t).split(':'); return (+h || 0) * 60 + (+m || 0) }
+const pct = (n, d) => (d > 0 ? Math.round((n / d) * 100) : 0)
+
+export function diagnosticoJaguar({ business, events = [], bench = null, hours = [], peers = null, ticket, cierre, tituloHistoria = null } = {}) {
+  const items = []
+  const t = ticket ?? TICKET_SUGERIDO[business.category] ?? TICKET_DEFAULT
+  const c = cierre ?? CIERRE_SUGERIDO[business.category] ?? CIERRE_DEFAULT
+  const hace30 = Date.now() - 30 * 864e5
+  const ev30 = events.filter((e) => new Date(e.created_at).getTime() >= hace30)
+  const vistas = ev30.filter((e) => e.kind === 'view')
+  const contactos = ev30.filter((e) => e.kind !== 'view')
+  const V = vistas.length
+
+  // 1) Fuga por red social: tu % de visitas por canal vs. el de tu categoría (o del pueblo).
+  if (bench && V >= 15) {
+    const usarCat = (bench.negocios_categoria || 0) >= 3 && (bench.vistas_categoria || 0) >= 40
+    const ref = usarCat ? bench.categoria || {} : bench.pueblo || {}
+    const totRef = Object.values(ref).reduce((a, b) => a + b, 0)
+    const quien = usarCat ? `en ${business.category} del pueblo` : 'en el pueblo'
+    const mios = {}
+    for (const e of vistas) { const k = canalDeRef(e.ref); mios[k] = (mios[k] || 0) + 1 }
+    let peor = null
+    for (const canal of ['facebook', 'instagram', 'google']) {
+      const suyo = pct(ref[canal] || 0, totRef)
+      const mio = pct(mios[canal] || 0, V)
+      const brecha = suyo - mio
+      if (totRef >= 20 && suyo >= 6 && brecha >= 5 && (!peor || brecha > peor.brecha)) peor = { canal, suyo, mio, brecha }
+    }
+    if (peor) {
+      const extraSem = Math.max(1, Math.round((V * peor.brecha) / 100 / 4.3))
+      const accion = {
+        facebook: 'Fija el enlace de tu ficha en tu portada de Facebook y publica cuando más te buscan; pide a tus clientes que te recomienden en los grupos del pueblo.',
+        instagram: 'Pon el enlace de tu ficha en tu bio de Instagram y en cada historia con sticker de enlace; etiqueta @enmalinalco.',
+        google: 'Agrega el enlace de tu ficha a tu perfil de Google Maps (campo “sitio web”) y usa tu giro exacto en el nombre de tu ficha.',
+      }[peor.canal]
+      items.push({
+        red: peor.canal, tag: NOMBRE_CANAL[peor.canal],
+        titulo: 'Tu fuga está aquí.',
+        texto: `${NOMBRE_CANAL[peor.canal]} te trae solo el ${peor.mio}% de tus visitas; ${quien} el promedio es ${peor.suyo}%.`,
+        accion, impacto: `≈ +${extraSem} visitas por semana`, prio: 90 + peor.brecha,
+      })
+    }
+  }
+
+  // 2) Te ven pero no te escriben: tu hora pico contra tu horario y tu tasa contra la categoría.
+  if (V >= 10) {
+    const grid = {}
+    for (const e of vistas) { const { dow, h } = horaMx(e.created_at); const k = `${dow}-${h}`; grid[k] = (grid[k] || 0) + 1 }
+    let pico = null
+    for (let d = 0; d < 7; d++) for (let h = 0; h <= 21; h++) {
+      const s = (grid[`${d}-${h}`] || 0) + (grid[`${d}-${h + 1}`] || 0) + (grid[`${d}-${h + 2}`] || 0)
+      if (!pico || s > pico.s) pico = { d, h, s }
+    }
+    const hoy = hours.find((x) => x.day_of_week === pico?.d)
+    const cerradoEnPico = pico && pico.s >= 3 && (!hoy || hoy.is_closed || (toMin(hoy.close_time) != null && toMin(hoy.close_time) <= pico.h * 60 + 60))
+    const miTasa = V > 0 ? contactos.length / V : 0
+    const tasaCat = bench && bench.vistas_categoria >= 40 ? bench.contactos_categoria / bench.vistas_categoria : null
+    if (cerradoEnPico) {
+      const perdidos = Math.max(1, Math.round(pico.s * Math.max(miTasa, tasaCat || 0.08)))
+      items.push({
+        red: 'whatsapp', tag: 'WhatsApp',
+        titulo: 'Te ven, pero no te escriben.',
+        texto: `Tu hora pico es el ${DIA_LARGO[pico.d]} de ${pico.h}:00 a ${pico.h + 3}:00 (${pct(pico.s, V)}% de tus visitas) y a esa hora tu ficha dice “cerrado”.`,
+        accion: `Extiende tu horario del ${DIA_LARGO[pico.d]} o activa “pedidos por WhatsApp” para esa franja.`,
+        impacto: `≈ ${perdidos} contactos más · ${pesos(perdidos * c * t)} al mes`, prio: 85,
+      })
+    } else if (tasaCat && V >= 20 && miTasa < tasaCat * 0.7) {
+      const faltan = Math.max(1, Math.round((tasaCat - miTasa) * V))
+      items.push({
+        red: 'whatsapp', tag: 'WhatsApp',
+        titulo: 'Te ven, pero no te escriben.',
+        texto: `De cada 100 que te ven, ${Math.round(miTasa * 100)} te contactan; en tu categoría son ${Math.round(tasaCat * 100)}.`,
+        accion: business.whatsapp ? 'Pon tu precio “desde” y una foto de lo que más vendes en la primera posición: es lo que hace que escriban.' : 'Agrega tu WhatsApp: es el botón que más convierte en el pueblo.',
+        impacto: `≈ ${faltan} contactos más · ${pesos(faltan * c * t)} al mes`, prio: 80,
+      })
+    }
+  }
+
+  // 3) Qué historia te trae clientes (atribución) — o la oportunidad de tener una.
+  const porHist = {}
+  for (const e of ev30) if (e.ref && canalDeRef(e.ref) === 'historias') {
+    const k = e.ref; porHist[k] = porHist[k] || { v: 0, c: 0 }
+    if (e.kind === 'view') porHist[k].v += 1; else porHist[k].c += 1
+  }
+  const top = Object.entries(porHist).sort((a, b) => (b[1].v + b[1].c) - (a[1].v + a[1].c))[0]
+  if (top && top[1].v >= 3) {
+    const slug = top[0].split(':').slice(1).join(':')
+    const nombre = (tituloHistoria && tituloHistoria(slug)) || slug.replace(/-/g, ' ')
+    items.push({
+      red: 'historias', tag: 'Historias',
+      titulo: 'Ya sabemos qué te trae clientes.',
+      texto: `La historia “${nombre}” te mandó ${top[1].v} visitas${top[1].c ? ` y ${top[1].c} contactos` : ''} este mes.`,
+      accion: 'Comparte esa historia en tus redes y pídenos aparecer en la próxima guía de temporada.',
+      impacto: 'Tu mejor fuente del mes', prio: 70,
+    })
+  }
+
+  // 4) Competencia: cuánto te falta para rebasar al de arriba en el ranking del mes.
+  if (Array.isArray(peers) && peers.length >= 2) {
+    const mes = (p) => Math.max(0, (p.view_count || 0) - (p.views_last_month || 0))
+    const mio = Math.max(0, (business.view_count || 0) - (business.views_last_month || 0))
+    const arriba = peers.map(mes).filter((m) => m > mio).sort((a, b) => a - b)
+    if (arriba.length) {
+      const falta = arriba[0] - mio + 1
+      items.push({
+        red: 'competencia', tag: 'Competencia',
+        titulo: `Estás a ${falta} ${falta === 1 ? 'visita' : 'visitas'} de subir un lugar.`,
+        texto: `Vas en el lugar ${arriba.length + 1} de ${peers.length} de tu categoría este mes.`,
+        accion: 'Sube 2 fotos nuevas y comparte tu ficha hoy: es lo que más mueve el ranking en una semana.',
+        impacto: arriba.length <= 3 ? 'Top 3 en juego' : 'Ranking en juego', prio: 60,
+      })
+    }
+  }
+
+  items.sort((a, b) => b.prio - a.prio)
+  return { items: items.slice(0, 4), vistas: V, conDatos: V >= 10 }
+}
