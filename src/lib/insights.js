@@ -669,8 +669,11 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
       items.push({
         red: 'whatsapp', tag: 'WhatsApp',
         titulo: 'Te ven, pero no te escriben.',
-        texto: `Tu hora pico es el ${DIA_LARGO[pico.d]} de ${pico.h}:00 a ${pico.h + 3}:00 (${pct(pico.s, V)}% de tus visitas) y a esa hora tu ficha dice “cerrado”.`,
-        accion: `Extiende tu horario del ${DIA_LARGO[pico.d]} o activa “pedidos por WhatsApp” para esa franja.`,
+        texto: `Tu hora pico es el ${DIA_LARGO[pico.d]} de ${pico.h}:00 a ${pico.h + 3}:00 (${pct(pico.s, V)}% de tus visitas) y ${
+          !hours.length ? 'no tienes horario publicado: la gente no se arriesga a venir.'
+            : !hoy ? `no tienes horario para el ${DIA_LARGO[pico.d]}.`
+              : 'a esa hora tu ficha dice “cerrado”.'}`,
+        accion: !hours.length ? 'Publica tu horario en tu panel (2 minutos) y activa “pedidos por WhatsApp” para tu hora pico.' : `Extiende tu horario del ${DIA_LARGO[pico.d]} o activa “pedidos por WhatsApp” para esa franja.`,
         impacto: `≈ ${perdidos} contactos más · ${pesos(perdidos * c * t)} al mes`, prio: 85,
         metrica: 'tasa', base: Math.round(miTasa * 1000) / 10,
         post: postPorRed('whatsapp', business, link('whatsapp')),
