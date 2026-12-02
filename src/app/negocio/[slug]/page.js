@@ -153,9 +153,11 @@ export default async function NegocioPage({ params, searchParams }) {
   }
 
   const esHospedaje = slugDeCategoria(business.category) === 'hospedaje'
-  // Precio: se toma de la descripción ("Noche desde $1,500") hasta tener campo propio.
+  // Precio: campo precio_desde; si falta, se lee de la descripción ("Noche desde $1,500").
   const mPrecio = (business.description || '').match(/desde\s*\$\s?([\d.,]+)/i)
-  const precioDesde = mPrecio ? `$${mPrecio[1].replace(/[.,]$/, '')}` : null
+  const precioDesde = business.precio_desde
+    ? `$${Number(business.precio_desde).toLocaleString('es-MX')}`
+    : (mPrecio ? `$${mPrecio[1].replace(/[.,]$/, '')}` : null)
 
   return (
     <PublicShell>
