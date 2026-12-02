@@ -36,6 +36,58 @@ const STYLE = `
 .live-body{padding:14px 16px}
 .live-cat{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#DCB24A}
 .live-name{font-family:var(--display);font-size:22px;margin-top:4px}
+.gj{margin-top:30px;display:grid;grid-template-columns:.78fr 1.5fr;border-radius:22px;overflow:hidden;border:1px solid rgba(220,178,74,.45);animation:gjGlow 3.6s ease-in-out infinite;color:#F3EEE2}
+@keyframes gjGlow{0%,100%{box-shadow:0 0 0 0 rgba(220,178,74,0),0 30px 80px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 5px rgba(220,178,74,.1),0 0 60px rgba(220,178,74,.25),0 30px 80px rgba(0,0,0,.45)}}
+.gj-g{position:relative;padding:26px 24px 60px;background:#ECEDEF;color:#3c4043;font-family:Arial,Helvetica,sans-serif}
+.gj-gh{display:flex;align-items:center;gap:8px;font-size:13px;color:#5f6368;font-weight:700;margin-bottom:16px}
+.gj-gl{width:22px;height:22px;border-radius:50%;background:conic-gradient(#4285F4 0 25%,#34A853 0 50%,#FBBC05 0 75%,#EA4335 0)}
+.gj-gk{background:#fff;border:1px solid #dadce0;border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.gj-gk .n{font-size:28px;color:#202124}.gj-gk .l{font-size:12.5px;color:#5f6368}
+.gj-gc{background:#fff;border:1px solid #dadce0;border-radius:10px;padding:12px 16px 8px;margin-bottom:10px}.gj-gc svg{width:100%;height:54px;display:block}.gj-gcl{font-size:12.5px;color:#5f6368;margin-bottom:4px}
+.gj-gno{list-style:none;margin:14px 0 0;padding:0;font-size:12.5px;color:#9aa0a6;line-height:1.9}
+.gj-gq{margin-top:18px;font-size:13px;color:#80868b;font-style:italic;line-height:1.5}
+.gj-gx{position:absolute;bottom:22px;left:24px;right:24px;text-align:center;font-size:12px;font-weight:700;color:#9aa0a6;letter-spacing:.08em;text-transform:uppercase}
+.gj-j{position:relative;padding:26px 26px 22px;background:radial-gradient(600px 260px at 90% -10%,rgba(220,178,74,.26),transparent 68%),linear-gradient(160deg,#203A26 0%,#10190F 100%)}
+.gj-vs{position:absolute;left:-26px;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#F0D77A,#DCB24A);color:#1F1A12;font-weight:900;font-size:15px;box-shadow:0 0 0 6px rgba(16,25,15,.9),0 0 30px rgba(220,178,74,.5);z-index:2}
+.gj-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.gj-jh{display:flex;align-items:center;gap:10px}
+.gj-eye{display:inline-flex;width:40px;height:40px;filter:drop-shadow(0 3px 12px rgba(220,178,74,.6));animation:ojEye 2.6s ease-in-out infinite}.gj-eye svg{width:100%;height:100%}
+.gj-pill{display:inline-block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:#1F1A12;background:linear-gradient(180deg,#F0D77A,#DCB24A);padding:3px 10px;border-radius:999px}
+.gj-jt{font-family:'Fraunces',var(--display);font-size:clamp(20px,4.6vw,24px);font-weight:700;margin-top:4px;background:linear-gradient(90deg,#F6E7B0,#E7C86A,#F6E7B0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gj-muestra{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px dashed rgba(220,178,74,.6);color:#DCB24A}
+.gj-money{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.gj-bx{border-radius:14px;padding:12px 14px;background:rgba(242,237,227,.05);border:1px solid rgba(220,178,74,.25)}
+.gj-bx .n{font-family:'Fraunces',var(--display);font-size:30px;line-height:1;color:#9EDBAE}.gj-bx.r .n{color:#F0A890}
+.gj-bx .l{font-size:12.5px;opacity:.85;margin-top:4px;line-height:1.4}.gj-bx strong{color:#F0D77A}
+.gj-viz{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-bottom:6px}
+.gj-card{border-radius:14px;padding:12px 14px;background:rgba(242,237,227,.04);border:1px solid rgba(242,237,227,.1)}
+.gj-h{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#DCB24A;font-weight:800;margin-bottom:6px}
+.gj-tend{display:flex;align-items:flex-end;gap:2px;height:96px;padding-top:30px}
+.gj-tend i{flex:1;height:10%;border-radius:2px 2px 0 0;background:linear-gradient(180deg,#E7C86A,#3A6B47);position:relative;opacity:.85}
+.gj-tend i.pk{opacity:1;background:linear-gradient(180deg,#F0D77A,#B98A16);box-shadow:0 0 12px rgba(240,215,122,.45)}
+.gj-tend i b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:800;color:#F0D77A;text-align:center;line-height:1.15}
+.gj-tend i b small{display:block;font-weight:500;font-size:9px;color:rgba(243,238,226,.6)}
+.gj-ax{display:flex;justify-content:space-between;font-size:10px;opacity:.5;margin-top:4px}
+.gj-heat{display:grid;grid-template-columns:14px repeat(12,1fr);gap:2px;align-items:center;font-size:9px}
+.gj-heat em{font-style:normal;opacity:.55}
+.gj-heat span{height:9px;border-radius:2px;background:rgba(246,240,224,.06)}
+.gj-heat .h1{background:rgba(231,200,106,.3)}.gj-heat .h2{background:rgba(231,200,106,.5)}.gj-heat .h3{background:rgba(231,200,106,.75)}.gj-heat .h4{background:#F0D77A;box-shadow:0 0 8px rgba(240,215,122,.6)}
+.gj-best{font-size:12.5px;margin-top:6px}.gj-best strong{color:#F6E7B0}
+.gj-it{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(220,178,74,.15);font-size:13.5px;line-height:1.45}
+.gj-it strong{color:#F6E7B0}
+.gj-do{display:block;color:#CFE9D5;font-weight:600;margin-top:2px}.gj-do em{font-style:normal;color:#9EDBAE}
+.gj-tag{flex-shrink:0;width:88px;height:fit-content;text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 0;border-radius:7px;border:1px solid}
+.gj-tag.fb{color:#9DB8FF;border-color:rgba(120,150,255,.45);background:rgba(66,103,178,.18)}
+.gj-tag.wa{color:#8FD3A0;border-color:rgba(111,184,128,.45);background:rgba(37,211,102,.12)}
+.gj-tag.hi{color:#E7C86A;border-color:rgba(220,178,74,.5);background:rgba(220,178,74,.12)}
+.gj-post{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(220,178,74,.3);font-size:12.5px;line-height:1.5;color:rgba(243,238,226,.85)}
+.gj-post-h{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#E7C86A;margin-bottom:4px}
+.gj-copy{display:block;margin-top:8px;cursor:pointer;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:12.5px;color:#1F1A12;background:linear-gradient(180deg,#F0D77A,#DCB24A)}
+.gj-fin{margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:12px;background:rgba(111,184,128,.12);border:1px solid rgba(111,184,128,.4);font-size:13.5px}
+.gj-ok{color:#8FD3A0;font-weight:900}.gj-fin strong{color:#F6E7B0}
+@media(max-width:820px){.gj{grid-template-columns:1fr}.gj-g{padding-bottom:44px}.gj-gx{position:static;margin-top:10px}.gj-j{padding-top:40px}.gj-vs{left:50%;top:-26px;transform:translateX(-50%)}.gj-viz,.gj-money{grid-template-columns:1fr}}
+@media(max-width:480px){.gj-it{flex-direction:column;gap:6px}.gj-tag{width:auto;padding:4px 10px;align-self:flex-start}.gj-j{padding:30px 18px 18px}}
+@media(prefers-reduced-motion:reduce){.gj,.gj-eye{animation:none}}
 .oj-demo{margin-top:28px;border:1px solid rgba(220,178,74,.35);border-radius:18px;padding:22px;background:rgba(242,237,227,.03);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .oj-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .oj-biz{font-family:var(--display);font-size:24px}
@@ -1572,75 +1624,46 @@ const MARKUP = `<!-- Progress bar -->
     <h2 class="sec-h rv rv-d1">No solo apareces. <em>Sabes qué hacer</em> para vender más.</h2>
     <p class="sec-p rv rv-d2">Cada mes tu panel te dice cuánta gente te vio, cuántos te escribieron, cuánto vale eso en pesos y qué hacer la próxima semana. Nadie más en el pueblo lo tiene.</p>
 
-    <div class="oj-demo rv">
-      <div class="oj-top">
-        <div><div class="oj-biz">Papelería La Bugambilia</div><div class="oj-per">Reporte de noviembre · Tiendas</div></div>
-        <span class="oj-tag">Ejemplo con números de muestra</span>
+    <div class="gj rv">
+      <div class="gj-g">
+        <div class="gj-gh"><span class="gj-gl" aria-hidden="true"></span>Lo que te da Google</div>
+        <div class="gj-gk"><div class="n">212</div><div class="l">Vistas del perfil</div></div>
+        <div class="gj-gk"><div class="n">23</div><div class="l">Clics para llamar</div></div>
+        <div class="gj-gk"><div class="n">41</div><div class="l">Solicitudes de indicaciones</div></div>
+        <div class="gj-gc"><div class="gj-gcl">Vistas por mes</div><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,40 25,38 50,41 75,36 100,39 125,35 150,38 175,34 200,37" fill="none" stroke="#9aa0a6" stroke-width="2"/></svg></div>
+        <div class="gj-gq">“¿Y eso es bueno o malo? ¿Por qué subió? ¿Qué hago con esto?”</div>
+        <ul class="gj-gno"><li>✕ No te dice qué hacer</li><li>✕ No lo traduce a pesos</li><li>✕ No te compara con tu pueblo</li></ul>
+        <div class="gj-gx">Números sueltos</div>
       </div>
-
-      <div class="oj-kpis">
-        <div class="oj-kpi"><div class="oj-v">212</div><div class="oj-l">Vistas a tu ficha</div><div class="oj-d up">▲ 38% vs. octubre</div></div>
-        <div class="oj-kpi"><div class="oj-v">23</div><div class="oj-l">Contactos por WhatsApp</div><div class="oj-d up">Tasa de contacto 10.8%</div></div>
-        <div class="oj-kpi"><div class="oj-v">86<small>/100</small></div><div class="oj-l">Salud de tu ficha</div><div class="oj-d">Falta: horario de domingo</div></div>
-        <div class="oj-kpi"><div class="oj-v">Top 3</div><div class="oj-l">En tu categoría</div><div class="oj-d up">Subiste 2 lugares</div></div>
-      </div>
-
-      <div class="oj-row">
-        <div class="oj-card">
-          <div class="oj-h">Tu mensualidad, en perspectiva</div>
-          <p>23 contactos × ticket promedio de $180 ≈ <strong>$4,140 en ventas posibles</strong>. Tu plan cuesta $249: cada peso invertido regresa ~16.</p>
+      <div class="gj-j">
+        <span class="gj-vs" aria-hidden="true">VS</span>
+        <div class="gj-top">
+          <div class="gj-jh"><span class="gj-eye">${ojoJaguarSVG(40, 'ojgj')}</span><div><span class="gj-pill">Ojo de Jaguar</span><div class="gj-jt">Lo que Google jamás te dirá</div></div></div>
+          <span class="gj-muestra">Ejemplo con números de muestra</span>
         </div>
-        <div class="oj-card">
-          <div class="oj-h">¿A qué hora te buscan?</div>
-          <div class="oj-bars" aria-hidden="true">
-            <span style="height:20%"></span><span style="height:35%"></span><span style="height:70%"></span><span style="height:100%"></span><span style="height:80%"></span><span style="height:45%"></span><span style="height:25%"></span>
+        <div class="gj-money">
+          <div class="gj-bx"><div class="n">$4,140</div><div class="l">en ventas posibles este mes · <strong>16× lo que pagas</strong></div></div>
+          <div class="gj-bx r"><div class="n">$1,710</div><div class="l">se quedaron en la mesa: te vieron y no te escribieron</div></div>
+        </div>
+        <div class="gj-viz">
+          <div class="gj-card">
+            <div class="gj-h">Tendencia · tus días de mayor demanda</div>
+            <div class="gj-tend" aria-hidden="true"><i style="height:14%"></i><i style="height:22%"></i><i style="height:18%"></i><i class="pk" style="height:72%"><b>Sáb 8 nov<small>24 vistas</small></b></i><i style="height:20%"></i><i style="height:16%"></i><i style="height:28%"></i><i style="height:12%"></i><i style="height:24%"></i><i class="pk" style="height:100%"><b>Sáb 15 nov<small>33 vistas</small></b></i><i style="height:30%"></i><i style="height:18%"></i><i style="height:14%"></i><i style="height:26%"></i><i style="height:20%"></i><i class="pk" style="height:64%"><b>Sáb 22 nov<small>21 vistas</small></b></i><i style="height:22%"></i><i style="height:16%"></i><i style="height:30%"></i><i style="height:18%"></i><i style="height:12%"></i><i style="height:26%"></i><i style="height:20%"></i><i style="height:34%"></i><i style="height:16%"></i><i style="height:22%"></i><i style="height:18%"></i><i style="height:28%"></i><i style="height:24%"></i><i style="height:20%"></i></div>
+            <div class="gj-ax"><span>1 nov</span><span>Hoy</span></div>
           </div>
-          <div class="oj-ax"><span>8am</span><span>2pm</span><span>8pm</span></div>
-          <p>Pico entre <strong>1 y 4 pm</strong>, sobre todo sábados.</p>
-        </div>
-        <div class="oj-card">
-          <div class="oj-h">¿De dónde vienen?</div>
-          <ul class="oj-geo"><li>Estado de México <b>48%</b></li><li>Ciudad de México <b>31%</b></li><li>Morelos <b>12%</b></li></ul>
-        </div>
-      </div>
-
-      <div class="oj-vent">
-        <div class="oj-vent-bar" aria-hidden="true"></div>
-        <div class="oj-vent-head">
-          <span class="oj-vent-eye">${ojoJaguarSVG(38, 'ojvent')}</span>
-          <div>
-            <span class="oj-vent-pill">La ventaja del Jaguar</span>
-            <div class="oj-vent-title">Lo que Google jamás te dirá</div>
-            <div class="oj-vent-sub">Google te cuenta clics. Tu consultor lee tus datos, encuentra el problema y te dice qué hacer, con el impacto en pesos.</div>
+          <div class="gj-card">
+            <div class="gj-h">¿A qué hora te buscan?</div>
+            <div class="gj-heat" aria-hidden="true"><em>L</em><span class="h0"></span><span class="h1"></span><span class="h1"></span><span class="h2"></span><span class="h1"></span><span class="h0"></span><span class="h0"></span><span class="h1"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><em>M</em><span class="h0"></span><span class="h1"></span><span class="h0"></span><span class="h1"></span><span class="h2"></span><span class="h1"></span><span class="h0"></span><span class="h0"></span><span class="h1"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><em>M</em><span class="h1"></span><span class="h0"></span><span class="h1"></span><span class="h1"></span><span class="h1"></span><span class="h0"></span><span class="h1"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><em>J</em><span class="h0"></span><span class="h0"></span><span class="h1"></span><span class="h2"></span><span class="h1"></span><span class="h1"></span><span class="h0"></span><span class="h1"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><em>V</em><span class="h0"></span><span class="h1"></span><span class="h1"></span><span class="h2"></span><span class="h2"></span><span class="h1"></span><span class="h1"></span><span class="h0"></span><span class="h1"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><em>S</em><span class="h1"></span><span class="h1"></span><span class="h2"></span><span class="h3"></span><span class="h4"></span><span class="h4"></span><span class="h3"></span><span class="h2"></span><span class="h1"></span><span class="h1"></span><span class="h0"></span><span class="h0"></span><em>D</em><span class="h0"></span><span class="h1"></span><span class="h1"></span><span class="h2"></span><span class="h2"></span><span class="h1"></span><span class="h1"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span><span class="h0"></span></div>
+            <div class="gj-ax"><span>8 am</span><span>2 pm</span><span>8 pm</span></div>
+            <div class="gj-best">🔥 Tu mejor franja: <strong>sábado de 1 a 4 pm</strong></div>
           </div>
         </div>
-        <ul class="oj-diag">
-          <li>
-            <span class="oj-diag-tag fb">Facebook</span>
-            <div><strong>Tu fuga está aquí.</strong> Facebook te trae solo el 4% de tus visitas; en Tiendas del pueblo el promedio es 22%. Tu página no enlaza tu ficha.
-            <span class="oj-diag-do">→ Fija tu enlace en la portada y publica los jueves a las 7 pm, cuando tu categoría se dispara.</span>
-            <span class="oj-diag-imp">+12 visitas por semana</span></div>
-          </li>
-          <li>
-            <span class="oj-diag-tag wa">WhatsApp</span>
-            <div><strong>Te ven, pero no te escriben.</strong> 7 de cada 10 que abren tu ficha en sábado llegan después de las 4 pm y tu horario dice “cerrado”.
-            <span class="oj-diag-do">→ Extiende el sábado a las 6 pm o pon “pedidos por WhatsApp”.</span>
-            <span class="oj-diag-imp">≈ 5 contactos más · $900 al mes</span></div>
-          </li>
-          <li>
-            <span class="oj-diag-tag hi">Historias</span>
-            <div><strong>Ya sabemos qué te trae clientes.</strong> La historia “Regreso a clases en Malinalco” te mandó 41 visitas y 6 mensajes.
-            <span class="oj-diag-do">→ Aparece en la guía “Navidad en Malinalco” antes del 15 de diciembre.</span>
-            <span class="oj-diag-imp">Tu mejor fuente del mes</span></div>
-          </li>
-          <li>
-            <span class="oj-diag-tag co">Competencia</span>
-            <div><strong>Te rebasaron el martes.</strong> Otra tienda de tu categoría subió 3 fotos nuevas y te pasó en vistas.
-            <span class="oj-diag-do">→ Sube 2 fotos de tu mostrador y recuperas el Top 3.</span>
-            <span class="oj-diag-imp">Ranking en juego</span></div>
-          </li>
-        </ul>
-        <div class="oj-vent-foot">${ojoJaguarSVG(15, 'ojvf')} <span><strong>Meta de diciembre:</strong> 30 contactos. Con estas 4 acciones, tu consultor estima llegar a 34.</span></div>
+        <div class="gj-it"><span class="gj-tag fb">Facebook</span><div><strong>Tu fuga está aquí:</strong> te trae 4% de tus visitas; en Tiendas del pueblo, 22%.<span class="gj-do">→ Fija tu enlace y publica los jueves 7 pm · <em>+12 visitas por semana</em></span>
+          <div class="gj-post"><span class="gj-post-h">Tu publicación, ya escrita</span>📍 Papelería La Bugambilia en Malinalco: útiles, copias y regalos. Escríbenos directo 👇 enmalinalco.com/negocio/la-bugambilia<button type="button" class="gj-copy" onclick="this.textContent='✓ Así de fácil: la copias y la publicas'">Copiar mi publicación</button></div>
+        </div></div>
+        <div class="gj-it"><span class="gj-tag wa">WhatsApp</span><div><strong>Te ven pero no te escriben:</strong> tu pico es el sábado de 4 a 6 pm y tu ficha dice “cerrado”.<span class="gj-do">→ Extiende el sábado · <em>≈ $900 al mes</em></span></div></div>
+        <div class="gj-it"><span class="gj-tag hi">Historias</span><div><strong>Ya sabemos qué te trae clientes:</strong> “Regreso a clases en Malinalco” te mandó 41 visitas y 6 mensajes.<span class="gj-do">→ Aparece en la guía de Navidad antes del 15</span></div></div>
+        <div class="gj-fin"><span class="gj-ok">✓ ¡Funcionó!</span><span>A los 8 días, Facebook pasó de <strong>4% a 15%</strong> de tus visitas. El Jaguar mide cada consejo que te da.</span></div>
       </div>
     </div>
 
