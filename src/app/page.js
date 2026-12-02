@@ -765,6 +765,7 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .if-error{margin-top:var(--s3);font-size:var(--t-xs);color:var(--terra);text-align:center}
 .hiw-steps{display:flex;flex-direction:column;gap:var(--s5);margin-bottom:var(--s8)}
 .hiw-steps li{display:flex;gap:var(--s4);align-items:flex-start}
+.hiw-extra{margin:4px 0 18px;font-size:14px;line-height:1.55;opacity:.85}
 .hiw-num{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--verde);
   color:#fff;font-weight:700;font-size:var(--t-sm);display:flex;align-items:center;justify-content:center}
 .hiw-steps li div{display:flex;flex-direction:column;gap:2px}
@@ -1158,9 +1159,9 @@ const MARKUP = `<!-- Progress bar -->
 <div class="marquee" aria-hidden="true">
   <div class="mq-track" id="mq-track">
     <!-- First set -->
-    <div class="mq-item"><span class="mq-word">Gastronomía</span><span class="mq-dot"></span><span class="mq-em">Cocina Tradicional</span><span class="mq-dot"></span><span class="mq-word">Hospedaje</span><span class="mq-dot"></span><span class="mq-em">Hoteles Boutique</span><span class="mq-dot"></span><span class="mq-word">Cultura</span><span class="mq-dot"></span><span class="mq-em">Zona Arqueológica</span><span class="mq-dot"></span><span class="mq-word">Spa & Bienestar</span><span class="mq-dot"></span><span class="mq-em">Naturaleza Viva</span><span class="mq-dot"></span><span class="mq-word">Artesanías</span><span class="mq-dot"></span><span class="mq-em">Arte Local</span><span class="mq-dot"></span><span class="mq-word">Ecoturismo</span><span class="mq-dot"></span><span class="mq-em">Rutas de Montaña</span><span class="mq-dot"></span></div>
+    <div class="mq-item"><span class="mq-word">Gastronomía</span><span class="mq-dot"></span><span class="mq-em">Cocina Tradicional</span><span class="mq-dot"></span><span class="mq-word">Hospedaje</span><span class="mq-dot"></span><span class="mq-em">Hoteles Boutique</span><span class="mq-dot"></span><span class="mq-word">Cultura</span><span class="mq-dot"></span><span class="mq-em">Zona Arqueológica</span><span class="mq-dot"></span><span class="mq-word">Spa & Bienestar</span><span class="mq-dot"></span><span class="mq-em">Naturaleza Viva</span><span class="mq-dot"></span><span class="mq-word">Artesanías</span><span class="mq-dot"></span><span class="mq-em">Arte Local</span><span class="mq-dot"></span><span class="mq-word">Experiencias y tours</span><span class="mq-dot"></span><span class="mq-em">Rutas de Montaña</span><span class="mq-dot"></span></div>
     <!-- Duplicate for seamless loop -->
-    <div class="mq-item"><span class="mq-word">Gastronomía</span><span class="mq-dot"></span><span class="mq-em">Cocina Tradicional</span><span class="mq-dot"></span><span class="mq-word">Hospedaje</span><span class="mq-dot"></span><span class="mq-em">Hoteles Boutique</span><span class="mq-dot"></span><span class="mq-word">Cultura</span><span class="mq-dot"></span><span class="mq-em">Zona Arqueológica</span><span class="mq-dot"></span><span class="mq-word">Spa & Bienestar</span><span class="mq-dot"></span><span class="mq-em">Naturaleza Viva</span><span class="mq-dot"></span><span class="mq-word">Artesanías</span><span class="mq-dot"></span><span class="mq-em">Arte Local</span><span class="mq-dot"></span><span class="mq-word">Ecoturismo</span><span class="mq-dot"></span><span class="mq-em">Rutas de Montaña</span><span class="mq-dot"></span></div>
+    <div class="mq-item"><span class="mq-word">Gastronomía</span><span class="mq-dot"></span><span class="mq-em">Cocina Tradicional</span><span class="mq-dot"></span><span class="mq-word">Hospedaje</span><span class="mq-dot"></span><span class="mq-em">Hoteles Boutique</span><span class="mq-dot"></span><span class="mq-word">Cultura</span><span class="mq-dot"></span><span class="mq-em">Zona Arqueológica</span><span class="mq-dot"></span><span class="mq-word">Spa & Bienestar</span><span class="mq-dot"></span><span class="mq-em">Naturaleza Viva</span><span class="mq-dot"></span><span class="mq-word">Artesanías</span><span class="mq-dot"></span><span class="mq-em">Arte Local</span><span class="mq-dot"></span><span class="mq-word">Experiencias y tours</span><span class="mq-dot"></span><span class="mq-em">Rutas de Montaña</span><span class="mq-dot"></span></div>
   </div>
 </div>
 
@@ -1458,8 +1459,8 @@ const MARKUP = `<!-- Progress bar -->
       <li><span class="hiw-num">2</span><div><strong>Arma tu ficha (unos 10 minutos)</strong><span>Al abrir el enlace entras a tu panel con una guía paso a paso: datos, WhatsApp y ubicación, fotos y horario. Desde tu celular o laptop.</span></div></li>
       <li><span class="hiw-num">3</span><div><strong>Activa tu plan con pago seguro</strong><span>Pagas con tarjeta vía Stripe. Si eres de los primeros 50, se aplica solo el <b class="hiw-hl">Programa Fundadores: 30% menos tus 3 primeros meses</b> ($69.30 · $174.30 · $314.30). Sin permanencia.</span></div></li>
       <li><span class="hiw-num">4</span><div><strong>Visible al instante</strong><span>En cuanto se confirma el pago, tu ficha aparece en el directorio, tu categoría y el buscador. Sin revisión ni espera.</span></div></li>
-      <li><span class="hiw-num">5</span><div><strong>Mide y mejora cada semana</strong><span>Con ${ojoJaguarSVG(16, 'ojp6')} <b class="hiw-hl">Ojo de Jaguar</b>, tu consultor con IA, sabes qué hacer para recibir más clientes.</span></div></li>
     </ol>
+    <p class="hiw-extra"><strong>Y después, cada semana:</strong> Con ${ojoJaguarSVG(16, 'ojp6')} <b class="hiw-hl">Ojo de Jaguar</b>, tu consultor con IA, sabes qué hacer para recibir más clientes.</p>
     <a href="mailto:soporte@enmalinalco.com?subject=Quiero%20anunciar%20mi%20negocio%20en%20enmalinalco.com" class="hiw-cta">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
       ¿Tienes alguna duda? Escríbenos un mail
@@ -1709,7 +1710,7 @@ const MARKUP = `<!-- Progress bar -->
           </div>
         </div>
         <div class="gj-it"><span class="gj-tag fb">Facebook</span><div><strong>Tu fuga está aquí:</strong> te trae 4% de tus visitas; en Tiendas del pueblo, 22%.<span class="gj-do">→ Fija tu enlace y publica los jueves 7 pm · <em>+12 visitas por semana</em></span>
-          <div class="gj-post"><span class="gj-post-h">Tu publicación, ya escrita</span>📍 Papelería La Bugambilia en Malinalco: útiles, copias y regalos. Escríbenos directo 👇 enmalinalco.com/negocio/la-bugambilia<button type="button" class="gj-copy" data-post="📍 Papelería La Bugambilia en Malinalco: útiles, copias y regalos. Escríbenos directo 👇 enmalinalco.com/negocio/la-bugambilia" onclick="var b=this,t=b.dataset.post,ok=function(){b.textContent='✓ Copiada: pégala en tus redes';setTimeout(function(){b.textContent='Copiar mi publicación'},2600)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,function(){})}else{var x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(x)}">Copiar mi publicación</button></div>
+          <div class="gj-post"><span class="gj-post-h">Tu publicación, ya escrita</span>📍 Papelería La Bugambilia en Malinalco: útiles, copias y regalos. Escríbenos directo 👇 enmalinalco.com/negocio/papeleria-labugambilia<button type="button" class="gj-copy" data-post="📍 Papelería La Bugambilia en Malinalco: útiles, copias y regalos. Escríbenos directo 👇 enmalinalco.com/negocio/papeleria-labugambilia" onclick="var b=this,t=b.dataset.post,ok=function(){b.textContent='✓ Copiada: pégala en tus redes';setTimeout(function(){b.textContent='Copiar mi publicación'},2600)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,function(){})}else{var x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(x)}">Copiar mi publicación</button></div>
         </div></div>
         <div class="gj-it"><span class="gj-tag wa">WhatsApp</span><div><strong>Te ven pero no te escriben:</strong> tu pico es el sábado de 4 a 6 pm y tu ficha dice “cerrado”.<span class="gj-do">→ Extiende el sábado · <em>≈ $900 al mes</em></span></div></div>
         <div class="gj-it"><span class="gj-tag hi">Historias</span><div><strong>Ya sabemos qué te trae clientes:</strong> “Regreso a clases en Malinalco” te mandó 41 visitas y 6 mensajes.<span class="gj-do">→ Aparece en la guía de Navidad antes del 15</span></div></div>
@@ -1741,7 +1742,7 @@ const MARKUP = `<!-- Progress bar -->
         <summary>¿Cómo registro mi negocio en el directorio?
           <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </summary>
-        <div class="faq-a">En 3 pasos: 1) en <a href="#negocios">Para negocios</a> elige tu plan y escribe tu correo; 2) abre el enlace y arma tu ficha con la guía (unos 10 minutos); 3) activa tu plan con pago seguro, si eres de los primeros 50 ya con el 30% Fundadores. En cuanto se confirma el pago, tu ficha queda visible. Si prefieres, escríbenos y te ayudamos a armarla.</div>
+        <div class="faq-a">En 4 pasos: 1) en <a href="#negocios">Para negocios</a> elige tu plan y escribe tu correo; 2) abre el enlace y arma tu ficha con la guía (unos 10 minutos); 3) activa tu plan con pago seguro, si eres de los primeros 50 ya con el 30% Fundadores; 4) en cuanto se confirma el pago, tu ficha queda visible al instante. Si prefieres, escríbenos y te ayudamos a armarla.</div>
       </details>
 
       <details class="faq-item">
@@ -1857,7 +1858,7 @@ const MARKUP = `<!-- Progress bar -->
         <h5>Directorio</h5>
         <a href="/categoria/restaurantes">Restaurantes</a>
         <a href="/categoria/hospedaje">Hospedaje</a>
-        <a href="/categoria/ecoturismo">Ecoturismo</a>
+        <a href="/categoria/ecoturismo">Experiencias y tours</a>
         <a href="/categoria/cultura">Cultura</a>
       </div>
 
@@ -1902,7 +1903,7 @@ const faqSchema = {
   "@type": "FAQPage",
   mainEntity: [
     { q: "¿Qué es enmalinalco.com?", a: "enmalinalco.com es la guía y el directorio de Malinalco, hechos por quienes vivimos aquí. Reúne restaurantes, hospedaje, artesanías, cultura y ecoturismo, junto con rutas, historias y recomendaciones locales, para que encuentres todo lo que vale la pena en un solo lugar." },
-    { q: "¿Cómo registro mi negocio en el directorio?", a: "En 3 pasos: 1) en Para negocios elige tu plan y escribe tu correo; 2) abre el enlace y arma tu ficha con la guía (unos 10 minutos); 3) activa tu plan con pago seguro, si eres de los primeros 50 ya con el 30% Fundadores. En cuanto se confirma el pago, tu ficha queda visible." },
+    { q: "¿Cómo registro mi negocio en el directorio?", a: "En 4 pasos: 1) en Para negocios elige tu plan y escribe tu correo; 2) abre el enlace y arma tu ficha con la guía (unos 10 minutos); 3) activa tu plan con pago seguro, si eres de los primeros 50 ya con el 30% Fundadores; 4) en cuanto se confirma el pago, tu ficha queda visible al instante." },
     { q: "¿Cuánto cuesta anunciar mi negocio?", a: "Cada plan es una inversión mensual en la visibilidad de tu negocio: Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449. Como reconocimiento a quienes creen en el proyecto desde el inicio, los primeros 50 negocios acceden al Programa Fundadores: una tarifa preferente con 30% menos durante sus primeros 3 meses, en el plan que elijan, sin permanencia." },
     { q: "¿Qué incluye cada plan?", a: "Malinalli te hace encontrar por los turistas en el directorio del Pueblo Mágico, con WhatsApp directo, tu Ojo de Jaguar Esencial (salud de ficha, tasa de contacto y el Pulso de Malinalco) y tu distinción para compartir. Cuāuhtli desbloquea tu consultor con IA —qué hacer cada semana, tu valor en pesos, a qué hora y de dónde te buscan, tu ranking, alertas y metas—, prioridad para aparecer primero en tu categoría y una mención al mes en nuestras redes. Ocēlōtl es el referente del pueblo: portada y primer lugar, tu historia contada en un artículo editorial propio, Ojo de Jaguar Total (de dónde viene cada cliente y qué historia lo trajo, mapa de horas y reporte exportable), un consultor dedicado en persona y atención prioritaria. Las fotos crecen con cada plan (3 · 10 · 30)." },
     { q: "¿Qué se puede hacer en Malinalco?", a: "En Malinalco puedes subir a la zona arqueológica, con su templo azteca tallado en roca viva; recorrer el mercado artesanal; visitar la Parroquia del Divino Salvador y el Museo Mario Schneider; conocer el criadero de truchas y probar la gastronomía local. Es un Pueblo Mágico para caminar con calma, entre calles empedradas y montañas." },
