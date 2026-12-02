@@ -16,6 +16,7 @@ import PublicShell from '@/app/components/PublicShell'
 import PhotoGallery from '@/app/components/PhotoGallery'
 import { nombreBonito, textoBonito } from '@/lib/texto'
 import { refDeOrigen } from '@/lib/insights'
+import { esBot } from '@/lib/bots'
 
 // Siempre renderizar en el servidor con datos frescos (sin caché estática).
 // Evita que fotos/horarios recién publicados aparezcan solo en unos dispositivos.
@@ -108,6 +109,7 @@ export default async function NegocioPage({ params, searchParams }) {
   after(async () => {
     const { data: { user } } = await supabase.auth.getUser()
     if (user?.id === business.owner_id) return
+    if (esBot(hdrs.get('user-agent'))) return // los robots no son visitantes
     await supabase.rpc('track_view', {
       bid: business.id, p_ref: ref, p_country: country, p_region: region,
     })

@@ -178,7 +178,7 @@ export default async function DashboardPage({ searchParams }) {
         total: ev.length,
         serie: serieTiempo(ev, 30),
         heatmap: heatmap(ev),
-        atribucion: atribucion(ev),
+        atribucion: atribucion(ev, (sl) => ARTICULOS.find((a) => a.slug === sl)?.titulo),
         geo: origenGeografico(ev),
       }
     }

@@ -7,6 +7,7 @@
 // en el panel (dashboard) como en el reporte mensual por correo.
 
 import { PLANS, DEFAULT_PLAN } from './plans'
+import { CATEGORIA_POR_SLUG } from './categorias'
 
 // Crecimiento del mes = total acumulado − corte del inicio de mes.
 export const delta = (total, last) =>
@@ -471,7 +472,23 @@ export function heatmap(events = []) {
 }
 
 // Atribución: cuántas interacciones trajo cada origen (historia/evento/etc).
-export function atribucion(events = []) {
+// Nombre legible de un origen (ref): nunca slugs crudos frente al dueño.
+const NOMBRE_RED = { facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', tiktok: 'TikTok', x: 'X (Twitter)' }
+export function nombreOrigen(ref, tituloHistoria = null) {
+  const [tipo, ...resto] = String(ref || '').split(':')
+  const slug = resto.join(':')
+  const bonito = (t) => t.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())
+  if (tipo === 'historia') return { nombre: (tituloHistoria && tituloHistoria(slug)) || bonito(slug), icono: '📖' }
+  if (tipo === 'evento') return { nombre: bonito(slug), icono: '🎟️' }
+  if (tipo === 'categoria') return { nombre: `Tu categoría en el directorio · ${CATEGORIA_POR_SLUG[slug]?.nombre || bonito(slug)}`, icono: '🗂️' }
+  if (tipo === 'directorio') return { nombre: 'Buscador del directorio', icono: '🔎' }
+  if (tipo === 'inicio') return { nombre: 'Portada de En Malinalco', icono: '🏠' }
+  if (tipo === 'red') return { nombre: NOMBRE_RED[slug] || bonito(slug), icono: '📱' }
+  if (tipo === 'buscador') return { nombre: slug === 'google' ? 'Google' : 'Otros buscadores', icono: '🌐' }
+  return { nombre: bonito(String(ref || 'Directo')), icono: '🔗' }
+}
+
+export function atribucion(events = [], tituloHistoria = null) {
   const acc = {}
   for (const e of events) {
     const ref = e.ref
@@ -479,7 +496,7 @@ export function atribucion(events = []) {
     const [tipo, ...resto] = String(ref).split(':')
     const slug = resto.join(':')
     const key = ref
-    acc[key] = acc[key] || { ref, tipo, slug, vistas: 0, contactos: 0 }
+    acc[key] = acc[key] || { ref, tipo, slug, ...nombreOrigen(ref, tituloHistoria), vistas: 0, contactos: 0 }
     if (e.kind === 'view') acc[key].vistas += 1
     else acc[key].contactos += 1
   }
@@ -501,7 +518,8 @@ const ESTADOS_MX = {
 }
 const PAISES = {
   MX: 'México', US: 'Estados Unidos', CA: 'Canadá', ES: 'España',
-  GB: 'Reino Unido', FR: 'Francia', DE: 'Alemania', AR: 'Argentina',
+  GB: 'Reino Unido', FR: 'Francia', DE: 'Alemania', AR: 'Argentina', SG: 'Singapur',
+  IT: 'Italia', NL: 'Países Bajos', JP: 'Japón', PE: 'Perú', GT: 'Guatemala',
   CO: 'Colombia', CL: 'Chile', BR: 'Brasil',
 }
 export function lugarBonito(code) {
@@ -522,7 +540,8 @@ export function origenGeografico(events = []) {
   let total = 0
   for (const e of events) {
     if (e.kind !== 'view') continue
-    const label = lugarBonito(e.region || e.country || 'Desconocido')
+    const pais = (e.country || '').toUpperCase()
+    const label = pais && pais !== 'MX' ? lugarBonito(pais) : lugarBonito(e.region || e.country || 'Desconocido')
     acc[label] = (acc[label] || 0) + 1
     total += 1
   }

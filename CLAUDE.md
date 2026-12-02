@@ -147,3 +147,13 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   `SELECT` para `authenticated` → todo Fase 2 (tendencia, heatmap, geo, atribución) y el diagnóstico salían
   vacíos. Ya corregido (`grant select on events to authenticated`; `diagnostico_seguimiento`: select/insert/update).
   Al crear tablas, verifica con `set local role authenticated` + `request.jwt.claims` antes de dar por bueno.
+- **Robots fuera (dic 2026):** `src/lib/bots.js` (`esBot`) — la ficha no registra `track_view` ni `/api/track-contact`
+  cuenta clics de buscadores, previsualizadores (facebookexternalhit, WhatsApp), monitores ni navegadores
+  automatizados. Conservador: ante la duda, se cuenta (no filtrar navegadores internos de IG/FB/Pinterest).
+- Atribución con nombres legibles (`nombreOrigen`: título real de la historia, "Tu categoría…", "Facebook", "Google").
+  Geo: fuera de México se muestra el país; en México, el estado.
+- **PDF (`exportarReporte`):** portada verde/oro; `blk()` agrupa título+contenido (`section.junto` no se parte;
+  `section.largo` se parte solo entre `.item`). Nunca `break-before:page` forzado ni `break-inside:avoid` en
+  contenedores grandes (causaba hojas medio vacías). `@page{margin:14mm 0;background:#F6F0E0}` → sin franjas blancas.
+- Los contactos (`track_contact`) suben contador y evento en la misma transacción: si hay contador sin evento,
+  es anterior al 12-nov-2026 (inicio de `events`), no un fallo.

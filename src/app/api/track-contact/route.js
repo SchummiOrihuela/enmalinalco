@@ -3,6 +3,7 @@
 // el botón. Incrementa el contador con una RPC SECURITY DEFINER (grant a anon),
 // igual que las vistas: el visitante anónimo solo puede sumar, no editar.
 import { createServerClient } from '@supabase/ssr'
+import { esBot } from '@/lib/bots'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -24,6 +25,8 @@ export async function POST(request) {
   if (!UUID_RE.test(id) || !KINDS.has(kind)) {
     return Response.json({ ok: false }, { status: 400 })
   }
+
+  if (esBot(request.headers.get('user-agent'))) return Response.json({ ok: true })
 
   // Origen (atribución) y geo aproximada, igual que en la vista de ficha.
   const ref = typeof body?.ref === 'string' ? body.ref.slice(0, 80) : null
