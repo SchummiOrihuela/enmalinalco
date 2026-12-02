@@ -127,3 +127,13 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - `/categoria/<slug inexistente>` → 308 a la categoría más parecida o `/directorio`.
 - Ficha: mapa embebido, `businesses.precio_desde` (int MXN, fallback "desde $X" en descripción) + "Reservar por
   WhatsApp"; hospedaje muestra "Horario de recepción". El "hoy" de horarios usa `ahoraEnMalinalco()` (nunca `getDay()`).
+
+## Diagnóstico del Jaguar (dic 2026)
+- `diagnosticoJaguar()` en `insights.js`: hasta 4 diagnósticos problema → acción → impacto (fuga por red vs.
+  categoría, hora pico con horario cerrado / tasa vs. categoría, historia que más trae, distancia al de arriba en
+  ranking). Cada regla exige mínimo de datos (≥10–15 vistas en 30 días); si no, no opina.
+- Origen externo: la ficha guarda `ref` `red:facebook|instagram|whatsapp|tiktok|x` o `buscador:google|otro`
+  (Referer o `utm_source`, `refDeOrigen()`), solo si no vino `?ref` interno.
+- rpc `canales_benchmark(p_category)` SECURITY DEFINER, solo `authenticated`/`service_role` (NO anon); solo
+  agregados por canal de 30 días. `canal_de_ref()` espeja `canalDeRef()`.
+- UI: tarjeta "Diagnóstico del Jaguar" en el drawer (Malinalli ve 1 + candado; Cuāuhtli+ todos) y en el PDF.
