@@ -575,6 +575,16 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .pcrd.star .plan-arrow{border-color:rgba(130,201,148,.3);color:var(--verde-lt)}
 .pcrd{align-items:flex-start}
 .pcrd .plan-price{margin-top:2px}
+/* Tarjeta de plan: cabecera + beneficios arriba a todo lo ancho; abajo, precio a la izquierda y CTA a la derecha */
+.pcrd{flex-wrap:wrap;align-items:flex-end;row-gap:var(--s4)}
+.pcrd>div:first-child{flex:1 1 100%;padding-bottom:var(--s4);border-bottom:1px solid rgba(242,237,227,.08)}
+.pcrd .plan-price{order:2;text-align:left;margin-top:0}
+.pcrd .plan-amt{font-size:2rem;line-height:1.05}
+.pcrd .plan-cta{order:3;margin:0 0 0 auto;align-self:center;white-space:nowrap}
+.pcrd .plan-rep{order:4;flex:1 1 100%;margin:0;padding:10px 14px;border-radius:12px;
+  background:rgba(220,178,74,.07);border:1px solid rgba(220,178,74,.2)}
+.pcrd .plan-feats li{font-size:var(--t-sm);line-height:1.45}
+@media(max-width:380px){.pcrd .plan-cta{flex:1 1 100%;text-align:center;margin:0}}
 .plan-feats{list-style:none;margin:var(--s3) 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
 .plan-feats li{display:flex;gap:7px;align-items:flex-start;
   font-size:var(--t-2xs);color:rgba(242,237,227,.62);line-height:1.35}
