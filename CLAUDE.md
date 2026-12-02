@@ -143,3 +143,7 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   (`metrica`: `share:<canal>`, `tasa`, `hist_sem`, `vistas_sem`); a los 7 días `seguimientoJaguar()` mide la misma
   métrica desde esa fecha; a los 28 días se cierra con `valor_final`. Uno abierto por (negocio, red).
 - **Correo mensual Ocēlōtl**: incluye "Lo que ya lograste" + Diagnóstico del Jaguar con la publicación lista.
+- **OJO permisos (dic 2026):** RLS no basta: una tabla nueva necesita además `GRANT` al rol. `events` no tenía
+  `SELECT` para `authenticated` → todo Fase 2 (tendencia, heatmap, geo, atribución) y el diagnóstico salían
+  vacíos. Ya corregido (`grant select on events to authenticated`; `diagnostico_seguimiento`: select/insert/update).
+  Al crear tablas, verifica con `set local role authenticated` + `request.jwt.claims` antes de dar por bueno.
