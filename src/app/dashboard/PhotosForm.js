@@ -208,7 +208,7 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
         <span style={counterStyle}>{photos.length} / {maxPhotos}</span>
       </div>
       <p style={{ fontSize: '13px', color: 'var(--ink)', opacity: 0.55, margin: '0 0 20px' }}>
-        JPG, PNG o WEBP · máx. 2 MB · usa ◀ ▶ para ordenar y ★ para elegir la principal.
+        JPG, PNG o WEBP · máx. 2 MB · usa ◀ ▶ para ordenar y ★ para elegir la principal (es la portada de tu ficha y la que se ve en el directorio).
       </p>
 
       {/* Grid de fotos */}

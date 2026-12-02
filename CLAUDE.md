@@ -168,3 +168,9 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   hero) con `data-oj-open` → ventana `#m-jaguar` que CLONA el duelo `#ojo-ejemplo .gj` (una sola fuente de verdad).
   Menú de escritorio pasa a hamburguesa en ≤1200 px (antes se partía en 2 renglones entre 769–1200).
   `html{overflow-x:clip}`: el `.mnav` cerrado (translateX) ensanchaba la página en celular (414 en vez de 390).
+
+## Galería de la ficha y pulido (dic 2026)
+- `PhotoGallery.js`: mosaico 1 grande + 4 en escritorio (botón "Ver las N fotos"), carrusel scroll-snap en
+  celular (≤720 px) con contador, visor a pantalla completa con swipe. La portada = foto ★ Principal (sort_order 0).
+- El flujo se cuenta SIEMPRE en 4 pasos (correo → ficha → pago → visible); Ojo de Jaguar va como "Y después".
+- Ejemplo del duelo `#ojo-ejemplo` enlaza a `/negocio/papeleria-labugambilia` (slug real; verifica con curl si cambia).
