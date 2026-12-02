@@ -520,6 +520,8 @@ const PAISES = {
   MX: 'México', US: 'Estados Unidos', CA: 'Canadá', ES: 'España',
   GB: 'Reino Unido', FR: 'Francia', DE: 'Alemania', AR: 'Argentina', SG: 'Singapur',
   IT: 'Italia', NL: 'Países Bajos', JP: 'Japón', PE: 'Perú', GT: 'Guatemala',
+  HK: 'Hong Kong', CN: 'China', IN: 'India', KR: 'Corea del Sur', AU: 'Australia', IE: 'Irlanda',
+  CH: 'Suiza', BE: 'Bélgica', PT: 'Portugal', SE: 'Suecia', CR: 'Costa Rica', VE: 'Venezuela', EC: 'Ecuador', UY: 'Uruguay',
   CO: 'Colombia', CL: 'Chile', BR: 'Brasil',
 }
 export function lugarBonito(code) {
