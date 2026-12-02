@@ -2,12 +2,21 @@
 
 import { useState, useEffect, useCallback } from 'react'
 
-// Galería de la ficha pública: miniaturas elegantes y, al hacer click,
-// un visor a pantalla completa (lightbox) con carrusel para pasar fotos.
+// Galería de la ficha pública: mosaico (1 grande + 4) en escritorio, carrusel
+// deslizable en celular y, al tocar, un visor a pantalla completa (lightbox) con carrusel para pasar fotos.
 export default function PhotoGallery({ photos }) {
   const list = photos || []
   const [abierta, setAbierta] = useState(null) // índice de la foto abierta, o null
   const [dir, setDir] = useState(0)            // dirección del último cambio (para animar)
+
+  const [actual, setActual] = useState(0)     // foto visible en el carrusel móvil
+  const [toque, setToque] = useState(null)     // inicio del deslizamiento en el visor
+  const abrir = (i) => { setDir(0); setAbierta(i) }
+  function onCarScroll(e) {
+    const el = e.currentTarget
+    const w = el.firstChild ? el.firstChild.offsetWidth + 8 : 1
+    setActual(Math.min(list.length - 1, Math.max(0, Math.round(el.scrollLeft / w))))
+  }
 
   const cerrar = useCallback(() => setAbierta(null), [])
   const anterior = useCallback(() => {
@@ -41,26 +50,42 @@ export default function PhotoGallery({ photos }) {
   return (
     <>
       <style>{`
-        .pg-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-        .pg-thumb{position:relative;padding:0;border:none;background:none;cursor:zoom-in;
-          border-radius:12px;overflow:hidden;line-height:0;
-          box-shadow:0 2px 10px rgba(0,0,0,0.22);
-          transition:transform .35s cubic-bezier(.2,.8,.25,1),box-shadow .35s ease}
-        .pg-thumb img{width:240px;height:180px;object-fit:cover;display:block;
-          transition:transform .5s cubic-bezier(.2,.8,.25,1),filter .35s ease}
-        .pg-thumb::after{content:'';position:absolute;inset:0;border-radius:12px;
-          box-shadow:inset 0 0 0 0 rgba(220,178,74,0);transition:box-shadow .35s ease;pointer-events:none}
-        .pg-thumb .pg-lupa{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);
-          width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-          background:rgba(20,28,22,0.42);backdrop-filter:blur(3px);color:#F6F0E0;
-          opacity:0;transition:opacity .35s ease,transform .35s ease;pointer-events:none}
-        @media (hover:hover){
-          .pg-thumb:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,0.32)}
-          .pg-thumb:hover img{transform:scale(1.08);filter:brightness(.82)}
-          .pg-thumb:hover::after{box-shadow:inset 0 0 0 2px rgba(220,178,74,0.9)}
-          .pg-thumb:hover .pg-lupa{opacity:1;transform:translate(-50%,-50%) scale(1)}
+        /* Escritorio: mosaico (1 grande + hasta 4 chicas) */
+        .pg-mos{display:grid;gap:8px;margin-top:24px;height:440px;border-radius:16px;overflow:hidden}
+        .pg-mos.n1{grid-template-columns:1fr}
+        .pg-mos.n2{grid-template-columns:1fr 1fr}
+        .pg-mos.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}
+        .pg-mos.n4{grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr}
+        .pg-mos.n4 .pg-t:nth-child(4){grid-column:2 / span 2}
+        .pg-mos.n5{grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr}
+        .pg-mos .pg-t:first-child{grid-row:1 / span 2}
+        .pg-mos.n1 .pg-t:first-child,.pg-mos.n2 .pg-t:first-child{grid-row:auto}
+        .pg-t{position:relative;padding:0;border:none;cursor:zoom-in;overflow:hidden;line-height:0;
+          background:#2a3a2c}
+        .pg-t img{width:100%;height:100%;object-fit:cover;display:block;
+          transition:transform .6s cubic-bezier(.2,.8,.25,1),filter .35s ease}
+        @media (hover:hover){.pg-t:hover img{transform:scale(1.04);filter:brightness(.88)}}
+        .pg-todas{position:absolute;right:16px;bottom:16px;display:inline-flex;align-items:center;gap:8px;
+          padding:9px 16px;border-radius:10px;border:1px solid rgba(37,32,26,.15);
+          background:#F6F0E0;color:#25201A;font:600 13.5px/1 'Plus Jakarta Sans',system-ui,sans-serif;
+          cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);transition:transform .2s ease}
+        .pg-todas:hover{transform:translateY(-2px)}
+        .pg-wrap{position:relative}
+        /* Celular: carrusel deslizable con la siguiente foto asomando */
+        .pg-car{display:none}
+        @media (max-width:720px){
+          .pg-mos{display:none}
+          .pg-car{display:flex;gap:8px;margin:20px -20px 0;padding:0 20px;overflow-x:auto;
+            scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+          .pg-car::-webkit-scrollbar{display:none}
+          .pg-car .pg-t{flex:0 0 86%;aspect-ratio:4/3;border-radius:14px;scroll-snap-align:center}
+          .pg-car.solo .pg-t{flex-basis:100%}
+          .pg-cnt{position:absolute;right:30px;bottom:12px;font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;
+            color:#F6F0E0;background:rgba(10,14,11,.55);backdrop-filter:blur(4px);padding:6px 11px;border-radius:999px;
+            pointer-events:none;letter-spacing:.04em}
+          .pg-todas{display:none}
         }
-        @media (max-width:520px){.pg-thumb img{width:44vw;height:33vw}}
+        @media (min-width:721px){.pg-cnt{display:none}}
 
         .pg-overlay{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;
           justify-content:center;background:rgba(10,14,11,0.94);
@@ -85,25 +110,41 @@ export default function PhotoGallery({ photos }) {
         @keyframes pgSlideL{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:translateX(0)}}
       `}</style>
 
-      <div className="pg-grid">
-        {list.map((p, i) => (
-          <button
-            key={p.id}
-            type="button"
-            className="pg-thumb"
-            onClick={() => { setDir(0); setAbierta(i) }}
-            aria-label={`Ver foto ${i + 1} de ${list.length}`}
-          >
-            <img src={p.url} alt="" />
-            <span className="pg-lupa" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-            </span>
+      <div className="pg-wrap">
+        <div className={`pg-mos n${Math.min(list.length, 5)}`}>
+          {list.slice(0, 5).map((p, i) => (
+            <button key={p.id} type="button" className="pg-t" onClick={() => abrir(i)}
+              aria-label={`Ver foto ${i + 1} de ${list.length}`}>
+              <img src={p.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+            </button>
+          ))}
+        </div>
+        <div className={`pg-car${list.length === 1 ? ' solo' : ''}`} onScroll={onCarScroll}>
+          {list.map((p, i) => (
+            <button key={p.id} type="button" className="pg-t" onClick={() => abrir(i)}
+              aria-label={`Ver foto ${i + 1} de ${list.length}`}>
+              <img src={p.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+            </button>
+          ))}
+        </div>
+        {list.length > 1 && <span className="pg-cnt">{actual + 1} / {list.length}</span>}
+        {list.length > 5 && (
+          <button type="button" className="pg-todas" onClick={() => abrir(0)}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="4" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/><rect x="17" y="10" width="4" height="5" rx="1"/><rect x="3" y="17" width="5" height="4" rx="1"/><rect x="10" y="17" width="5" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/></svg>
+            Ver las {list.length} fotos
           </button>
-        ))}
+        )}
       </div>
 
       {abierta !== null && (
-        <div className="pg-overlay" onClick={cerrar}>
+        <div className="pg-overlay" onClick={cerrar}
+          onTouchStart={(e) => setToque(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (toque === null) return
+            const dx = e.changedTouches[0].clientX - toque
+            setToque(null)
+            if (Math.abs(dx) > 45) { if (dx < 0) siguiente(); else anterior() }
+          }}>
           <button
             type="button" onClick={cerrar} aria-label="Cerrar"
             className="pg-nav" style={{ top: 18, right: 18, transform: 'none' }}
