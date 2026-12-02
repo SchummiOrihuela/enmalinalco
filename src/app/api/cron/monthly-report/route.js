@@ -8,7 +8,8 @@
 //
 // Requiere: CRON_SECRET, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY.
 import { enviarReporteMensual } from '@/lib/email'
-import { roiEstimado, recomendaciones, tasaContacto, pesos } from '@/lib/insights'
+import { roiEstimado, recomendaciones, tasaContacto, pesos, diagnosticoJaguar, seguimientoJaguar } from '@/lib/insights'
+import { ARTICULOS } from '@/lib/articulos'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -56,7 +57,7 @@ export async function GET(request) {
 
   // 2) Negocios Ocēlōtl activos (destinatarios).
   const cols = [
-    'id', 'name', 'owner_id', 'category', 'plan',
+    'id', 'name', 'slug', 'giro', 'precio_desde', 'owner_id', 'category', 'plan',
     'whatsapp', 'instagram', 'facebook', 'description', 'address', 'maps_url',
     'view_count', 'views_last_month',
     'whatsapp_clicks', 'whatsapp_clicks_last_month',
@@ -101,6 +102,33 @@ export async function GET(request) {
             detalle: `${roi.contactos} contactos × ${roi.cierreTexto} cerrado × ${pesos(roi.ticket)} ticket (estimado). Tu plan: ${pesos(roi.precio)}.`,
           }
         : null
+      // Diagnóstico del Jaguar + "¿funcionó?" (mismo motor que el panel).
+      let diagnostico = [], logros = []
+      try {
+        const desde = new Date(Date.now() - 90 * 864e5).toISOString()
+        const [evR, hrR, bnR, pR, sgR] = await Promise.all([
+          sb(`/rest/v1/events?business_id=eq.${b.id}&created_at=gte.${desde}&select=kind,ref,created_at&limit=5000`),
+          sb(`/rest/v1/business_hours?business_id=eq.${b.id}&select=day_of_week,open_time,close_time,is_closed`),
+          sb('/rest/v1/rpc/canales_benchmark', { method: 'POST', body: JSON.stringify({ p_category: b.category || '' }) }),
+          sb(`/rest/v1/businesses?is_active=eq.true&category=eq.${encodeURIComponent(b.category || '')}&select=view_count,views_last_month`),
+          sb(`/rest/v1/diagnostico_seguimiento?business_id=eq.${b.id}&select=id,red,metrica,valor_base,accion,created_at,cerrado_at,valor_final&order=created_at.desc&limit=40`),
+        ])
+        const ev = evR.ok ? await evR.json() : []
+        const dg = diagnosticoJaguar({
+          business: b, events: ev, bench: bnR.ok ? await bnR.json() : null,
+          hours: hrR.ok ? await hrR.json() : [], peers: pR.ok ? await pR.json() : null,
+          tituloHistoria: (sl) => ARTICULOS.find((a) => a.slug === sl)?.titulo,
+        })
+        diagnostico = dg.items.map(({ tag, titulo, texto, accion, impacto, post }) => ({ tag, titulo, texto, accion, impacto, post }))
+        const seg = sgR.ok ? await sgR.json() : []
+        const hace35 = Date.now() - 35 * 864e5
+        logros = [
+          ...seguimientoJaguar(seg.filter((x) => !x.cerrado_at), ev).filter((x) => x.estado === 'mejoro').map((x) => `${x.resumen} en ${x.dias} días`),
+          ...seg.filter((x) => x.cerrado_at && new Date(x.cerrado_at).getTime() >= hace35 && Number(x.valor_final) > Number(x.valor_base))
+            .map((x) => `${x.accion} (${Math.round(Number(x.valor_base) * 10) / 10} → ${Math.round(Number(x.valor_final) * 10) / 10})`),
+        ]
+      } catch (e) { console.error('[monthly-report] diagnóstico', b.id, e?.message) }
+
       const recos = recomendaciones({ business: b, tasa: tasaContacto(b) }, 3)
         .map((r) => ({ icon: r.icon, text: r.text }))
 
@@ -119,6 +147,8 @@ export async function GET(request) {
             { label: '👍 Clics a tu Facebook', total: b.facebook_clicks || 0, mes: mes(b.facebook_clicks, b.facebook_clicks_last_month) },
           ],
           comparativa,
+          diagnostico,
+          logros,
         },
       })
       sent++

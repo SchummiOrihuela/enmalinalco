@@ -137,3 +137,9 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - rpc `canales_benchmark(p_category)` SECURITY DEFINER, solo `authenticated`/`service_role` (NO anon); solo
   agregados por canal de 30 días. `canal_de_ref()` espeja `canalDeRef()`.
 - UI: tarjeta "Diagnóstico del Jaguar" en el drawer (Malinalli ve 1 + candado; Cuāuhtli+ todos) y en el PDF.
+- **Publicación lista** (`postPorRed`, `enlaceFicha`): cada diagnóstico trae texto para copiar/compartir con enlace
+  `?utm_source=<red>` (así la visita se atribuye sola).
+- **¿Funcionó?** tabla `diagnostico_seguimiento` (RLS dueño): al mostrarse un diagnóstico se guarda su línea base
+  (`metrica`: `share:<canal>`, `tasa`, `hist_sem`, `vistas_sem`); a los 7 días `seguimientoJaguar()` mide la misma
+  métrica desde esa fecha; a los 28 días se cierra con `valor_final`. Uno abierto por (negocio, red).
+- **Correo mensual Ocēlōtl**: incluye "Lo que ya lograste" + Diagnóstico del Jaguar con la publicación lista.

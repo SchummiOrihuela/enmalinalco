@@ -608,6 +608,7 @@ const toMin = (t) => { if (!t) return null; const [h, m] = String(t).split(':');
 const pct = (n, d) => (d > 0 ? Math.round((n / d) * 100) : 0)
 
 export function diagnosticoJaguar({ business, events = [], bench = null, hours = [], peers = null, ticket, cierre, tituloHistoria = null } = {}) {
+  const link = (src) => enlaceFicha(business.slug, src)
   const items = []
   const t = ticket ?? TICKET_SUGERIDO[business.category] ?? TICKET_DEFAULT
   const c = cierre ?? CIERRE_SUGERIDO[business.category] ?? CIERRE_DEFAULT
@@ -644,6 +645,8 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
         titulo: 'Tu fuga está aquí.',
         texto: `${NOMBRE_CANAL[peor.canal]} te trae solo el ${peor.mio}% de tus visitas; ${quien} el promedio es ${peor.suyo}%.`,
         accion, impacto: `≈ +${extraSem} visitas por semana`, prio: 90 + peor.brecha,
+        metrica: `share:${peor.canal}`, base: peor.mio,
+        post: postPorRed(peor.canal, business, link(peor.canal)),
       })
     }
   }
@@ -666,9 +669,14 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
       items.push({
         red: 'whatsapp', tag: 'WhatsApp',
         titulo: 'Te ven, pero no te escriben.',
-        texto: `Tu hora pico es el ${DIA_LARGO[pico.d]} de ${pico.h}:00 a ${pico.h + 3}:00 (${pct(pico.s, V)}% de tus visitas) y a esa hora tu ficha dice “cerrado”.`,
-        accion: `Extiende tu horario del ${DIA_LARGO[pico.d]} o activa “pedidos por WhatsApp” para esa franja.`,
+        texto: `Tu hora pico es el ${DIA_LARGO[pico.d]} de ${pico.h}:00 a ${pico.h + 3}:00 (${pct(pico.s, V)}% de tus visitas) y ${
+          !hours.length ? 'no tienes horario publicado: la gente no se arriesga a venir.'
+            : !hoy ? `no tienes horario para el ${DIA_LARGO[pico.d]}.`
+              : 'a esa hora tu ficha dice “cerrado”.'}`,
+        accion: !hours.length ? 'Publica tu horario en tu panel (2 minutos) y activa “pedidos por WhatsApp” para tu hora pico.' : `Extiende tu horario del ${DIA_LARGO[pico.d]} o activa “pedidos por WhatsApp” para esa franja.`,
         impacto: `≈ ${perdidos} contactos más · ${pesos(perdidos * c * t)} al mes`, prio: 85,
+        metrica: 'tasa', base: Math.round(miTasa * 1000) / 10,
+        post: postPorRed('whatsapp', business, link('whatsapp')),
       })
     } else if (tasaCat && V >= 20 && miTasa < tasaCat * 0.7) {
       const faltan = Math.max(1, Math.round((tasaCat - miTasa) * V))
@@ -678,6 +686,8 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
         texto: `De cada 100 que te ven, ${Math.round(miTasa * 100)} te contactan; en tu categoría son ${Math.round(tasaCat * 100)}.`,
         accion: business.whatsapp ? 'Pon tu precio “desde” y una foto de lo que más vendes en la primera posición: es lo que hace que escriban.' : 'Agrega tu WhatsApp: es el botón que más convierte en el pueblo.',
         impacto: `≈ ${faltan} contactos más · ${pesos(faltan * c * t)} al mes`, prio: 80,
+        metrica: 'tasa', base: Math.round(miTasa * 1000) / 10,
+        post: postPorRed('whatsapp', business, link('whatsapp')),
       })
     }
   }
@@ -698,6 +708,8 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
       texto: `La historia “${nombre}” te mandó ${top[1].v} visitas${top[1].c ? ` y ${top[1].c} contactos` : ''} este mes.`,
       accion: 'Comparte esa historia en tus redes y pídenos aparecer en la próxima guía de temporada.',
       impacto: 'Tu mejor fuente del mes', prio: 70,
+      metrica: 'hist_sem', base: Math.round((Object.values(porHist).reduce((a, x) => a + x.v, 0) / (30 / 7)) * 10) / 10,
+      post: `📖 “${nombre}”: la guía de Malinalco donde nos recomiendan. Léela y encuéntranos aquí 👉 ${link('facebook')}`,
     })
   }
 
@@ -714,10 +726,76 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
         texto: `Vas en el lugar ${arriba.length + 1} de ${peers.length} de tu categoría este mes.`,
         accion: 'Sube 2 fotos nuevas y comparte tu ficha hoy: es lo que más mueve el ranking en una semana.',
         impacto: arriba.length <= 3 ? 'Top 3 en juego' : 'Ranking en juego', prio: 60,
+        metrica: 'vistas_sem', base: Math.round((V / (30 / 7)) * 10) / 10,
+        post: postPorRed('facebook', business, link('facebook')),
       })
     }
   }
 
   items.sort((a, b) => b.prio - a.prio)
   return { items: items.slice(0, 4), vistas: V, conDatos: V >= 10 }
+}
+
+// ── 8) Publicación lista para copiar (con enlace que se mide solo) ──────────
+export function enlaceFicha(slug, src) {
+  const base = `https://enmalinalco.com/negocio/${encodeURIComponent(slug || '')}`
+  return src ? `${base}?utm_source=${encodeURIComponent(src)}` : base
+}
+export function postPorRed(red, business, url) {
+  const n = business?.name || 'nuestro negocio'
+  const g = (business?.giro || business?.category || '').toLowerCase()
+  const precio = business?.precio_desde ? ` desde $${Number(business.precio_desde).toLocaleString('es-MX')}` : ''
+  if (red === 'instagram') return `✨ ${n}${g ? ` · ${g}` : ''} en Malinalco${precio}.\nHorarios, ubicación y WhatsApp directo en nuestra ficha de @enmalinalco 👉 ${url}\n#Malinalco #PuebloMágico`
+  if (red === 'whatsapp') return `¡Hola! 👋 Ya estamos en la guía oficial de Malinalco. Ahí ves fotos, horarios, cómo llegar${precio ? ' y precios' : ''}, y nos escribes directo: ${url}`
+  if (red === 'google') return url
+  return `📍 ${n}${g ? ` — ${g}` : ''} en Malinalco${precio}.\nAntes de venir, revisa horarios, fotos y cómo llegar en nuestra ficha de la guía del pueblo. Escríbenos directo por WhatsApp desde ahí 👇\n${url}`
+}
+
+// ── 9) Seguimiento: ¿funcionó lo que el Jaguar te recomendó? ─────────────────
+// Cada diagnóstico guarda su línea base (diagnostico_seguimiento). A partir de
+// 7 días se mide la misma métrica en la ventana desde que se dio el consejo.
+const META_INFO = {
+  'share:facebook': { label: 'Facebook', unidad: '% de tus visitas', pts: 3 },
+  'share:instagram': { label: 'Instagram', unidad: '% de tus visitas', pts: 3 },
+  'share:google': { label: 'Google', unidad: '% de tus visitas', pts: 3 },
+  tasa: { label: 'Contactos', unidad: ' de cada 100 visitas te escriben', pts: 1 },
+  hist_sem: { label: 'Historias', unidad: ' visitas por semana', rel: 0.15 },
+  vistas_sem: { label: 'Ranking', unidad: ' visitas por semana', rel: 0.15 },
+}
+export function medirMetrica(metrica, events = [], desdeMs, hastaMs = Date.now()) {
+  const ev = events.filter((e) => { const x = new Date(e.created_at).getTime(); return x >= desdeMs && x <= hastaMs })
+  const vistas = ev.filter((e) => e.kind === 'view')
+  const semanas = Math.max(1, (hastaMs - desdeMs) / (7 * 864e5))
+  if (metrica.startsWith('share:')) {
+    const canal = metrica.slice(6)
+    return { valor: pct(vistas.filter((e) => canalDeRef(e.ref) === canal).length, vistas.length), n: vistas.length }
+  }
+  if (metrica === 'tasa') {
+    const cs = ev.length - vistas.length
+    return { valor: vistas.length ? Math.round((cs / vistas.length) * 1000) / 10 : 0, n: vistas.length }
+  }
+  if (metrica === 'hist_sem') {
+    return { valor: Math.round((vistas.filter((e) => canalDeRef(e.ref) === 'historias').length / semanas) * 10) / 10, n: vistas.length }
+  }
+  return { valor: Math.round((vistas.length / semanas) * 10) / 10, n: vistas.length }
+}
+const fmtNum = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10))
+export function seguimientoJaguar(abiertos = [], events = [], ahora = Date.now()) {
+  const out = []
+  for (const s of abiertos) {
+    const desde = new Date(s.created_at).getTime()
+    const dias = Math.floor((ahora - desde) / 864e5)
+    const info = META_INFO[s.metrica] || { label: s.red, unidad: '' }
+    if (dias < 7) { out.push({ ...s, estado: 'en_curso', dias, faltan: 7 - dias, info }); continue }
+    const m = medirMetrica(s.metrica, events, desde, ahora)
+    const base = Number(s.valor_base) || 0
+    const delta = m.valor - base
+    const mejoro = info.rel ? (delta >= Math.max(1, base * info.rel)) : delta >= (info.pts || 1)
+    const estado = m.n < 5 ? 'midiendo' : mejoro ? 'mejoro' : delta < 0 && Math.abs(delta) >= (info.pts || Math.max(1, base * (info.rel || 0.15))) ? 'bajo' : 'igual'
+    out.push({ ...s, estado, dias, info, actual: m.valor, delta,
+      resumen: info.unidad.startsWith('%')
+        ? `${info.label}: de ${fmtNum(base)}% a ${fmtNum(m.valor)}${info.unidad}`
+        : `${info.label}: de ${fmtNum(base)} a ${fmtNum(m.valor)}${info.unidad}` })
+  }
+  return out
 }

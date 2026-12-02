@@ -22,7 +22,7 @@ import {
   saludFicha, tasaContacto, rankingCategoria, roiEstimado, oportunidadPerdida,
   contextoRecos, recomendacionesPorRed, recomendaciones, lecturaConsultor,
   alertas, metaProgreso, mesVsMes,
-  heatmap, atribucion, origenGeografico, serieTiempo, diagnosticoJaguar,
+  heatmap, atribucion, origenGeografico, serieTiempo, diagnosticoJaguar, seguimientoJaguar, medirMetrica,
 } from '@/lib/insights'
 import { BrandTile } from '@/app/components/BrandIcon'
 import { ARTICULOS } from '@/lib/articulos'
@@ -127,6 +127,7 @@ export default async function DashboardPage({ searchParams }) {
     // hora" y "de dónde vienen" en Cuāuhtli+; atribución (la joya) en Ocēlōtl.
     let fase2 = null
     let diagnostico = null
+    let seguimiento = null
     {
       // Ventana de 90 días para la consulta, dentro de un cargador async (no en render).
       // eslint-disable-next-line react-hooks/purity
@@ -142,6 +143,37 @@ export default async function DashboardPage({ searchParams }) {
       // Diagnóstico del Jaguar: tu mezcla de canales vs. agregados de tu categoría.
       const { data: bench } = await supabase.rpc('canales_benchmark', { p_category: business.category || '' })
       diagnostico = diagnosticoJaguar({ business, events: ev, bench, hours, peers: tierP >= 2 ? peersCat : null, tituloHistoria: (sl) => ARTICULOS.find((a) => a.slug === sl)?.titulo })
+      // Seguimiento: ¿funcionó? Cierra los de 28+ días, abre uno por diagnóstico nuevo.
+      // eslint-disable-next-line react-hooks/purity
+      const ahora = Date.now()
+      const { data: segRows } = await supabase
+        .from('diagnostico_seguimiento')
+        .select('id,red,metrica,valor_base,titulo,accion,created_at,cerrado_at,valor_final')
+        .eq('business_id', business.id)
+        .order('created_at', { ascending: false })
+        .limit(40)
+      const abiertos = []
+      for (const r of segRows || []) {
+        if (r.cerrado_at) continue
+        if (ahora - new Date(r.created_at).getTime() >= 28 * 864e5) {
+          const fin = medirMetrica(r.metrica, ev, new Date(r.created_at).getTime(), ahora)
+          await supabase.from('diagnostico_seguimiento')
+            .update({ cerrado_at: new Date(ahora).toISOString(), valor_final: fin.valor }).eq('id', r.id)
+          r.cerrado_at = new Date(ahora).toISOString(); r.valor_final = fin.valor
+        } else abiertos.push(r)
+      }
+      const nuevos = (diagnostico?.items || [])
+        .filter((d) => d.metrica && !abiertos.some((o) => o.red === d.red))
+        .map((d) => ({ business_id: business.id, red: d.red, metrica: d.metrica, valor_base: d.base, titulo: d.titulo, accion: d.accion }))
+      if (nuevos.length) {
+        const { data: ins } = await supabase.from('diagnostico_seguimiento').insert(nuevos)
+          .select('id,red,metrica,valor_base,titulo,accion,created_at,cerrado_at,valor_final')
+        abiertos.push(...(ins || []))
+      }
+      const cerrados = (segRows || []).filter((r) => r.cerrado_at && ahora - new Date(r.cerrado_at).getTime() < 35 * 864e5)
+        .map((r) => ({ ...r, estado: Number(r.valor_final) > Number(r.valor_base) ? 'logrado' : 'cerrado' }))
+      seguimiento = { activos: seguimientoJaguar(abiertos, ev, ahora), cerrados }
+
       fase2 = {
         total: ev.length,
         serie: serieTiempo(ev, 30),
@@ -150,7 +182,7 @@ export default async function DashboardPage({ searchParams }) {
         geo: origenGeografico(ev),
       }
     }
-    insights = { tier: tierP, diagnostico, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, meta, mom, negocioId: business.id, negocio: business.name, categoria: business.category }
+    insights = { tier: tierP, diagnostico, seguimiento, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, meta, mom, negocioId: business.id, negocio: business.name, categoria: business.category }
   }
 
   // El Pulso de Malinalco: demanda del PUEBLO entero (todos los tiers lo ven).
