@@ -112,7 +112,7 @@ export default function ReviewsList({ businessId, publico = false }) {
             <div>
               <Stars value={avg} size={24} gap={4} />
               <p style={{ fontSize: "14px", color: "var(--ink)", opacity: 0.7, margin: "10px 0 0" }}>
-                Basado en <strong>{reviews.length}</strong> {reviews.length === 1 ? "reseña" : "reseñas"} de tus clientes
+                Basado en <strong>{reviews.length}</strong> {reviews.length === 1 ? "reseña" : "reseñas"}{publico ? " de visitantes" : " de tus clientes"}
               </p>
             </div>
           </div>

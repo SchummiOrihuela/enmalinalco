@@ -8,7 +8,7 @@ import { getBadge, getPriority } from '@/lib/plans'
 import ReviewForm from '@/app/dashboard/ReviewForm'
 import TrackedLink from '@/app/components/TrackedLink'
 import OpenBadge from '@/app/components/OpenBadge'
-import { estadoHorario } from '@/lib/hours'
+import { estadoHorario, ahoraEnMalinalco } from '@/lib/hours'
 import { CATEGORIA_POR_SLUG, slugDeCategoria } from '@/lib/categorias'
 import { BrandTile } from '@/app/components/BrandIcon'
 import { applyVisible } from '@/lib/visibility'
@@ -152,6 +152,11 @@ export default async function NegocioPage({ params, searchParams }) {
     ],
   }
 
+  const esHospedaje = slugDeCategoria(business.category) === 'hospedaje'
+  // Precio: se toma de la descripción ("Noche desde $1,500") hasta tener campo propio.
+  const mPrecio = (business.description || '').match(/desde\s*\$\s?([\d.,]+)/i)
+  const precioDesde = mPrecio ? `$${mPrecio[1].replace(/[.,]$/, '')}` : null
+
   return (
     <PublicShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
@@ -202,6 +207,23 @@ export default async function NegocioPage({ params, searchParams }) {
 
       {business.description && (
         <p style={{ marginTop: 24 }}>{business.description}</p>
+      )}
+
+      {(precioDesde || business.whatsapp) && (
+        <div style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px', borderRadius: 14, background: 'rgba(220,178,74,0.10)', border: '1px solid rgba(220,178,74,0.35)' }}>
+          {precioDesde && (
+            <div>
+              <div style={{ fontSize: 12, color: 'rgba(240,232,212,0.65)', letterSpacing: '.04em' }}>{esHospedaje ? 'Noche desde' : 'Desde'}</div>
+              <div style={{ fontSize: 24, fontWeight: 700, color: '#EBC66A' }}>{precioDesde} <span style={{ fontSize: 12, fontWeight: 500, opacity: .7 }}>MXN</span></div>
+            </div>
+          )}
+          {business.whatsapp && (
+            <TrackedLink bid={business.id} kind="whatsapp" href={`https://wa.me/${business.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola, los vi en enmalinalco.com y quiero ${esHospedaje ? 'reservar' : 'información'} en ${business.name}.`)}`} target="_blank" rel="noopener noreferrer"
+              style={{ marginLeft: 'auto', padding: '11px 20px', borderRadius: 9999, background: 'linear-gradient(180deg,#E7C86A,#DCB24A)', color: '#25201A', fontWeight: 700, textDecoration: 'none' }}>
+              {esHospedaje ? 'Reservar por WhatsApp →' : 'Escribir por WhatsApp →'}
+            </TrackedLink>
+          )}
+        </div>
       )}
 
       {(() => {
@@ -282,7 +304,7 @@ export default async function NegocioPage({ params, searchParams }) {
       })()}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 36, marginBottom: 12 }}>
-        <h2 style={{ margin: 0 }}>Horarios</h2>
+        <h2 style={{ margin: 0 }}>{esHospedaje ? 'Horario de recepción' : 'Horarios'}</h2>
         <OpenBadge estado={estadoHorario(hours)} />
       </div>
       {(hours || []).length === 0 ? (
@@ -295,8 +317,8 @@ export default async function NegocioPage({ params, searchParams }) {
           overflow: 'hidden',
           maxWidth: 420,
         }}>
-          {[...hours].sort((a, b) => a.day_of_week - b.day_of_week).map((h, i) => {
-            const isToday = new Date().getDay() === h.day_of_week
+          {(() => { const hoyDow = ahoraEnMalinalco().dow; return [...hours].sort((a, b) => a.day_of_week - b.day_of_week).map((h, i) => {
+            const isToday = hoyDow === h.day_of_week
             return (
               <div key={h.id} style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -318,8 +340,13 @@ export default async function NegocioPage({ params, searchParams }) {
                 )}
               </div>
             )
-          })}
+          }) })()}
         </div>
+      )}
+      {esHospedaje && (hours || []).length > 0 && (
+        <p style={{ color: 'rgba(240,232,212,0.6)', fontSize: 13, marginTop: 10, maxWidth: 420 }}>
+          Es el horario de atención y recepción. La entrada (check-in) y la salida se acuerdan al reservar por WhatsApp.
+        </p>
       )}
       <hr style={{ margin: '32px 0' }} />
       <ReviewsList businessId={business.id} publico />
