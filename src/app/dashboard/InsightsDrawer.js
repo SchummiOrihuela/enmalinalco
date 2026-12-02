@@ -179,9 +179,13 @@ function exportarReporte({ negocio, tier, diagnostico, lectura, acciones, avisos
   const planName = tier === 3 ? 'Ocēlōtl' : tier === 2 ? 'Cuāuhtli' : 'Malinalli'
   const escD = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))
   const diagItems = diagnostico ? (tier >= 2 ? diagnostico.items : diagnostico.items.slice(0, 1)) : []
-  const sec = (t, nueva = false) => `<h3 style="${nueva ? 'break-before:page;page-break-before:always;padding-top:14mm;' : ''}break-after:avoid;page-break-after:avoid;color:#B98A16;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid #E4D7B4">${t}</h3>`
-  const diagHtml = diagItems.length ? sec('Diagnóstico del Jaguar · lo que Google jamás te dirá') + diagItems.map((d) => `<div style="break-inside:avoid;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:14px;line-height:1.5;color:#223"><span style="display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7A5A10;background:#F3E9CC;border-radius:6px;padding:2px 8px;margin-bottom:4px">${escD(d.tag)}</span><br><strong>${escD(d.titulo)}</strong> ${escD(d.texto)}<div style="margin-top:4px;color:#2E5A3A;font-weight:600">→ ${escD(d.accion)}</div><div style="margin-top:4px;font-size:12px;font-weight:800;color:#3A6B47">${escD(d.impacto)}</div></div>`).join('') : ''
-  const kpi = (l, v, c = '#1C3B28') => `<div style="flex:1 1 150px;min-width:140px;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;background:#FBF7EA"><div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8A7A4F;font-weight:700">${l}</div><div style="font-family:Georgia,serif;font-size:24px;color:${c};font-weight:700;margin-top:2px">${v}</div></div>`
+  const sec = (t) => `<h3 style="break-after:avoid;page-break-after:avoid;display:flex;align-items:center;gap:10px;color:#9A7413;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;margin:26px 0 12px"><span style="width:22px;height:2px;background:linear-gradient(90deg,#E7C86A,#B98A16);border-radius:2px"></span>${t}<span style="flex:1;height:1px;background:#E4D7B4"></span></h3>`
+  // Sección: título + contenido juntos (nunca un título huérfano al pie de hoja).
+  // Las largas (diagnóstico, recomendaciones, atribución) sí pueden partirse, pero
+  // entre tarjetas, nunca a la mitad de una.
+  const blk = (t, c, largo = false) => c ? `<section class="${largo ? 'largo' : 'junto'}">${sec(t)}${c}</section>` : ''
+  const diagHtml = diagItems.length ? blk('Diagnóstico del Jaguar · lo que Google jamás te dirá', diagItems.map((d) => `<div class="item" style="border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:14px;line-height:1.5;color:#223"><span style="display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7A5A10;background:#F3E9CC;border-radius:6px;padding:2px 8px;margin-bottom:4px">${escD(d.tag)}</span><br><strong>${escD(d.titulo)}</strong> ${escD(d.texto)}<div style="margin-top:4px;color:#2E5A3A;font-weight:600">→ ${escD(d.accion)}</div><div style="margin-top:6px"><span style="display:inline-block;font-size:11.5px;font-weight:800;color:#1C3B28;background:#D8EEDD;border-radius:999px;padding:2px 10px">${escD(d.impacto)}</span></div></div>`).join(''), true) : ''
+  const kpi = (l, v, c = '#1C3B28') => `<div style="flex:1 1 0;min-width:0;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;background:#FBF7EA"><div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8A7A4F;font-weight:700">${l}</div><div style="font-family:Georgia,serif;font-size:24px;color:${c};font-weight:700;margin-top:2px">${v}</div></div>`
   const vp = mom && mom.vistas.pct !== null ? mom.vistas.pct : null
   const kpis = [
     salud ? kpi('Salud de ficha', `${salud.score}/100`, salud.score >= 85 ? '#2E7D4F' : salud.score >= 60 ? '#B98A16' : '#BF5028') : '',
@@ -190,54 +194,67 @@ function exportarReporte({ negocio, tier, diagnostico, lectura, acciones, avisos
     vp !== null ? kpi('Vistas vs mes pasado', `${vp > 0 ? '▲' : vp < 0 ? '▼' : ''} ${Math.abs(vp)}%`, vp > 0 ? '#2E7D4F' : vp < 0 ? '#BF5028' : '#1C3B28') : '',
   ].join('')
   const avisosHtml = (avisos && avisos.length)
-    ? sec('Atiende esto ya') + avisos.map((a) => `<div style="background:${a.tono === 'alta' ? '#FBEAE0' : '#FBF4DD'};border:1px solid ${a.tono === 'alta' ? '#E8C3AE' : '#E4D7B4'};border-radius:10px;padding:10px 14px;margin:0 0 7px;font-size:13.5px;color:#2A2016">${a.icon} ${a.text}</div>`).join('')
+    ? blk('Atiende esto ya', avisos.map((a) => `<div class="item" style="background:${a.tono === 'alta' ? '#FBEAE0' : '#FBF4DD'};border:1px solid ${a.tono === 'alta' ? '#E8C3AE' : '#E4D7B4'};border-radius:10px;padding:10px 14px;margin:0 0 7px;font-size:13.5px;color:#2A2016">${a.icon} ${a.text}</div>`).join(''))
     : ''
   const accs = (acciones || []).map((a) => `<li style="margin:0 0 8px;font-size:14px;color:#2A2016;line-height:1.5">${a.icon} ${a.text}</li>`).join('')
   const roiHtml = roi && roi.contactos > 0
-    ? sec('Tu mensualidad, en perspectiva') +
-      `<div style="background:#FBF4DD;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;color:#2A2016">Este mes generaste <strong>${roi.contactos} contacto(s)</strong>. Si cierras <strong>${roi.cierreTexto}</strong> con un ticket de <strong>${pesos(roi.ticket)}</strong>, son <strong>~${pesos(roi.ingreso)} potenciales</strong>. Tu plan cuesta <strong>${pesos(roi.precio)}</strong>${roi.retorno >= 1 ? ` → <strong>${roi.retorno}× de retorno.</strong>` : '.'}</div>`
+    ? blk('Tu mensualidad, en perspectiva',
+      `<div style="background:#FBF4DD;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;color:#2A2016">Este mes generaste <strong>${roi.contactos} contacto(s)</strong>. Si cierras <strong>${roi.cierreTexto}</strong> con un ticket de <strong>${pesos(roi.ticket)}</strong>, son <strong>~${pesos(roi.ingreso)} potenciales</strong>. Tu plan cuesta <strong>${pesos(roi.precio)}</strong>${roi.retorno >= 1 ? ` → <strong>${roi.retorno}× de retorno.</strong>` : '.'}</div>`)
     : ''
   const oportHtml = oportunidad
-    ? sec('Lo que se quedó en la mesa') +
-      `<div style="background:#FBEAE0;border:1px solid #E8C3AE;border-left:4px solid #BF5028;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;color:#2A2016">Este mes <strong>${oportunidad.visitas}</strong> personas te vieron y <strong>${oportunidad.noContacto}</strong> no te escribieron. Si solo <strong>${oportunidad.capturaTexto}</strong> lo hubiera hecho y cerraras <strong>${oportunidad.cierreTexto}</strong>, son <strong>~${pesos(oportunidad.ingreso)}</strong> que se fueron con alguien más. Se recupera con mejor foto principal y precios visibles.</div>`
+    ? blk('Lo que se quedó en la mesa',
+      `<div style="background:#FBEAE0;border:1px solid #E8C3AE;border-left:4px solid #BF5028;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;color:#2A2016">Este mes <strong>${oportunidad.visitas}</strong> personas te vieron y <strong>${oportunidad.noContacto}</strong> no te escribieron. Si solo <strong>${oportunidad.capturaTexto}</strong> lo hubiera hecho y cerraras <strong>${oportunidad.cierreTexto}</strong>, son <strong>~${pesos(oportunidad.ingreso)}</strong> que se fueron con alguien más. Se recupera con mejor foto principal y precios visibles.</div>`)
     : ''
   const metaHtml = meta && meta.meta
-    ? sec('Meta del mes') +
-      `<div style="font-size:14px;color:#2A2016">Llevas <strong>${meta.actual}</strong> de <strong>${meta.meta}</strong> contactos (<strong>${meta.pct}%</strong>).<div style="height:12px;border-radius:9999px;background:#EDE4CE;margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.max(meta.pct, 3)}%;background:linear-gradient(90deg,#F0D77A,#B98A16)"></div></div></div>`
+    ? blk('Meta del mes',
+      `<div style="font-size:14px;color:#2A2016">Llevas <strong>${meta.actual}</strong> de <strong>${meta.meta}</strong> contactos (<strong>${meta.pct}%</strong>).<div style="height:12px;border-radius:9999px;background:#EDE4CE;margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.max(meta.pct, 3)}%;background:linear-gradient(90deg,#F0D77A,#B98A16)"></div></div></div>`)
     : ''
   const redLabels = { instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', ficha: 'Tu ficha', contenido: 'Contenido' }
   let recosHtml = ''
   if (recosPorRed && Object.keys(recosPorRed).some((k) => recosPorRed[k]?.length)) {
-    recosHtml = sec('Recomendaciones por red', true)
+    let rr = ''
     for (const red of Object.keys(recosPorRed)) {
       const items = (recosPorRed[red] || []).slice(0, 2)
       if (!items.length) continue
-      recosHtml += `<div style="margin:0 0 10px"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8A7A4F;font-weight:700;margin-bottom:4px">${redLabels[red] || red}</div>` +
+      rr += `<div class="item" style="margin:0 0 10px;padding:12px 14px;border:1px solid #E4D7B4;border-radius:12px;background:#FFFDF6"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8A7A4F;font-weight:700;margin-bottom:4px">${redLabels[red] || red}</div>` +
         items.map((r) => `<div style="font-size:13.5px;color:#2A2016;line-height:1.5;margin:0 0 4px">${r.icon} ${r.text}</div>`).join('') + `</div>`
     }
+    recosHtml = blk('Recomendaciones por red', rr, true)
   }
   let fase2Html = ''
   if (fase2) {
-    if (fase2.heatmap && fase2.heatmap.mejorTexto) fase2Html += sec('¿A qué hora te buscan?') + `<div style="font-size:14px;color:#2A2016">🔥 Tu mejor franja: <strong>${fase2.heatmap.mejorTexto}</strong>. Publica tus promos y ten personal de más ahí.</div>`
-    if (fase2.geo && fase2.geo.total > 0) fase2Html += sec('¿De dónde vienen?') + fase2.geo.filas.map((g) => `<div style="font-size:13px;color:#2A2016;margin:3px 0">${g.label} — <strong>${g.pct}%</strong></div>`).join('')
-    if (fase2.atribucion && fase2.atribucion.length) fase2Html += sec('Qué historias y eventos te traen clientes') + fase2.atribucion.slice(0, 8).map((a) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#2A2016;margin:4px 0"><span>${a.tipo === 'historia' ? '📖' : a.tipo === 'evento' ? '🎟️' : '🔗'} <strong>${a.slug || a.ref}</strong></span><span style="white-space:nowrap;opacity:.8">${a.vistas} vistas · ${a.contactos} contactos</span></div>`).join('')
+    if (fase2.heatmap && fase2.heatmap.mejorTexto) fase2Html += blk('¿A qué hora te buscan?', `<div style="font-size:14px;color:#2A2016;background:#FFFDF6;border:1px solid #E4D7B4;border-radius:12px;padding:12px 14px">🔥 Tu mejor franja: <strong>${fase2.heatmap.mejorTexto}</strong>. Publica tus promos y ten personal de más ahí.</div>`)
+    if (fase2.geo && fase2.geo.total > 0) fase2Html += blk('¿De dónde vienen?', fase2.geo.filas.map((g) => `<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#2A2016;margin:5px 0"><span style="width:150px">${escD(g.label)}</span><span style="flex:1;height:8px;border-radius:99px;background:#EDE4CE;overflow:hidden"><span style="display:block;height:100%;width:${Math.max(g.pct, 3)}%;background:linear-gradient(90deg,#F0D77A,#3A6B47)"></span></span><strong style="width:40px;text-align:right">${g.pct}%</strong></div>`).join(''))
+    if (fase2.atribucion && fase2.atribucion.length) fase2Html += blk('De dónde llegan tus clientes', fase2.atribucion.slice(0, 8).map((a) => `<div class="item" style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#2A2016;padding:7px 0;border-bottom:1px solid #EFE6CC"><span>${a.icono || '🔗'} <strong>${escD(a.nombre || a.slug || a.ref)}</strong></span><span style="white-space:nowrap;opacity:.8">${a.vistas} vistas · ${a.contactos} contactos</span></div>`).join(''))
   }
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ojo de Jaguar — ${negocio || 'Mi negocio'}</title>
-  <style>@page{margin:0}html{background:#F6F0E0}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}h3,ol,div,li{page-break-inside:avoid}</style></head>
+  <style>
+    @page{size:letter;margin:14mm 0;background:#F6F0E0}
+    @page:first{margin-top:0}
+    html,body{background:#F6F0E0}
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    section.junto,.item,li{break-inside:avoid;page-break-inside:avoid}
+    h3{break-after:avoid;page-break-after:avoid}
+    p{orphans:3;widows:3}
+  </style></head>
   <body style="margin:0;background:#F6F0E0;font-family:Arial,Helvetica,sans-serif;color:#2A2016">
-    <div style="max-width:720px;margin:0 auto;padding:36px 28px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="display:flex;align-items:center;gap:8px;color:#B98A16;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase">${ojoJaguarSVG(20, 'rep')} Ojo de Jaguar · En Malinalco</div>
-        <div style="font-size:11px;font-weight:700;color:#1C3B28;background:#EFE6CC;border:1px solid #E4D7B4;border-radius:9999px;padding:4px 12px">Plan ${planName}</div>
+    <div style="background:radial-gradient(520px 200px at 88% -10%,rgba(220,178,74,.32),transparent 70%),linear-gradient(160deg,#203A26 0%,#10190F 100%);padding:30px 0 26px;border-bottom:4px solid #DCB24A">
+      <div style="max-width:720px;margin:0 auto;padding:0 28px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px;color:#E7C86A;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase">${ojoJaguarSVG(22, 'rep')} Ojo de Jaguar · En Malinalco</div>
+          <div style="font-size:11px;font-weight:800;color:#1F1A12;background:linear-gradient(180deg,#F0D77A,#DCB24A);border-radius:9999px;padding:4px 12px">Plan ${planName}</div>
+        </div>
+        <h1 style="font-family:Georgia,serif;font-size:32px;font-weight:700;color:#F6F0E0;margin:14px 0 4px">${escD(negocio || 'Mi negocio')}</h1>
+        <div style="color:rgba(246,240,224,.75);font-size:13px">Reporte de inteligencia · ${fecha}</div>
+        <div style="color:#E7C86A;font-size:13px;font-style:italic;margin-top:4px">Lo que Google jamás te dirá</div>
       </div>
-      <h1 style="font-family:Georgia,serif;font-size:30px;color:#1C3B28;margin:10px 0 2px">${negocio || 'Mi negocio'}</h1>
-      <div style="color:#6B6052;font-size:13px">Reporte de inteligencia · ${fecha}</div>
-      <div style="color:#8A7A4F;font-size:12px;font-style:italic;margin-bottom:18px">Lo que Google Maps no te puede decir</div>
+    </div>
+    <div style="max-width:720px;margin:0 auto;padding:8px 28px 10px">
       ${avisosHtml}
-      ${lectura ? sec('La lectura de tu consultor') + `<div style="background:#EAF4EC;border:1px solid #CFE3D4;border-left:4px solid #3A6B47;border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.6;color:#223">${lectura}<div style="margin-top:8px;font-size:12px;color:#6B6052;font-style:italic">— Tu consultor En Malinalco</div></div>` : ''}
+      ${lectura ? blk('La lectura de tu consultor', `<div style="background:#EAF4EC;border:1px solid #CFE3D4;border-left:4px solid #3A6B47;border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.6;color:#223">${lectura}<div style="margin-top:8px;font-size:12px;color:#6B6052;font-style:italic">— Tu consultor En Malinalco</div></div>`) : ''}
       ${diagHtml}
-      ${sec('Tus 3 acciones de la semana')}<ol style="padding-left:18px;margin:0">${accs}</ol>
-      ${sec('Tus números')}<div style="display:flex;flex-wrap:wrap;gap:10px">${kpis}</div>
+      ${blk('Tus acciones de la semana', accs ? `<ol style="padding-left:18px;margin:0">${accs}</ol>` : '')}
+      ${blk('Tus números', kpis ? `<div style="display:flex;gap:10px">${kpis}</div>` : '')}
       ${roiHtml}
       ${oportHtml}
       ${metaHtml}
@@ -952,7 +969,7 @@ export default function InsightsDrawer({ insights }) {
                   {/* Atribución (la joya) — solo Ocēlōtl */}
                   {tier >= 3 ? (
                     <>
-                      <H2>Qué historias y eventos te traen clientes</H2>
+                      <H2>De dónde llegan tus clientes</H2>
                       {fase2.atribucion.length > 0 ? (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
                           {fase2.atribucion.slice(0, 8).map((a, i) => (
@@ -960,7 +977,7 @@ export default function InsightsDrawer({ insights }) {
                               display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px',
                               padding: '10px 14px', borderRadius: '12px', background: 'rgba(220,178,74,0.08)', border: '1px solid rgba(220,178,74,0.2)', fontSize: '13px',
                             }}>
-                              <span>{a.tipo === 'historia' ? '📖' : a.tipo === 'evento' ? '🎟️' : '🔗'} <strong>{a.slug || a.ref}</strong> <span style={{ opacity: 0.6 }}>({a.tipo})</span></span>
+                              <span>{a.icono || '🔗'} <strong>{a.nombre || a.slug || a.ref}</strong></span>
                               <span style={{ whiteSpace: 'nowrap', opacity: 0.9 }}>{a.vistas} vistas · {a.contactos} contactos</span>
                             </div>
                           ))}
