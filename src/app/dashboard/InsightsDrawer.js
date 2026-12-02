@@ -432,7 +432,7 @@ function wrapText(x, text, px, py, maxW, lh) {
 export default function InsightsDrawer({ insights }) {
   const [open, setOpen] = useState(false)
   const [red, setRed] = useState(null)
-  const { tier, diagnostico, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, mom, negocio, negocioId } = insights
+  const { tier, diagnostico, seguimiento, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, mom, negocio, negocioId } = insights
   const [meta, setMeta] = useState(insights.meta)
   const [metaInput, setMetaInput] = useState('')
   const [editMeta, setEditMeta] = useState(false)
@@ -668,6 +668,7 @@ export default function InsightsDrawer({ insights }) {
                               <strong style={{ color: '#F6E7B0' }}>{d.titulo}</strong> {d.texto}
                               <span style={{ display: 'block', marginTop: '4px', color: '#CFE9D5', fontWeight: 600 }}>→ {d.accion}</span>
                               <span style={{ display: 'inline-block', marginTop: '6px', fontSize: '11.5px', fontWeight: 800, color: '#1F1A12', background: 'linear-gradient(180deg,#9EDBAE,#6FB880)', padding: '2px 9px', borderRadius: '999px' }}>{d.impacto}</span>
+                              {d.post && <PostListo post={d.post} red={d.red} />}
                             </div>
                           </div>
                         )
@@ -678,6 +679,51 @@ export default function InsightsDrawer({ insights }) {
                         </a>
                       )}
                     </div>
+                  </div>
+                )
+              })()}
+
+              {/* SEGUIMIENTO — ¿funcionó lo que te recomendó el Jaguar? */}
+              {seguimiento && (seguimiento.activos.length > 0 || seguimiento.cerrados.length > 0) && (() => {
+                const redesVisibles = tier >= 2 ? null : new Set((diagnostico?.items || []).slice(0, 1).map((d) => d.red))
+                const act = seguimiento.activos.filter((x) => !redesVisibles || redesVisibles.has(x.red))
+                const logros = seguimiento.cerrados.filter((x) => x.estado === 'logrado' && (!redesVisibles || redesVisibles.has(x.red)))
+                if (!act.length && !logros.length) return null
+                const EST = {
+                  mejoro: ['✓', '#8FD3A0', 'rgba(111,184,128,.14)', 'rgba(111,184,128,.45)', '¡Funcionó!'],
+                  igual: ['↻', '#E7C86A', 'rgba(220,178,74,.10)', 'rgba(220,178,74,.4)', 'Aún sin cambio'],
+                  bajo: ['!', '#F0A890', 'rgba(200,90,60,.12)', 'rgba(230,140,110,.45)', 'Bajó: actúa hoy'],
+                  midiendo: ['…', '#C9C2B2', 'rgba(242,237,227,.05)', 'rgba(242,237,227,.18)', 'Midiendo'],
+                  en_curso: ['◷', '#C9C2B2', 'rgba(242,237,227,.05)', 'rgba(242,237,227,.18)', 'En curso'],
+                }
+                return (
+                  <div style={{ marginTop: '16px', borderRadius: '18px', padding: '16px 16px 8px', border: '1px solid rgba(111,184,128,0.35)', background: 'linear-gradient(160deg, rgba(32,58,38,0.65), rgba(16,25,15,0.85))' }}>
+                    <div style={{ fontSize: '11.5px', letterSpacing: '0.12em', textTransform: 'uppercase', fontWeight: 800, color: '#8FD3A0', marginBottom: '4px' }}>📈 ¿Funcionó? · Seguimiento del Jaguar</div>
+                    <div style={{ fontSize: '13px', color: 'rgba(243,238,226,0.72)', marginBottom: '8px', lineHeight: 1.5 }}>Medimos cada consejo contra tu punto de partida. A los 7 días ves si movió la aguja.</div>
+                    {logros.map((x) => (
+                      <div key={x.id} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px 4px', borderTop: '1px solid rgba(111,184,128,0.15)', fontSize: '14px', color: '#F3EEE2', lineHeight: 1.5 }}>
+                        <span style={{ flexShrink: 0, width: '26px', height: '26px', borderRadius: '8px', display: 'grid', placeItems: 'center', background: 'linear-gradient(180deg,#F0D77A,#DCB24A)', color: '#1F1A12', fontWeight: 800 }}>🏆</span>
+                        <div><strong style={{ color: '#F6E7B0' }}>Logrado:</strong> {x.accion} <span style={{ opacity: 0.75 }}>({Math.round(Number(x.valor_base) * 10) / 10} → {Math.round(Number(x.valor_final) * 10) / 10})</span></div>
+                      </div>
+                    ))}
+                    {act.map((x) => {
+                      const [ic, col, bg, bor, lbl] = EST[x.estado] || EST.midiendo
+                      return (
+                        <div key={x.id} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px 4px', borderTop: '1px solid rgba(111,184,128,0.15)', fontSize: '14px', color: '#F3EEE2', lineHeight: 1.5 }}>
+                          <span style={{ flexShrink: 0, width: '26px', height: '26px', borderRadius: '8px', display: 'grid', placeItems: 'center', color: col, background: bg, border: `1px solid ${bor}`, fontWeight: 800 }}>{ic}</span>
+                          <div>
+                            <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: col }}>{lbl}</span>
+                            <div>
+                              {x.estado === 'en_curso' && <>“{x.accion}” <span style={{ opacity: 0.7 }}>· resultado en {x.faltan} {x.faltan === 1 ? 'día' : 'días'}</span></>}
+                              {x.estado === 'midiendo' && <>“{x.accion}” <span style={{ opacity: 0.7 }}>· aún pocas visitas para medir; comparte tu ficha</span></>}
+                              {x.estado === 'mejoro' && <><strong style={{ color: '#CFE9D5' }}>{x.resumen}</strong> en {x.dias} días. Sigue así.</>}
+                              {x.estado === 'igual' && <>{x.resumen}. ¿Ya lo hiciste? “{x.accion}”</>}
+                              {x.estado === 'bajo' && <>{x.resumen}. Hazlo hoy: “{x.accion}”</>}
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
                 )
               })()}
@@ -1002,5 +1048,29 @@ export default function InsightsDrawer({ insights }) {
         </div>
       )}
     </>
+  )
+}
+
+// Publicación lista: el texto ya escrito con su enlace medido. Copiar o compartir.
+function PostListo({ post, red }) {
+  const [ok, setOk] = useState(false)
+  const nombre = { facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', google: 'Google' }[red] || 'tus redes'
+  const copiar = async () => {
+    try { await navigator.clipboard.writeText(post); setOk(true); setTimeout(() => setOk(false), 2200) } catch { /* sin portapapeles */ }
+  }
+  const compartir = async () => {
+    if (red === 'whatsapp') { window.open(`https://wa.me/?text=${encodeURIComponent(post)}`, '_blank', 'noopener'); return }
+    if (navigator.share) { try { await navigator.share({ text: post }) } catch { /* cancelado */ } } else copiar()
+  }
+  return (
+    <div style={{ marginTop: '10px', borderRadius: '12px', border: '1px solid rgba(220,178,74,0.3)', background: 'rgba(0,0,0,0.18)', padding: '10px 12px' }}>
+      <div style={{ fontSize: '10.5px', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#E7C86A', marginBottom: '6px' }}>Tu publicación, lista para {nombre}</div>
+      <div style={{ fontSize: '13px', lineHeight: 1.5, color: 'rgba(243,238,226,0.85)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{post}</div>
+      <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
+        <button type="button" onClick={copiar} style={{ cursor: 'pointer', border: 'none', borderRadius: '999px', padding: '8px 14px', fontWeight: 800, fontSize: '13px', color: '#1F1A12', background: 'linear-gradient(180deg,#F0D77A,#DCB24A)' }}>{ok ? '✓ Copiado' : 'Copiar mi publicación'}</button>
+        <button type="button" onClick={compartir} style={{ cursor: 'pointer', borderRadius: '999px', padding: '8px 14px', fontWeight: 700, fontSize: '13px', color: '#F3EEE2', background: 'transparent', border: '1px solid rgba(243,238,226,0.3)' }}>{red === 'whatsapp' ? 'Enviar por WhatsApp' : 'Compartir'}</button>
+      </div>
+      <div style={{ marginTop: '6px', fontSize: '11.5px', color: 'rgba(243,238,226,0.55)' }}>El enlace va etiquetado: cada visita que traiga se cuenta sola en tu seguimiento.</div>
+    </div>
   )
 }

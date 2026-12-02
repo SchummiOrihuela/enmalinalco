@@ -149,6 +149,32 @@ export async function enviarReporteMensual({ email, negocio, stats }) {
       </div>`
     : ""
 
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]))
+  // Logros: lo que mejoró gracias a los consejos del Jaguar.
+  const logros = Array.isArray(stats.logros) && stats.logros.length
+    ? `<div style="margin:18px 0 0;padding:16px 18px;background:#EAF4EC;border:1px solid #9FCFAD;border-radius:12px">
+        <p style="margin:0 0 8px;color:#2E6B40;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">🏆 Lo que ya lograste este mes</p>
+        ${stats.logros.map((l) => `<p style="margin:0 0 6px;color:#1C3B28;font-size:14px;line-height:1.5">✓ ${esc(l)}</p>`).join("")}
+      </div>`
+    : ""
+  // Diagnóstico del Jaguar: problema → acción → impacto, con la publicación lista.
+  const diag = Array.isArray(stats.diagnostico) && stats.diagnostico.length
+    ? `<div style="margin:18px 0 0;border-radius:14px;overflow:hidden;border:1px solid #DCB24A">
+        <div style="height:4px;background:linear-gradient(90deg,#E7C86A,#DCB24A,#E7C86A)"></div>
+        <div style="padding:16px 18px;background:#1C2E20">
+          <p style="margin:0 0 2px;color:#E7C86A;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase">Diagnóstico del Jaguar</p>
+          <p style="margin:0 0 10px;color:#F6E7B0;font-family:Georgia,serif;font-size:20px;font-weight:700">Lo que Google jamás te dirá</p>
+          ${stats.diagnostico.map((d) => `<div style="border-top:1px solid rgba(220,178,74,.25);padding:12px 0">
+            <span style="display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#E7C86A;border:1px solid rgba(220,178,74,.5);border-radius:6px;padding:2px 8px">${esc(d.tag)}</span>
+            <p style="margin:6px 0 0;color:#F3EEE2;font-size:14px;line-height:1.5"><strong style="color:#F6E7B0">${esc(d.titulo)}</strong> ${esc(d.texto)}</p>
+            <p style="margin:4px 0 0;color:#CFE9D5;font-size:14px;font-weight:700;line-height:1.5">→ ${esc(d.accion)}</p>
+            <p style="margin:6px 0 0"><span style="display:inline-block;background:#8FD3A0;color:#1F1A12;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px">${esc(d.impacto)}</span></p>
+            ${d.post ? `<div style="margin:8px 0 0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.25);color:#E9E2D2;font-size:13px;line-height:1.5;white-space:pre-wrap"><span style="color:#E7C86A;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Tu publicación, lista para copiar</span><br>${esc(d.post)}</div>` : ""}
+          </div>`).join("")}
+        </div>
+      </div>`
+    : ""
+
   const html = `<!doctype html><html lang="es"><body style="margin:0;background:#F6F0E0;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:560px;margin:0 auto;padding:28px 22px">
     <p style="color:#B0863A;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px">Reporte mensual · En Malinalco</p>
@@ -158,6 +184,8 @@ export async function enviarReporteMensual({ email, negocio, stats }) {
       ${filaStat("👁️ Vistas de tu ficha", stats.vistas.total, stats.vistas.mes)}
       ${filas}
     </table>
+    ${logros}
+    ${diag}
     ${comparativa}
     ${valor}
     ${recos}
