@@ -56,6 +56,36 @@ const STYLE = `
 .oj-ax{display:flex;justify-content:space-between;font-size:11px;opacity:.55;margin-bottom:8px}
 .oj-geo{list-style:none;padding:0;margin:0;font-size:14px}
 .oj-geo li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(242,237,227,.08)}
+.oj-vent{position:relative;margin-top:14px;border-radius:20px;overflow:hidden;border:1px solid rgba(220,178,74,.55);
+  background:radial-gradient(600px 240px at 88% -20%,rgba(220,178,74,.26),transparent 68%),linear-gradient(160deg,#203A26 0%,#10190F 100%);
+  animation:ojVentGlow 3.4s ease-in-out infinite}
+@keyframes ojVentGlow{0%,100%{box-shadow:0 0 0 0 rgba(220,178,74,0),0 18px 50px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 5px rgba(220,178,74,.10),0 0 46px rgba(220,178,74,.28),0 18px 50px rgba(0,0,0,.35)}}
+.oj-vent-bar{height:4px;background:linear-gradient(90deg,transparent,#E7C86A,#DCB24A,#E7C86A,transparent);background-size:220% 100%;animation:ojVentShine 3.2s linear infinite}
+@keyframes ojVentShine{0%{background-position:-140% 0}100%{background-position:240% 0}}
+.oj-vent-head{display:flex;gap:14px;align-items:flex-start;padding:20px 22px 6px}
+.oj-vent-eye{flex-shrink:0;display:inline-flex;filter:drop-shadow(0 3px 12px rgba(220,178,74,.6));animation:ojEye 2.6s ease-in-out infinite}
+@keyframes ojEye{0%,100%{transform:scale(1);filter:drop-shadow(0 3px 10px rgba(220,178,74,.45))}50%{transform:scale(1.12);filter:drop-shadow(0 4px 18px rgba(231,200,106,.95))}}
+.oj-vent-pill{display:inline-block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:#1F1A12;
+  background:linear-gradient(180deg,#F0D77A,#DCB24A);padding:3px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(220,178,74,.4);margin-bottom:6px}
+.oj-vent-title{font-family:'Fraunces',var(--display);font-size:clamp(21px,5vw,27px);font-weight:700;letter-spacing:-.015em;line-height:1.1;
+  background:linear-gradient(90deg,#F6E7B0,#E7C86A,#F6E7B0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.oj-vent-sub{font-size:13.5px;line-height:1.5;color:rgba(243,238,226,.72);margin-top:6px;max-width:560px}
+.oj-diag{list-style:none;margin:8px 0 0;padding:4px 14px 6px}
+.oj-diag li{display:flex;gap:14px;align-items:flex-start;padding:14px 8px;border-top:1px solid rgba(220,178,74,.14);font-size:14px;line-height:1.5;color:#F3EEE2}
+.oj-diag li strong{color:#F6E7B0}
+.oj-diag-tag{flex-shrink:0;width:92px;text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 0;border-radius:8px;border:1px solid}
+.oj-diag-tag.fb{color:#9DB8FF;border-color:rgba(120,150,255,.45);background:rgba(66,103,178,.18)}
+.oj-diag-tag.wa{color:#8FD3A0;border-color:rgba(111,184,128,.45);background:rgba(37,211,102,.12)}
+.oj-diag-tag.hi{color:#E7C86A;border-color:rgba(220,178,74,.5);background:rgba(220,178,74,.12)}
+.oj-diag-tag.co{color:#F0A890;border-color:rgba(230,140,110,.45);background:rgba(200,90,60,.14)}
+.oj-diag-do{display:block;margin-top:4px;color:#CFE9D5;font-weight:600}
+.oj-diag-imp{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;color:#1F1A12;background:linear-gradient(180deg,#9EDBAE,#6FB880);padding:2px 9px;border-radius:999px}
+.oj-vent-foot{display:flex;gap:8px;align-items:center;margin:0 22px 20px;padding:12px 14px;border-radius:12px;font-size:13.5px;
+  background:rgba(220,178,74,.10);border:1px dashed rgba(220,178,74,.45);color:#F3EEE2}
+.oj-vent-foot strong{color:#F6E7B0}
+.oj-vent-foot svg{flex-shrink:0;width:20px;height:20px;animation:ojEye 2.6s ease-in-out infinite}
+@media(max-width:560px){.oj-diag li{flex-direction:column;gap:8px}.oj-diag-tag{width:auto;padding:4px 10px}.oj-vent-head{padding:18px 16px 4px}}
+@media(prefers-reduced-motion:reduce){.oj-vent,.oj-vent-bar,.oj-vent-eye{animation:none}}
 .live-all{display:inline-block;margin-top:22px;color:#DCB24A;font-weight:600;text-decoration:none}
 
 /* ═══════════════════════════════════════════
@@ -592,7 +622,7 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .pcrd.star .plan-feats li{color:rgba(242,237,227,.78)}
 .plan-feats li.oj-feat{color:#E6D08A;font-weight:600}
 .plan-feats li.oj-feat strong{color:#F0DC9A;font-weight:800}
-.plan-feats li.oj-feat svg{width:16px;height:16px;margin-top:0;align-self:flex-start}
+.plan-feats li.oj-feat svg{width:16px;height:16px;margin-top:0;align-self:flex-start;animation:ojEye 2.6s ease-in-out infinite}
 .plan-feats li.oj-feat span{flex:1;min-width:0}
 .pcrd.star .plan-feats li.oj-feat{color:#E6D08A}
 
@@ -1574,9 +1604,43 @@ const MARKUP = `<!-- Progress bar -->
         </div>
       </div>
 
-      <div class="oj-card oj-cons">
-        <div class="oj-h">${ojoJaguarSVG(16, 'ojdemo')} Tu consultor dice</div>
-        <p>“Tus visitas suben en fin de semana pero el domingo apareces <em>sin horario</em> y la gente no se arriesga. Agrega tu horario dominical y una foto de la temporada escolar: con eso apuntamos a 30 contactos en diciembre.”</p>
+      <div class="oj-vent">
+        <div class="oj-vent-bar" aria-hidden="true"></div>
+        <div class="oj-vent-head">
+          <span class="oj-vent-eye">${ojoJaguarSVG(38, 'ojvent')}</span>
+          <div>
+            <span class="oj-vent-pill">La ventaja del Jaguar</span>
+            <div class="oj-vent-title">Lo que Google jamás te dirá</div>
+            <div class="oj-vent-sub">Google te cuenta clics. Tu consultor lee tus datos, encuentra el problema y te dice qué hacer, con el impacto en pesos.</div>
+          </div>
+        </div>
+        <ul class="oj-diag">
+          <li>
+            <span class="oj-diag-tag fb">Facebook</span>
+            <div><strong>Tu fuga está aquí.</strong> Facebook te trae solo el 4% de tus visitas; en Tiendas del pueblo el promedio es 22%. Tu página no enlaza tu ficha.
+            <span class="oj-diag-do">→ Fija tu enlace en la portada y publica los jueves a las 7 pm, cuando tu categoría se dispara.</span>
+            <span class="oj-diag-imp">+12 visitas por semana</span></div>
+          </li>
+          <li>
+            <span class="oj-diag-tag wa">WhatsApp</span>
+            <div><strong>Te ven, pero no te escriben.</strong> 7 de cada 10 que abren tu ficha en sábado llegan después de las 4 pm y tu horario dice “cerrado”.
+            <span class="oj-diag-do">→ Extiende el sábado a las 6 pm o pon “pedidos por WhatsApp”.</span>
+            <span class="oj-diag-imp">≈ 5 contactos más · $900 al mes</span></div>
+          </li>
+          <li>
+            <span class="oj-diag-tag hi">Historias</span>
+            <div><strong>Ya sabemos qué te trae clientes.</strong> La historia “Regreso a clases en Malinalco” te mandó 41 visitas y 6 mensajes.
+            <span class="oj-diag-do">→ Aparece en la guía “Navidad en Malinalco” antes del 15 de diciembre.</span>
+            <span class="oj-diag-imp">Tu mejor fuente del mes</span></div>
+          </li>
+          <li>
+            <span class="oj-diag-tag co">Competencia</span>
+            <div><strong>Te rebasaron el martes.</strong> Otra tienda de tu categoría subió 3 fotos nuevas y te pasó en vistas.
+            <span class="oj-diag-do">→ Sube 2 fotos de tu mostrador y recuperas el Top 3.</span>
+            <span class="oj-diag-imp">Ranking en juego</span></div>
+          </li>
+        </ul>
+        <div class="oj-vent-foot">${ojoJaguarSVG(15, 'ojvf')} <span><strong>Meta de diciembre:</strong> 30 contactos. Con estas 4 acciones, tu consultor estima llegar a 34.</span></div>
       </div>
     </div>
 
