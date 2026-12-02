@@ -5,11 +5,13 @@ export const PLANS = {
     name: "Malinalli",
     price: 99,
     label: "Esencial",
+    reporte: "Esencial",
+    reporteDesc: "salud de tu ficha, tasa de contacto y el Pulso de Malinalco",
     // Promesa de una línea: qué logra este tier para el dueño.
     tagline: "Tu lugar donde el visitante decide",
     maxPhotos: 3,
     priority: 1,
-    badge: null,
+    badge: "Verificado",
     benefits: [
       "Te encuentran los miles de turistas que cada fin de semana buscan dónde ir en Malinalco",
       "WhatsApp directo para cerrar en el momento, sin intermediarios",
@@ -23,6 +25,8 @@ export const PLANS = {
     name: "Cuāuhtli",
     price: 249,
     label: "⭐ Más popular",
+    reporte: "Pro",
+    reporteDesc: "consultor IA, tu valor en pesos, ranking, a qué hora y de dónde te buscan",
     tagline: "Que te elijan primero",
     maxPhotos: 10,
     priority: 2,
@@ -40,6 +44,8 @@ export const PLANS = {
     name: "Ocēlōtl",
     price: 449,
     label: "Élite",
+    reporte: "Total",
+    reporteDesc: "todo lo de Pro + de dónde viene cada cliente y reporte PDF exportable",
     tagline: "El referente del pueblo, con consultor incluido",
     maxPhotos: 30,
     priority: 3,
@@ -101,4 +107,15 @@ export function getPriority(plan) {
 export function getBadge(plan) {
   const key = plan || DEFAULT_PLAN;
   return PLANS[key]?.badge ?? null;
+}
+
+// Precio mensual con el descuento Fundadores (ej. 249 → 174.30).
+export function precioFundador(plan) {
+  const p = PLANS[plan]?.price;
+  if (!p) return null;
+  return Math.round(p * (100 - FOUNDERS.descuento)) / 100;
+}
+// Formato MXN: 174.3 → "174.30", 99 → "99".
+export function fmtPrecio(n) {
+  return Number.isInteger(n) ? String(n) : n.toFixed(2);
 }

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { PLANS } from '@/lib/plans'
+import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from '@/lib/plans'
 import OjoJaguar from '@/app/components/OjoJaguar'
 
 const ORDER = ['malinalli', 'cuauhtli', 'ocelotl']
@@ -151,8 +151,21 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
 
               {/* Precio */}
               <div style={{ marginBottom: '18px' }}>
-                <span style={{ fontSize: '30px', fontWeight: 700, color: 'var(--ink)' }}>${p.price}</span>
-                <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--ink)', opacity: 0.5 }}> /mes MXN</span>
+                {FOUNDERS.active && !activePlan ? (
+                  <>
+                    <span style={{ fontSize: '15px', color: 'var(--ink)', opacity: 0.45, textDecoration: 'line-through', marginRight: 8 }}>${p.price}</span>
+                    <span style={{ fontSize: '30px', fontWeight: 700, color: 'var(--ink)' }}>${fmtPrecio(precioFundador(tier))}</span>
+                    <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--ink)', opacity: 0.5 }}> /mes MXN</span>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#9A7419', marginTop: 4 }}>
+                      🌵 Fundadores −{FOUNDERS.descuento}% × {FOUNDERS.mesesDescuento} meses · luego ${p.price}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <span style={{ fontSize: '30px', fontWeight: 700, color: 'var(--ink)' }}>${p.price}</span>
+                    <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--ink)', opacity: 0.5 }}> /mes MXN</span>
+                  </>
+                )}
               </div>
 
               {/* Beneficios */}

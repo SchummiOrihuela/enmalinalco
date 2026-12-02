@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabaseServer'
 import Link from 'next/link'
+import { permanentRedirect } from 'next/navigation'
 import { getPriority, getBadge } from '@/lib/plans'
-import { CATEGORIA_POR_SLUG, slugDeCategoria } from '@/lib/categorias'
+import { CATEGORIA_POR_SLUG, slugDeCategoria, buscarCategoria } from '@/lib/categorias'
 import PublicShell from '@/app/components/PublicShell'
 import { BrandTile } from '@/app/components/BrandIcon'
 import { applyVisible } from '@/lib/visibility'
@@ -49,6 +50,12 @@ export async function generateMetadata({ params }) {
 
 export default async function CategoriaPage({ params }) {
   const { slug } = await params
+  // Slugs viejos o inventados (p. ej. "ecoturismo-aventura") no deben vivir
+  // como páginas vacías: 308 a la categoría real más parecida, o al directorio.
+  if (!CATEGORIA_POR_SLUG[slug]) {
+    const destino = buscarCategoria(slug.replace(/-/g, ' ')) || buscarCategoria(slug.split('-')[0])
+    permanentRedirect(destino ? `/categoria/${destino.slug}` : '/directorio')
+  }
   const supabase = await createClient()
 
   // Traer todos los negocios visibles (activos o en periodo de gracia) y

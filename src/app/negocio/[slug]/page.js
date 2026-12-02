@@ -244,6 +244,17 @@ export default async function NegocioPage({ params, searchParams }) {
                 <TrackedLink bid={business.id} kind="phone" href={`tel:${business.phone}`} style={{ fontSize: 15, color: 'rgba(240,232,212,0.9)', textDecoration: 'none' }}>{business.phone}</TrackedLink>
               </div>
             )}
+            {(business.lat && business.lng) || business.address ? (
+              <div style={{ margin: '4px 0 18px', borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(240,232,212,0.14)', aspectRatio: '16 / 9', maxHeight: 340, background: 'rgba(240,232,212,0.05)' }}>
+                <iframe
+                  title={`Mapa de ${business.name}`}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(business.lat && business.lng ? `${business.lat},${business.lng}` : `${business.address}, Malinalco, Estado de México`)}&z=16&output=embed`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  style={{ border: 0, width: '100%', height: '100%', display: 'block' }}
+                />
+              </div>
+            ) : null}
             {chips.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
                 {chips.map((c) => {
