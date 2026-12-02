@@ -157,3 +157,7 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   contenedores grandes (causaba hojas medio vacías). `@page{margin:14mm 0;background:#F6F0E0}` → sin franjas blancas.
 - Los contactos (`track_contact`) suben contador y evento en la misma transacción: si hay contador sin evento,
   es anterior al 12-nov-2026 (inicio de `events`), no un fallo.
+- **Drawer:** los botones flotantes (✕ cerrar, ↑ subir) viven FUERA de la capa con `backdropFilter`/scroll; dentro de
+  ella `position:fixed` se desplaza con el contenido. Tendencia marca los 3 días pico ("Jue 20 nov · N vistas").
+- **PDF sin encabezado/pie del navegador:** `@page{margin:0}` + `.cuerpo` con `box-decoration-break:clone` y padding
+  14 mm (el aire se repite en cada hoja). Nota final en gris muy tenue.

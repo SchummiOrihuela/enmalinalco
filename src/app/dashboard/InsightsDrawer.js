@@ -8,7 +8,7 @@
 //   - Fase 2: tendencia, mapa de calor día×hora, origen geográfico y atribución.
 //   - Sello vs. Google y exportar el reporte para presumirlo / usarlo en ventas.
 // El jaguar (Ocēlōtl) ve en la oscuridad lo que nadie ve: justo lo que Google no da.
-import { useState, useEffect, Fragment } from 'react'
+import { useState, useEffect, useRef, Fragment } from 'react'
 import { createClient } from '@/lib/supabaseBrowser'
 import OjoJaguar, { ojoJaguarSVG } from '@/app/components/OjoJaguar'
 import { pesos } from '@/lib/insights'
@@ -106,20 +106,51 @@ const H2 = ({ children }) => (
   </h3>
 )
 
+// Fecha corta y elegante en español: "Jue 20 nov". El día viene como YYYY-MM-DD.
+function diaCorto(iso) {
+  const d = new Date(`${iso}T12:00:00Z`)
+  const t = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d)
+  return t.replace(/\./g, '').replace(',', '').replace(/ de /g, ' ').replace(/^./, (c) => c.toUpperCase())
+}
+
 function Tendencia({ serie }) {
   const max = Math.max(1, ...serie.map((d) => d.vistas))
+  // Los 3 días de mayor demanda llevan su nombre: ahí se ve qué pasó (un post, un puente, una historia).
+  const pico = new Set([...serie.map((d, i) => ({ i, v: d.vistas }))].filter((x) => x.v > 0)
+    .sort((a, b) => b.v - a.v).slice(0, 3).map((x) => x.i))
+  const top = [...pico].sort((a, b) => serie[b].vistas - serie[a].vistas)[0]
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2px', height: '72px' }}>
-        {serie.map((d, i) => (
-          <div key={i} title={`${d.dia}: ${d.vistas} vistas, ${d.contactos} contactos`}
-            style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
-            <div style={{ height: `${(d.vistas / max) * 100}%`, background: 'linear-gradient(180deg,#E7C86A,#3A6B47)', borderRadius: '3px 3px 0 0', minHeight: d.vistas ? '2px' : 0 }} />
-            {d.contactos > 0 && <div style={{ height: '3px', background: ORO, marginTop: '1px' }} />}
-          </div>
-        ))}
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2px', height: '104px', paddingTop: '30px' }}>
+        {serie.map((d, i) => {
+          const es = pico.has(i)
+          return (
+            <div key={i} title={`${diaCorto(d.dia)}: ${d.vistas} vistas, ${d.contactos} contactos`}
+              style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%', position: 'relative' }}>
+              {es && (
+                <div style={{
+                  position: 'absolute', bottom: `calc(${(d.vistas / max) * 100}% + 6px)`, left: '50%', transform: 'translateX(-50%)',
+                  whiteSpace: 'nowrap', textAlign: 'center', lineHeight: 1.15, pointerEvents: 'none',
+                }}>
+                  <div style={{ fontSize: '10.5px', fontWeight: 800, color: i === top ? '#F0D77A' : '#E6D08A' }}>{diaCorto(d.dia)}</div>
+                  <div style={{ fontSize: '10px', color: 'rgba(246,240,224,0.65)' }}>{d.vistas} {d.vistas === 1 ? 'vista' : 'vistas'}</div>
+                </div>
+              )}
+              <div style={{
+                height: `${(d.vistas / max) * 100}%`, borderRadius: '3px 3px 0 0', minHeight: d.vistas ? '2px' : 0,
+                background: es ? 'linear-gradient(180deg,#F0D77A,#B98A16)' : 'linear-gradient(180deg,#E7C86A,#3A6B47)',
+                boxShadow: i === top ? '0 0 14px rgba(240,215,122,0.45)' : 'none',
+                opacity: es || !pico.size ? 1 : 0.8,
+              }} />
+              {d.contactos > 0 && <div style={{ height: '3px', background: ORO, marginTop: '1px' }} />}
+            </div>
+          )
+        })}
       </div>
-      <div style={{ fontSize: '11px', opacity: 0.6, marginTop: '6px' }}>Últimos 30 días · barra = vistas · línea oro = contactos</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10.5px', opacity: 0.55, marginTop: '5px' }}>
+        <span>{diaCorto(serie[0].dia)}</span><span>Hoy</span>
+      </div>
+      <div style={{ fontSize: '11px', opacity: 0.6, marginTop: '4px' }}>Últimos 30 días · en dorado, tus días de mayor demanda · línea oro = contactos</div>
     </div>
   )
 }
@@ -229,9 +260,9 @@ function exportarReporte({ negocio, tier, diagnostico, lectura, acciones, avisos
   }
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ojo de Jaguar — ${negocio || 'Mi negocio'}</title>
   <style>
-    @page{size:letter;margin:14mm 0;background:#F6F0E0}
-    @page:first{margin-top:0}
+    @page{size:letter;margin:0;background:#F6F0E0}
     html,body{background:#F6F0E0}
+    .cuerpo{-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-top:14mm!important;padding-bottom:14mm!important}
     body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     section.junto,.item,li{break-inside:avoid;page-break-inside:avoid}
     h3{break-after:avoid;page-break-after:avoid}
@@ -249,7 +280,7 @@ function exportarReporte({ negocio, tier, diagnostico, lectura, acciones, avisos
         <div style="color:#E7C86A;font-size:13px;font-style:italic;margin-top:4px">Lo que Google jamás te dirá</div>
       </div>
     </div>
-    <div style="max-width:720px;margin:0 auto;padding:8px 28px 10px">
+    <div class="cuerpo" style="max-width:720px;margin:0 auto;padding:8px 28px 10px">
       ${avisosHtml}
       ${lectura ? blk('La lectura de tu consultor', `<div style="background:#EAF4EC;border:1px solid #CFE3D4;border-left:4px solid #3A6B47;border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.6;color:#223">${lectura}<div style="margin-top:8px;font-size:12px;color:#6B6052;font-style:italic">— Tu consultor En Malinalco</div></div>`) : ''}
       ${diagHtml}
@@ -260,7 +291,7 @@ function exportarReporte({ negocio, tier, diagnostico, lectura, acciones, avisos
       ${metaHtml}
       ${recosHtml}
       ${fase2Html}
-      <p style="margin:28px 0 0;color:#9A8E7C;font-size:11px;border-top:1px solid #E4D7B4;padding-top:12px">Valores de ingreso estimados con supuestos conservadores. La geografía es aproximada y sin datos personales. En Malinalco · El directorio del Pueblo Mágico · enmalinalco.com</p>
+      <p style="margin:34px 0 0;text-align:center;color:#CFC4AC;font-size:9.5px;letter-spacing:.04em;line-height:1.6">Ingresos estimados con supuestos conservadores · geografía aproximada, sin datos personales<br><span style="letter-spacing:.18em;text-transform:uppercase;color:#C9B98F">En Malinalco</span></p>
     </div>
     <script>window.onload=function(){setTimeout(function(){window.print()},350)}</script>
   </body></html>`
@@ -449,6 +480,8 @@ function wrapText(x, text, px, py, maxW, lh) {
 export default function InsightsDrawer({ insights }) {
   const [open, setOpen] = useState(false)
   const [red, setRed] = useState(null)
+  const [arriba, setArriba] = useState(false)
+  const overlayRef = useRef(null)
   const { tier, diagnostico, seguimiento, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, mom, negocio, negocioId } = insights
   const [meta, setMeta] = useState(insights.meta)
   const [metaInput, setMetaInput] = useState('')
@@ -552,18 +585,33 @@ export default function InsightsDrawer({ insights }) {
       </button>
 
       {open && (
-        <div onClick={() => setOpen(false)} style={{
+        <>
+          {/* Cerrar flotante — siempre accesible al hacer scroll en móvil */}
+        <button onClick={() => setOpen(false)} aria-label="Cerrar" style={{
+          position: 'fixed', top: '14px', right: '14px', zIndex: 1002, width: '42px', height: '42px', borderRadius: '50%',
+          cursor: 'pointer', border: '1px solid rgba(246,240,224,0.3)', background: 'rgba(8,16,10,0.72)',
+          backdropFilter: 'blur(6px)', color: '#F6F0E0', fontSize: '19px', lineHeight: 1,
+          boxShadow: '0 6px 20px rgba(0,0,0,0.4)',
+        }}>✕</button>
+        {/* Subir al inicio del resumen — aparece al bajar */}
+        <button type="button" aria-label="Subir al inicio del resumen"
+          onClick={(e) => { e.stopPropagation(); overlayRef.current?.scrollTo({ top: 0, behavior: 'smooth' }) }}
+          style={{
+            position: 'fixed', right: '18px', bottom: '22px', zIndex: 1002, width: '50px', height: '50px', borderRadius: '50%',
+            cursor: 'pointer', border: '1px solid rgba(220,178,74,0.7)', color: '#F0D77A',
+            background: 'radial-gradient(circle at 50% 35%, rgba(240,215,122,0.22), rgba(8,16,10,0.88) 70%)',
+            backdropFilter: 'blur(6px)', boxShadow: '0 0 0 4px rgba(220,178,74,0.10), 0 10px 26px rgba(0,0,0,0.5)',
+            display: 'grid', placeItems: 'center',
+            opacity: arriba ? 1 : 0, transform: arriba ? 'translateY(0)' : 'translateY(12px)',
+            pointerEvents: arriba ? 'auto' : 'none', transition: 'opacity .25s ease, transform .25s ease',
+          }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
+        </button>
+        <div ref={overlayRef} onScroll={(e) => setArriba(e.currentTarget.scrollTop > 500)} onClick={() => setOpen(false)} style={{
           position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(6,12,8,0.72)',
           backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
           padding: '4vh 16px', overflowY: 'auto',
         }}>
-          {/* Cerrar flotante — siempre accesible al hacer scroll en móvil */}
-          <button onClick={() => setOpen(false)} aria-label="Cerrar" style={{
-            position: 'fixed', top: '14px', right: '14px', zIndex: 1002, width: '42px', height: '42px', borderRadius: '50%',
-            cursor: 'pointer', border: '1px solid rgba(246,240,224,0.3)', background: 'rgba(8,16,10,0.72)',
-            backdropFilter: 'blur(6px)', color: '#F6F0E0', fontSize: '19px', lineHeight: 1,
-            boxShadow: '0 6px 20px rgba(0,0,0,0.4)',
-          }}>✕</button>
           <div onClick={(e) => e.stopPropagation()} style={{
             width: '100%', maxWidth: '940px', borderRadius: '22px',
             background: 'linear-gradient(180deg,#1E3322,#121E14)',
@@ -1063,6 +1111,7 @@ export default function InsightsDrawer({ insights }) {
             </div>
           </div>
         </div>
+        </>
       )}
     </>
   )
