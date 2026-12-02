@@ -36,6 +36,37 @@ const STYLE = `
 .live-body{padding:14px 16px}
 .live-cat{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#DCB24A}
 .live-name{font-family:var(--display);font-size:22px;margin-top:4px}
+.ojpill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 9px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:#1F1A12;border:0;
+  background:linear-gradient(180deg,#F0D77A,#DCB24A);animation:ojPill 2.8s ease-in-out infinite;white-space:nowrap}
+.ojpill:hover{filter:brightness(1.06)}
+nav.dnav a,.hcta{white-space:nowrap}
+@media(max-width:1500px){nav.dnav{gap:var(--s6)}}
+@media(max-width:1200px){nav.dnav{display:none!important}.hbg{display:flex!important}}
+@media(max-width:1280px){nav.dnav{gap:var(--s5)}}
+@media(max-width:1280px) and (min-width:1201px){.ojpill{padding:7px 9px}.ojpill-t{display:none}.ojpill-eye{width:22px;height:22px}}
+.ojpill-eye{display:inline-flex;width:20px;height:20px;animation:ojEye 2.6s ease-in-out infinite}.ojpill-eye svg{width:100%;height:100%}
+@keyframes ojPill{0%,100%{box-shadow:0 0 0 0 rgba(231,200,106,.55)}55%{box-shadow:0 0 0 9px rgba(231,200,106,0)}}
+@media(max-width:640px){.ojpill{padding:6px 10px 6px 7px;font-size:12.5px}.ojpill-t{display:none}.ojpill-eye{width:22px;height:22px}}
+.hero-owner a{color:inherit;text-decoration:none}.hero-owner a:hover strong{text-decoration:underline}
+.hero-owner-sep{opacity:.5;margin:0 4px}
+.hero-oj{display:inline-flex;align-items:center;gap:5px;vertical-align:middle}.hero-oj svg{width:15px;height:15px;animation:ojEye 2.6s ease-in-out infinite}
+.ojm{position:fixed;inset:0;z-index:700;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:5vh 16px;
+  background:rgba(6,12,8,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.ojm[hidden]{display:none}
+.ojm-close{position:fixed;top:14px;right:14px;z-index:702;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:19px;color:#F6F0E0;
+  border:1px solid rgba(246,240,224,.3);background:rgba(8,16,10,.75);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.ojm-box{box-sizing:border-box;width:100%;max-width:1120px;animation:ojmIn .38s cubic-bezier(.2,.7,.3,1)}
+@keyframes ojmIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+.ojm-eyebrow{margin:0 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#DCB24A;font-weight:700}
+.ojm-title{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(24px,4.4vw,38px);color:#F6F0E0;line-height:1.15}
+.ojm-title em{color:#8FD3A0}
+.ojm .gj{margin-top:20px}
+.ojm-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;margin:22px 0 6px}
+.ojm-go{padding:13px 24px;border-radius:999px;font-weight:800;color:#1F1A12;text-decoration:none;background:linear-gradient(180deg,#F0D77A,#DCB24A);box-shadow:0 10px 30px rgba(220,178,74,.3)}
+.ojm-back{padding:12px 20px;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;color:#F6F0E0;background:transparent;border:1px solid rgba(246,240,224,.3)}
+@media(max-width:640px){.ojm{padding:0}.ojm-box{padding:60px 12px 24px;min-height:100%;background:#13211A;animation:ojmUp .4s cubic-bezier(.2,.7,.3,1)}.ojm .gj{border-radius:16px}}
+@keyframes ojmUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.ojpill,.ojpill-eye,.hero-oj svg,.ojm-box{animation:none}}
 .gj{margin-top:30px;display:grid;grid-template-columns:.78fr 1.5fr;border-radius:22px;overflow:hidden;border:1px solid rgba(220,178,74,.45);animation:gjGlow 3.6s ease-in-out infinite;color:#F3EEE2}
 @keyframes gjGlow{0%,100%{box-shadow:0 0 0 0 rgba(220,178,74,0),0 30px 80px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 5px rgba(220,178,74,.1),0 0 60px rgba(220,178,74,.25),0 30px 80px rgba(0,0,0,.45)}}
 .gj-g{position:relative;padding:26px 24px 60px;background:#ECEDEF;color:#3c4043;font-family:Arial,Helvetica,sans-serif}
@@ -193,7 +224,7 @@ const STYLE = `
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:var(--hh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:var(--hh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 body{font-family:var(--body);background:var(--parch);color:var(--ink);min-height:100dvh;overflow-x:hidden;line-height:1.65}
 img{display:block;max-width:100%;height:auto}
 ul{list-style:none}
@@ -1034,6 +1065,9 @@ const MARKUP = `<!-- Progress bar -->
     </nav>
 
     <div style="display:flex;align-items:center;gap:var(--s3)">
+      <button type="button" class="ojpill" data-oj-open aria-haspopup="dialog" aria-label="Ver un ejemplo del reporte Ojo de Jaguar">
+        <span class="ojpill-eye">${ojoJaguarSVG(20, 'ojpill')}</span><span class="ojpill-t">Ojo de Jaguar</span>
+      </button>
       <a href="#negocios" class="hcta">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         Registra tu negocio
@@ -1053,6 +1087,7 @@ const MARKUP = `<!-- Progress bar -->
   <a href="#negocios">Para negocios <span>→</span></a>
   <a href="#articulos">Historias del pueblo <span>→</span></a>
   <a href="#" data-modal="m-ingresar">Ingresar <span>→</span></a>
+  <a href="#" data-oj-open>Ojo de Jaguar <span>→</span></a>
   <a href="#negocios" class="mnav-cta">Registra tu negocio →</a>
 </nav>
 
@@ -1091,7 +1126,7 @@ const MARKUP = `<!-- Progress bar -->
         Historias del pueblo
       </a>
     </div>
-    <a href="#negocios" class="hero-owner">¿Tienes un negocio en Malinalco? <strong>Regístralo aquí →</strong></a>
+    <p class="hero-owner">¿Tienes un negocio en Malinalco? <a href="#negocios"><strong>Regístralo aquí →</strong></a> <span class="hero-owner-sep">·</span> <a href="#" data-oj-open><strong class="hero-oj">${ojoJaguarSVG(15, 'ojhero')} Mira lo que verías</strong></a></p>
 
     <div class="hero-stats" id="hstats" aria-live="polite">
       <div class="hstat">
@@ -1433,6 +1468,21 @@ const MARKUP = `<!-- Progress bar -->
 </div>
 
 <!-- Modal Contacto -->
+<div class="ojm" id="m-jaguar" role="dialog" aria-modal="true" aria-labelledby="ojm-title" hidden>
+  <button type="button" class="ojm-close" aria-label="Cerrar">✕</button>
+  <div class="ojm-box">
+    <div class="ojm-head">
+      <p class="ojm-eyebrow">Para dueños de negocio · así se ve tu reporte</p>
+      <h3 class="ojm-title" id="ojm-title">No solo apareces. <em>Sabes qué hacer</em> para vender más.</h3>
+    </div>
+    <div class="ojm-slot"></div>
+    <div class="ojm-cta">
+      <a href="#negocios" class="ojm-go" data-oj-close>Quiero mi reporte → ver planes</a>
+      <button type="button" class="ojm-back" data-oj-close>Seguir explorando</button>
+    </div>
+  </div>
+</div>
+
 <div class="hiw-overlay" id="m-ingresar" role="dialog" aria-modal="true" aria-labelledby="mi-title" hidden>
   <div class="hiw-box">
     <button type="button" class="hiw-close" aria-label="Cerrar">
@@ -2157,6 +2207,34 @@ export default function Home() {
           hiw.addEventListener('click', (e) => { if (e.target === hiw) closeHiw(); });
           document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !hiw.hidden) closeHiw(); });
         }
+
+        // ── Ojo de Jaguar en ventana flotante: reutiliza el duelo de #ojo-ejemplo ──
+        (() => {
+          const ov = document.getElementById('m-jaguar');
+          const fuente = document.querySelector('#ojo-ejemplo .gj');
+          if (!ov || !fuente) return;
+          const slot = ov.querySelector('.ojm-slot');
+          let opener = null;
+          const abrir = (e) => {
+            e.preventDefault();
+            opener = e.currentTarget;
+            if (!slot.firstChild) { const c = fuente.cloneNode(true); c.classList.remove('rv'); c.classList.add('vis'); slot.appendChild(c); }
+            const mn = document.getElementById('mnav'); if (mn) mn.classList.remove('open');
+            ov.hidden = false; ov.scrollTop = 0;
+            document.body.classList.add('hiw-open');
+            ov.querySelector('.ojm-close').focus();
+          };
+          const cerrar = () => {
+            ov.hidden = true;
+            if (!document.querySelector('.hiw-overlay:not([hidden])')) document.body.classList.remove('hiw-open');
+            opener && opener.focus && opener.focus();
+          };
+          document.querySelectorAll('[data-oj-open]').forEach((b) => b.addEventListener('click', abrir));
+          ov.querySelector('.ojm-close').addEventListener('click', cerrar);
+          ov.querySelectorAll('[data-oj-close]').forEach((b) => b.addEventListener('click', cerrar));
+          ov.addEventListener('click', (e) => { if (e.target === ov) cerrar(); });
+          document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ov.hidden) cerrar(); });
+        })();
 
         // ── Modales del footer (Contacto / Privacidad / Términos) ──
         const docModals = ['m-ingresar', 'm-contacto', 'm-privacidad', 'm-terminos'];

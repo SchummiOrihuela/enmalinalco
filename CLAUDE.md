@@ -164,3 +164,7 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - **Landing `#ojo-ejemplo` (dic 2026):** duelo "Google vs. Ojo de Jaguar" (clases `.gj-*`): izquierda gris estilo
   Google (números sueltos + "✕ no te dice qué hacer"), derecha Jaguar con $ posibles / en la mesa, Tendencia con 3 picos,
   mapa de horas, diagnóstico por red con **publicación lista** y "¡Funcionó!". Todo con números de muestra y etiqueta visible.
+- **Ojo de Jaguar flotante (dic 2026):** píldora dorada `.ojpill` en el header (+ menú móvil + "Mira lo que verías" en el
+  hero) con `data-oj-open` → ventana `#m-jaguar` que CLONA el duelo `#ojo-ejemplo .gj` (una sola fuente de verdad).
+  Menú de escritorio pasa a hamburguesa en ≤1200 px (antes se partía en 2 renglones entre 769–1200).
+  `html{overflow-x:clip}`: el `.mnav` cerrado (translateX) ensanchaba la página en celular (414 en vez de 390).
