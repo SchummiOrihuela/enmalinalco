@@ -161,3 +161,6 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   ella `position:fixed` se desplaza con el contenido. Tendencia marca los 3 días pico ("Jue 20 nov · N vistas").
 - **PDF sin encabezado/pie del navegador:** `@page{margin:0}` + `.cuerpo` con `box-decoration-break:clone` y padding
   14 mm (el aire se repite en cada hoja). Nota final en gris muy tenue.
+- **Landing `#ojo-ejemplo` (dic 2026):** duelo "Google vs. Ojo de Jaguar" (clases `.gj-*`): izquierda gris estilo
+  Google (números sueltos + "✕ no te dice qué hacer"), derecha Jaguar con $ posibles / en la mesa, Tendencia con 3 picos,
+  mapa de horas, diagnóstico por red con **publicación lista** y "¡Funcionó!". Todo con números de muestra y etiqueta visible.
