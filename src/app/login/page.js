@@ -1,13 +1,15 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { PLANS } from '@/lib/plans'
+import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from '@/lib/plans'
 import { createClient } from '@/lib/supabaseBrowser'
+import Link from 'next/link'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [enviado, setEnviado] = useState(false)
   const [error, setError] = useState(null)
   const [planElegido, setPlanElegido] = useState(null)
+  const [planKey, setPlanKey] = useState(null)
   const supabase = createClient()
 
   // Si viene de elegir un plan en la portada, se lo confirmamos.
@@ -15,6 +17,7 @@ export default function LoginPage() {
     const k = new URLSearchParams(window.location.search).get('plan')
     if (k && PLANS[k]) {
       setPlanElegido(PLANS[k]) // eslint-disable-line react-hooks/set-state-in-effect
+      setPlanKey(k)
       try { localStorage.setItem('em_plan_elegido', k) } catch { /* modo privado */ }
     }
   }, [])
@@ -77,7 +80,7 @@ export default function LoginPage() {
                 Revisa tu <em style={{ color: 'var(--verde)', fontStyle: 'italic' }}>correo</em>
               </h1>
               <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.65, color: 'var(--ink)', opacity: 0.6 }}>
-                Te acabamos de enviar un enlace. Ábrelo desde este mismo dispositivo y entrarás directo a tu panel. Si no lo ves en un minuto, revisa tu carpeta de spam.
+                Te acabamos de enviar un enlace. Ábrelo desde este mismo dispositivo y entrarás directo a tu panel, donde una guía te lleva paso a paso para armar tu ficha (unos 10 minutos). Al activar tu plan quedas visible al instante. Si no lo ves en un minuto, revisa tu carpeta de spam.
               </p>
             </div>
           ) : (
@@ -96,10 +99,37 @@ export default function LoginPage() {
                 Escribe tu correo y te enviamos un enlace para entrar a tu panel. ¿Es tu primera vez? Tu cuenta se crea sola — sin contraseñas que recordar.
               </p>
               {planElegido && (
-                <p style={{ margin: '0 0 16px', padding: '10px 14px', borderRadius: 10, background: 'rgba(220,178,74,0.14)', fontSize: 14, color: 'var(--ink)' }}>
-                  Elegiste <strong>{planElegido.name}</strong> (${planElegido.price}/mes). Primero creas tu ficha y al final lo activas.
-                </p>
+                <div style={{ margin: '0 0 18px', padding: '14px 16px', borderRadius: 12, background: 'rgba(220,178,74,0.14)', border: '1px solid rgba(220,178,74,0.35)', color: 'var(--ink)' }}>
+                  <div style={{ fontSize: 13, opacity: 0.7 }}>Elegiste</div>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', margin: '2px 0 4px' }}>
+                    <strong style={{ fontSize: 18 }}>{planElegido.name}</strong>
+                    {FOUNDERS.active ? (
+                      <>
+                        <span style={{ textDecoration: 'line-through', opacity: 0.5, fontSize: 14 }}>${planElegido.price}</span>
+                        <strong style={{ fontSize: 20, color: 'var(--verde)' }}>${fmtPrecio(precioFundador(planKey))}</strong>
+                        <span style={{ fontSize: 13, opacity: 0.7 }}>/mes</span>
+                      </>
+                    ) : (
+                      <strong style={{ fontSize: 18 }}>${planElegido.price}/mes</strong>
+                    )}
+                  </div>
+                  {FOUNDERS.active && (
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#9A7419' }}>
+                      🌵 Precio Fundadores: −{FOUNDERS.descuento}% tus primeros {FOUNDERS.mesesDescuento} meses (mientras haya cupo). Luego ${planElegido.price}/mes. Sin permanencia.
+                    </div>
+                  )}
+                  <div style={{ fontSize: 13, marginTop: 6, opacity: 0.8 }}>
+                    Incluye el reporte Ojo de Jaguar <strong>{planElegido.reporte}</strong>: {planElegido.reporteDesc}. <Link href="/#ojo-ejemplo" style={{ color: 'var(--verde)' }}>Ver ejemplo</Link>
+                  </div>
+                </div>
               )}
+
+              <ol style={{ margin: '0 0 22px', paddingLeft: 20, fontSize: 14, lineHeight: 1.6, color: 'var(--ink)', opacity: 0.75 }}>
+                <li>Te enviamos un enlace a tu correo (llega en segundos).</li>
+                <li>Lo abres y armas tu ficha con la guía paso a paso (~10 min).</li>
+                <li>Activas tu plan con pago seguro{FOUNDERS.active ? ', ya con tu descuento Fundadores' : ''}.</li>
+                <li>Tu ficha queda visible al instante en el directorio.</li>
+              </ol>
 
               <input
                 type="email"

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { BrandTile } from '@/app/components/BrandIcon'
 import OpenBadge from '@/app/components/OpenBadge'
+import { buscarCategoria } from '@/lib/categorias'
 
 // Quita acentos y pasa a minúsculas para una búsqueda tolerante.
 const norm = (s) =>
@@ -20,14 +21,26 @@ export default function DirectoryBrowser({ businesses, categorias, initialQuery 
     return m
   }, [businesses])
 
-  const results = useMemo(() => {
-    const needle = norm(q.trim())
-    return businesses.filter((b) => {
+  // Búsqueda que SIEMPRE devuelve negocios:
+  // 1) coincidencias por nombre/servicio/giro, 2) negocios de la categoría que
+  // corresponde a lo escrito (sinónimos: "papelería" → Tiendas), 3) si nada
+  // coincide, todo el directorio con un aviso. Nunca una pantalla vacía.
+  const { results, catSugerida, sinExacto } = useMemo(() => {
+    const raw = q.trim()
+    const needle = norm(raw)
+    const base = businesses.filter((b) => {
       if (cat !== 'all' && b.categorySlug !== cat) return false
       if (openOnly && !(b.estado && b.estado.open)) return false
-      if (!needle) return true
-      return norm(b.haystack).includes(needle)
+      return true
     })
+    if (!needle) return { results: base, catSugerida: null, sinExacto: false }
+    const directos = base.filter((b) => norm(b.haystack).includes(needle))
+    const catMatch = buscarCategoria(raw)
+    const ids = new Set(directos.map((b) => b.id))
+    const porCategoria = catMatch ? base.filter((b) => b.categorySlug === catMatch.slug && !ids.has(b.id)) : []
+    const juntos = [...directos, ...porCategoria]
+    if (juntos.length) return { results: juntos, catSugerida: catMatch, sinExacto: false }
+    return { results: base, catSugerida: catMatch, sinExacto: true }
   }, [businesses, q, cat, openOnly])
 
   const openCount = useMemo(() => businesses.filter((b) => b.estado && b.estado.open).length, [businesses])
@@ -90,9 +103,17 @@ export default function DirectoryBrowser({ businesses, categorias, initialQuery 
         {results.length} {results.length === 1 ? 'resultado' : 'resultados'}
       </p>
 
+      {(sinExacto || (catSugerida && q.trim())) && (
+        <p style={{ color: 'rgba(242,237,227,.7)', margin: '-6px 0 16px', fontSize: 14, lineHeight: 1.5 }}>
+          {sinExacto
+            ? <>No hay un negocio con «{q.trim()}» todavía. Te mostramos lo que hay en el pueblo{catSugerida ? <>; también puedes ver la guía de <Link href={`/categoria/${catSugerida.slug}`} style={{ color: '#DCB24A' }}>{catSugerida.nombre}</Link></> : ''}.</>
+            : <>Incluye todo lo de <Link href={`/categoria/${catSugerida.slug}`} style={{ color: '#DCB24A' }}>{catSugerida.nombre}</Link>.</>}
+        </p>
+      )}
+
       {results.length === 0 ? (
         <p style={{ color: 'rgba(242,237,227,.55)', marginTop: 8 }}>
-          No encontramos negocios con esa búsqueda. Prueba otra palabra o cambia de categoría.
+          No hay negocios con este filtro. Quita «Abierto ahora» o cambia de categoría.
         </p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

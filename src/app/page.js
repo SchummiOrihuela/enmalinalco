@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { CATEGORIAS, buscarCategoria, slugDeCategoria } from "@/lib/categorias";
+import { CATEGORIAS, slugDeCategoria } from "@/lib/categorias";
 import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
 
@@ -557,6 +557,12 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .plan-amt{font-family:'Fraunces',var(--display);font-size:1.7rem;font-weight:500;
   color:#F2EDE3;white-space:nowrap;font-variant-numeric:lining-nums}
 .plan-per{font-size:var(--t-2xs);color:rgba(242,237,227,.3)}
+.b2b-libres{margin:var(--s4) 0 0;font-size:var(--t-sm);line-height:1.8;color:rgba(242,237,227,.72)}
+.libre-chip{display:inline-block;padding:1px 10px;margin:2px 2px;border-radius:999px;border:1px dashed rgba(220,178,74,.5);color:#E6D08A;font-size:var(--t-2xs);white-space:nowrap}
+.plan-was{font-size:var(--t-sm);color:rgba(242,237,227,.45);text-decoration:line-through}
+.plan-fund{margin-top:4px;font-size:var(--t-2xs);font-weight:700;color:#E7C86A;white-space:nowrap}
+.plan-rep{display:block;margin-top:10px;font-size:var(--t-2xs);line-height:1.5;color:rgba(242,237,227,.62);text-decoration:none}
+.plan-rep strong{color:#E6D08A}.plan-rep:hover{color:#F6F0E0}
 .plan-cta{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(242,237,227,.08);border:1px solid rgba(242,237,227,.22);color:#F6F0E0}
 .pcrd.star .plan-cta{background:linear-gradient(180deg,#E7C86A,#DCB24A);color:#25201A;border-color:transparent}
 .pcrd:hover .plan-cta{border-color:rgba(220,178,74,.6)}
@@ -1215,6 +1221,8 @@ const MARKUP = `<!-- Progress bar -->
         </span>
       </div>
 
+      <p class="b2b-libres" id="b2b-libres" hidden></p>
+
       <button type="button" id="b2b-steps" class="b2b-cta rv rv-d3" aria-haspopup="dialog">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
         ¿Cómo funciona?
@@ -1246,9 +1254,12 @@ const MARKUP = `<!-- Progress bar -->
           </ul>
         </div>
         <div class="plan-price">
-          <div class="plan-amt">$99</div>
-          <div class="plan-per">/mes MXN</div>
+          <div class="plan-was">$99</div>
+          <div class="plan-amt">$69.30</div>
+          <div class="plan-per">/mes MXN · 3 meses</div>
+          <div class="plan-fund">Precio Fundadores −30%</div>
         </div>
+        <a class="plan-rep" href="#ojo-ejemplo" onclick="event.stopPropagation()">Reporte Ojo de Jaguar <strong>Esencial</strong>: salud, tasa de contacto y Pulso · <u>ver ejemplo</u></a>
         <span class="plan-cta">Elegir Malinalli →</span>
       </div>
 
@@ -1267,9 +1278,12 @@ const MARKUP = `<!-- Progress bar -->
           </ul>
         </div>
         <div class="plan-price">
-          <div class="plan-amt">$249</div>
-          <div class="plan-per">/mes MXN</div>
+          <div class="plan-was">$249</div>
+          <div class="plan-amt">$174.30</div>
+          <div class="plan-per">/mes MXN · 3 meses</div>
+          <div class="plan-fund">Precio Fundadores −30%</div>
         </div>
+        <a class="plan-rep" href="#ojo-ejemplo" onclick="event.stopPropagation()">Reporte Ojo de Jaguar <strong>Pro</strong>: + consultor IA, ROI, ranking, horas y origen · <u>ver ejemplo</u></a>
         <span class="plan-cta">Elegir Cuāuhtli →</span>
       </div>
 
@@ -1287,9 +1301,12 @@ const MARKUP = `<!-- Progress bar -->
           </ul>
         </div>
         <div class="plan-price">
-          <div class="plan-amt">$449</div>
-          <div class="plan-per">/mes MXN</div>
+          <div class="plan-was">$449</div>
+          <div class="plan-amt">$314.30</div>
+          <div class="plan-per">/mes MXN · 3 meses</div>
+          <div class="plan-fund">Precio Fundadores −30%</div>
         </div>
+        <a class="plan-rep" href="#ojo-ejemplo" onclick="event.stopPropagation()">Reporte Ojo de Jaguar <strong>Total</strong>: + atribución y PDF exportable · <u>ver ejemplo</u></a>
         <span class="plan-cta">Elegir Ocēlōtl →</span>
       </div>
 
@@ -1310,11 +1327,11 @@ const MARKUP = `<!-- Progress bar -->
     <p class="hiw-eyebrow">Anúnciate en enmalinalco.com</p>
     <h3 class="hiw-title" id="hiw-title">Es fácil, y tú tienes el control</h3>
     <ol class="hiw-steps">
-      <li><span class="hiw-num">1</span><div><strong>Regístrate</strong><span>Crea tu cuenta en un minuto, sin complicaciones.</span></div></li>
-      <li><span class="hiw-num">2</span><div><strong>Elige tu paquete</strong><span>Escoge el plan que más te acomode. Si eres de los primeros, aprovecha el <b class="hiw-hl">Programa Fundadores: 30% de descuento durante tus 3 primeros meses</b>, sin permanencia.</span></div></li>
-      <li><span class="hiw-num">3</span><div><strong>Paga seguro y regresa solo</strong><span>El pago es seguro. Al terminar, <b class="hiw-hl">vuelves automáticamente al sitio</b> para continuar; no tienes que hacer nada más.</span></div></li>
-      <li><span class="hiw-num">4</span><div><strong>Llena tu ficha a tu gusto</strong><span>Datos, fotos, horarios y todo lo de tu negocio. Actualízalo cuando quieras, desde tu celular o laptop. El espacio es tuyo.</span></div></li>
-      <li><span class="hiw-num">5</span><div><strong>Listo, estás arriba</strong><span>Visible y fácil de encontrar en el directorio del pueblo. Y con ${ojoJaguarSVG(16, 'ojp6')} <b class="hiw-hl">Ojo de Jaguar</b>, tu consultor con IA, mides todo y sabes qué hacer cada semana para recibir más clientes.</span></div></li>
+      <li><span class="hiw-num">1</span><div><strong>Elige tu plan y escribe tu correo</strong><span>Te mandamos un enlace de acceso al instante (sin contraseñas). Tu cuenta se crea sola. Si no llega en un minuto, revisa spam.</span></div></li>
+      <li><span class="hiw-num">2</span><div><strong>Arma tu ficha (unos 10 minutos)</strong><span>Al abrir el enlace entras a tu panel con una guía paso a paso: datos, WhatsApp y ubicación, fotos y horario. Desde tu celular o laptop.</span></div></li>
+      <li><span class="hiw-num">3</span><div><strong>Activa tu plan con pago seguro</strong><span>Pagas con tarjeta vía Stripe. Si eres de los primeros 50, se aplica solo el <b class="hiw-hl">Programa Fundadores: 30% menos tus 3 primeros meses</b> ($69.30 · $174.30 · $314.30). Sin permanencia.</span></div></li>
+      <li><span class="hiw-num">4</span><div><strong>Visible al instante</strong><span>En cuanto se confirma el pago, tu ficha aparece en el directorio, tu categoría y el buscador. Sin revisión ni espera.</span></div></li>
+      <li><span class="hiw-num">5</span><div><strong>Mide y mejora cada semana</strong><span>Con ${ojoJaguarSVG(16, 'ojp6')} <b class="hiw-hl">Ojo de Jaguar</b>, tu consultor con IA, sabes qué hacer para recibir más clientes.</span></div></li>
     </ol>
     <a href="mailto:soporte@enmalinalco.com?subject=Quiero%20anunciar%20mi%20negocio%20en%20enmalinalco.com" class="hiw-cta">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
@@ -1577,7 +1594,7 @@ const MARKUP = `<!-- Progress bar -->
         <summary>¿Cómo registro mi negocio en el directorio?
           <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </summary>
-        <div class="faq-a">Muy fácil: entra a la sección <a href="#negocios">Para negocios</a>, elige un plan y crea tu cuenta. Si prefieres, escríbenos y te ayudamos a armar tu ficha con fotos, contacto, ubicación y horarios. En minutos tu negocio queda visible para quienes buscan en Malinalco.</div>
+        <div class="faq-a">En 3 pasos: 1) en <a href="#negocios">Para negocios</a> elige tu plan y escribe tu correo; 2) abre el enlace y arma tu ficha con la guía (unos 10 minutos); 3) activa tu plan con pago seguro, si eres de los primeros 50 ya con el 30% Fundadores. En cuanto se confirma el pago, tu ficha queda visible. Si prefieres, escríbenos y te ayudamos a armarla.</div>
       </details>
 
       <details class="faq-item">
@@ -1738,7 +1755,7 @@ const faqSchema = {
   "@type": "FAQPage",
   mainEntity: [
     { q: "¿Qué es enmalinalco.com?", a: "enmalinalco.com es la guía y el directorio de Malinalco, hechos por quienes vivimos aquí. Reúne restaurantes, hospedaje, artesanías, cultura y ecoturismo, junto con rutas, historias y recomendaciones locales, para que encuentres todo lo que vale la pena en un solo lugar." },
-    { q: "¿Cómo registro mi negocio en el directorio?", a: "Muy fácil: entra a la sección Para negocios, elige un plan y crea tu cuenta. Si prefieres, escríbenos y te ayudamos a armar tu ficha con fotos, contacto, ubicación y horarios. En minutos tu negocio queda visible para quienes buscan en Malinalco." },
+    { q: "¿Cómo registro mi negocio en el directorio?", a: "En 3 pasos: 1) en Para negocios elige tu plan y escribe tu correo; 2) abre el enlace y arma tu ficha con la guía (unos 10 minutos); 3) activa tu plan con pago seguro, si eres de los primeros 50 ya con el 30% Fundadores. En cuanto se confirma el pago, tu ficha queda visible." },
     { q: "¿Cuánto cuesta anunciar mi negocio?", a: "Cada plan es una inversión mensual en la visibilidad de tu negocio: Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449. Como reconocimiento a quienes creen en el proyecto desde el inicio, los primeros 50 negocios acceden al Programa Fundadores: una tarifa preferente con 30% menos durante sus primeros 3 meses, en el plan que elijan, sin permanencia." },
     { q: "¿Qué incluye cada plan?", a: "Malinalli te hace encontrar por los turistas en el directorio del Pueblo Mágico, con WhatsApp directo, tu Ojo de Jaguar Esencial (salud de ficha, tasa de contacto y el Pulso de Malinalco) y tu distinción para compartir. Cuāuhtli desbloquea tu consultor con IA —qué hacer cada semana, tu valor en pesos, a qué hora y de dónde te buscan, tu ranking, alertas y metas—, prioridad para aparecer primero en tu categoría y una mención al mes en nuestras redes. Ocēlōtl es el referente del pueblo: portada y primer lugar, tu historia contada en un artículo editorial propio, Ojo de Jaguar Total (de dónde viene cada cliente y qué historia lo trajo, mapa de horas y reporte exportable), un consultor dedicado en persona y atención prioritaria. Las fotos crecen con cada plan (3 · 10 · 30)." },
     { q: "¿Qué se puede hacer en Malinalco?", a: "En Malinalco puedes subir a la zona arqueológica, con su templo azteca tallado en roca viva; recorrer el mercado artesanal; visitar la Parroquia del Divino Salvador y el Museo Mario Schneider; conocer el criadero de truchas y probar la gastronomía local. Es un Pueblo Mágico para caminar con calma, entre calles empedradas y montañas." },
@@ -1955,11 +1972,20 @@ export default function Home() {
               const cards = [...scroller.querySelectorAll('a.ccard')];
               const slugOf = (a) => a.getAttribute('href').split('/').pop();
               cards.sort((x, y) => (porCat[slugOf(y)] || 0) - (porCat[slugOf(x)] || 0));
+              // Captación: categorías sin negocios → "llega primero" (sin prometer competencia que no hay).
+              const libres = CATEGORIAS.filter((c) => !porCat[c.slug]);
+              const box = document.getElementById('b2b-libres');
+              if (box && libres.length) {
+                box.innerHTML = '<strong>Categorías aún libres (próximamente en el directorio):</strong> ' +
+                  libres.map((c) => '<span class="libre-chip">' + c.nombre + '</span>').join(' ') +
+                  '<br><span style="opacity:.75">Si tu negocio es de alguna, entras como el primero y el único que ve el turista.</span>';
+                box.hidden = false;
+              }
               cards.forEach((a, i) => {
                 a.classList.toggle('ccard-wide', i === 0);
                 const n = porCat[slugOf(a)] || 0;
                 const hint = a.querySelector('.ccard-n');
-                if (hint && !n) hint.textContent = 'Disponible · sé el primero';
+                if (hint && !n) hint.textContent = 'Próximamente';
                 else if (hint) hint.textContent = n + (n === 1 ? ' negocio' : ' negocios');
                 scroller.appendChild(a);
               });
@@ -1983,13 +2009,12 @@ export default function Home() {
         // ── Buscador: mapea lo que escribe el cliente (o sinónimos) a su categoría ──
         const sInput = document.querySelector('.sbar input[type="search"]');
         const sBtn = document.querySelector('.sbar .sbtn');
+        // Siempre al directorio: ahí se cruzan nombre, giro y sinónimos de categoría
+        // ("papelería" → Tiendas, "Cantera" → el negocio), y nunca sale vacío.
         const irACategoria = (texto) => {
-          const cat = buscarCategoria(texto);
-          if (cat) { window.location.href = '/categoria/' + cat.slug; return true; }
-          // Sin categoría: buscamos negocios por nombre/servicio en el directorio.
           const t = (texto || '').trim();
           window.location.href = t ? '/directorio?q=' + encodeURIComponent(t) : '/directorio';
-          return false;
+          return true;
         };
         if (sInput) {
           sInput.addEventListener('keydown', (e) => {

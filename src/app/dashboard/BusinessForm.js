@@ -194,6 +194,7 @@ export default function BusinessForm({ business, userId }) {
   const [description, setDescription] = useState(business?.description || '')
   const [category, setCategory] = useState(business?.category || '')
   const [giro, setGiro] = useState(business?.giro || '')
+  const [precio, setPrecio] = useState(business?.precio_desde ? String(business.precio_desde) : '')
   const [slug, setSlug] = useState(business?.slug || '')
   // Mientras el dueño no edite la dirección a mano, se genera sola del nombre.
   const [slugManual, setSlugManual] = useState(!!business?.slug)
@@ -208,7 +209,7 @@ export default function BusinessForm({ business, userId }) {
     if (!category) { setMsg('Error: elige una categoría para que te encuentren.'); return }
     if (!finalSlug) { setMsg('Error: el nombre necesita al menos una letra o número.'); return }
     setMsg('Guardando...')
-    const datos = { name: nombreBonito(name.trim()), description: textoBonito(description), category, giro: giro.trim() || null, slug: finalSlug, owner_id: userId }
+    const datos = { name: nombreBonito(name.trim()), description: textoBonito(description), category, giro: giro.trim() || null, precio_desde: parseInt(precio, 10) > 0 ? parseInt(precio, 10) : null, slug: finalSlug, owner_id: userId }
     let error
     if (business) {
       ({ error } = await supabase
@@ -272,6 +273,16 @@ export default function BusinessForm({ business, userId }) {
         style={inputStyle}
       />
       <p style={helpStyle}>Lo que eres exactamente. Aparece junto a tu categoría y hace que te encuentren cuando buscan esa palabra.</p>
+
+      <label style={labelStyle}>Precio desde (opcional, MXN)</label>
+      <input
+        inputMode="numeric"
+        value={precio}
+        onChange={(e) => setPrecio(e.target.value.replace(/\D/g, '').slice(0, 6))}
+        placeholder="Ej. 1500 (la noche, el platillo, el tour)"
+        style={inputStyle}
+      />
+      <p style={helpStyle}>El turista decide más rápido cuando ve un precio. Sale destacado en tu ficha junto al botón de WhatsApp.</p>
 
       <p style={helpStyle}>
         Tu ficha vivirá en:{' '}

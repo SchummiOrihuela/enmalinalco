@@ -118,3 +118,12 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   nunca `toSlug(b.category)`.
 - Columna **`businesses.giro`** (texto ≤40, opcional): "Carnicería · Mercado y alimentos". Alimenta el buscador.
 - Buscador: coincidencia exacta de sinónimo antes que la parcial ("barbería" no debe caer en "bar").
+
+## Embudo y ficha (dic 2026, PR #88)
+- Flujo ÚNICO en todo el sitio (hiw, login, FAQ, FAQ JSON-LD): correo → ficha (~10 min) → pago Stripe con
+  −30% Fundadores → visible al confirmarse. Precio Fundadores con `precioFundador()`/`fmtPrecio()` de `plans.js`.
+- Malinalli lleva insignia pública "Verificado". Cada plan declara `reporte` (Esencial/Pro/Total).
+- Buscador de portada siempre va a `/directorio?q=`; el directorio cruza texto + `buscarCategoria` y nunca sale vacío.
+- `/categoria/<slug inexistente>` → 308 a la categoría más parecida o `/directorio`.
+- Ficha: mapa embebido, `businesses.precio_desde` (int MXN, fallback "desde $X" en descripción) + "Reservar por
+  WhatsApp"; hospedaje muestra "Horario de recepción". El "hoy" de horarios usa `ahoraEnMalinalco()` (nunca `getDay()`).

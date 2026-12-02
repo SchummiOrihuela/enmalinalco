@@ -9,6 +9,8 @@ const nextConfig = {
         destination: 'https://enmalinalco.com/:path*',
         permanent: true,
       },
+      { source: '/categoria/ecoturismo-aventura', destination: '/categoria/ecoturismo', permanent: true },
+      { source: '/categoria/ecoturismo-y-aventura', destination: '/categoria/ecoturismo', permanent: true },
     ];
   },
 };
