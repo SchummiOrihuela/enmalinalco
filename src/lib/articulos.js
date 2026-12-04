@@ -545,8 +545,8 @@ export const ARTICULOS = [
 
   {
     slug: 'copil-leyenda-malinalco',
-    seoTitle: 'Copil: la leyenda de Malinalco que fundó Tenochtitlan',
-    seoDescription: 'La leyenda de Copil, el hijo de Malinalco cuyo corazón, según el mito, hizo brotar el nopal donde se fundó Tenochtitlan. El origen malinalquense del escudo de México.',
+    seoTitle: 'Copil: quién fue y la leyenda del corazón que fundó México',
+    seoDescription: '¿Quién fue Copil? El hijo de la diosa de Malinalco, criado para vengarla: su corazón hizo brotar el nopal del águila del escudo de México. La leyenda completa, contada desde su pueblo.',
     categoria: 'Mali Prehispánico',
     categoriaDirSlug: 'cultura',
     grupo: 'prehispanico',
@@ -557,6 +557,8 @@ export const ARTICULOS = [
       'Quién fue Copil, el hijo de Malinalxóchitl nacido en Malinalco: su misión de venganza contra los aztecas, el sacrificio en el Peñón de los Baños y cómo de su corazón brotó el nopal donde se fundó Tenochtitlan.',
     fechaISO: '2026-11-02',
     fechaDisplay: '2 de noviembre de 2026',
+    fechaActualizadoISO: '2026-12-04',
+    fechaActualizadoDisplay: '4 de diciembre de 2026',
     autor: 'Equipo En Malinalco',
     lectura: '8 min',
     imagen: '/img/articulos/copil-leyenda-malinalco.webp',
@@ -1328,6 +1330,7 @@ export const ARTICULOS = [
       ] },
       { t: 'h2', id: 'cuando-llegar', text: 'Cuándo llegar y cómo moverte' },
       { t: 'p', html: 'La noche más intensa es la del <strong>1 al 2 de noviembre</strong>. Si puedes, llega desde el 31 de octubre o el 1 por la mañana: el pueblo se llena y el estacionamiento del centro se satura. Lo mejor es dejar el coche en el hospedaje y moverte a pie —casi todo está a distancia caminable— y llevar una chamarra ligera para la noche.' },
+      { t: 'p', html: '¿Te quedas un día más? A 30 minutos está el santuario más visitado de la región: mira nuestra <a href="/historias/chalma-desde-malinalco">guía para visitar Chalma desde Malinalco</a> (el ahuehuete, el santuario y cuándo ir sin multitudes).' },
       { t: 'h2', id: 'respeto', text: 'Vívelo con respeto' },
       { t: 'p', html: 'El Día de Muertos no es un disfraz ni un espectáculo: es una tradición viva. En el panteón, baja la voz, no uses flash sin permiso y no te subas ni te apoyes en las tumbas. Pregunta antes de fotografiar a las personas. Esa es la diferencia entre ser un visitante y ser un buen visitante.' },
       CTA_EXPERIENCIA,
@@ -1447,6 +1450,7 @@ export const ARTICULOS = [
       { t: 'h2', id: 'calendario', text: 'Diciembre no termina el 12: el calendario del mes' },
       { t: 'ul', items: [
         '<strong>12 dic · Virgen de Guadalupe:</strong> mañanitas, misas, danzas, feria y pirotecnia.',
+        '<strong>Todo diciembre · Peregrinaciones a Chalma:</strong> miles de peregrinos pasan por la región rumbo al Señor de Chalma. Lee <a href="/historias/chalma-desde-malinalco">Chalma desde Malinalco</a> para ir sin perderte.',
         '<strong>16–24 dic · Posadas de barrio:</strong> procesiones con velas, villancicos, piñatas y ponche. Lee la <a href="/historias/posadas-navidenas-malinalco">guía de posadas y Navidad</a>.',
         '<strong>19 dic · Trail Nocturno 10K:</strong> el Sendero Oscuro de Malinalxóchitl. Ve el <a href="/historias/trail-nocturno-malinalco">artículo del Trail Nocturno</a>.',
         '<strong>24–25 y 31 dic · Navidad y Año Nuevo:</strong> los días que llenan el pueblo. Aprovecha el clima fresco para <a href="/historias/subida-cerro-idolos">subir al Cerro de los Ídolos</a> o recorrer el <a href="/historias/convento-agustino-malinalco">convento agustino</a>.',
@@ -1576,6 +1580,7 @@ export const ARTICULOS = [
         'Si manejas de noche, extrema precaución en la bajada final: curvas, niebla ocasional y poco alumbrado.',
         'Lleva algo de efectivo para casetas, estacionamiento y lugares que no toman tarjeta.',
         'Ya en el pueblo, planea tu ruta con nuestra <a href="/historias/que-hacer-malinalco">guía de qué hacer en Malinalco</a>.',
+        'Si tienes medio día libre, el <a href="/historias/chalma-desde-malinalco">santuario de Chalma</a> queda a 30 minutos: combina los dos en el mismo viaje.',
       ] },
       { t: 'p', html: '¿Vienes en diciembre? Vale doble el viaje: el pueblo se enciende con las <a href="/historias/posadas-navidenas-malinalco">posadas y la Navidad</a> (16–24 de diciembre) y, si corres, el <a href="/historias/trail-nocturno-malinalco">Trail Nocturno del 19 de diciembre</a> sube al monte con lámpara. Son fechas que se llenan: reserva tu hospedaje con anticipación.' },
       { t: 'p', html: '¿Ya sabes cómo llegar? Lo siguiente es decidir dónde dormir y qué hacer. Empieza por la <a href="/historias/48-horas-malinalco">guía de 48 horas</a> o explora todo el <a href="/directorio">directorio del pueblo</a>.' },
