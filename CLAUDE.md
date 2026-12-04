@@ -88,8 +88,13 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 ## Recomendaciones SEO ya ejecutadas (no repetir)
 - Re-título de `balnearios-malinalco` y `como-llegar-malinalco` + enlaces internos a historias
   de diciembre (PR #68, nov 2026). Medir su CTR en diciembre; no re-titular de nuevo.
-- Oportunidades SEO aún sin trabajar: `zona-arqueologica`, `chalma-desde-malinalco`
-  (problema de posición ~12, necesita enlaces internos, no re-título).
+- **Copil re-titulado (dic 2026):** la consulta "copil" sola daba 387 impr / CTR 0.5% en nov.
+  seoTitle → "Copil: quién fue y la leyenda del corazón que fundó México". Medir en enero; no re-tocar antes.
+- **Chalma con enlaces internos (dic 2026):** desde Día de Muertos, Virgen de Guadalupe (calendario) y
+  tips de Cómo llegar (antes pos ~11.7). Medir posición en enero.
+- Oportunidad SEO aún sin trabajar: `zona-arqueologica` (676 impr, pos 8, CTR 1.3% en nov).
+- Hallazgo nov 2026: Paid Social = 55% de sesiones con 12% de engagement (orgánico 62%); la pauta
+  aterriza en el home. Recomendación pendiente (no es código): aterrizarla en historias.
 
 ## GEO (nov 2026)
 - `/llms.txt` (`src/app/llms.txt/route.js`) se genera desde `ARTICULOS` + `CATEGORIAS`.
