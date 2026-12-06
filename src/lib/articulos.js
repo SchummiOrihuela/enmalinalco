@@ -708,7 +708,7 @@ export const ARTICULOS = [
     imagen: '/img/articulos/48-horas-malinalco.webp',
     imagenAlt: 'Calle empedrada de Malinalco un fin de semana',
     cuerpo: [
-      { t: 'p', html: 'Malinalco es un pueblo compacto: puedes ir de la zona arqueológica a un palenque de mezcal artesanal el mismo día, casi todo caminando o en mototaxi económico. Este itinerario aprovecha cada hora sin sentirse una carrera. ¿Dónde dormir? Revisa <a href="/categoria/hospedaje">Hospedaje</a>.' },
+      { t: 'p', html: 'Malinalco es un pueblo compacto: puedes ir de la zona arqueológica a un palenque de mezcal artesanal el mismo día, casi todo caminando o en mototaxi económico. Este itinerario aprovecha cada hora sin sentirse una carrera. ¿Dónde dormir? Lee <a href="/historias/donde-hospedarte-malinalco">dónde hospedarse en Malinalco</a> (cabañas, hoteles y casas por zona) o ve directo al <a href="/categoria/hospedaje">directorio de hospedaje</a>.' },
       { t: 'h2', id: 'dia-1', text: 'Día 1 (sábado): llegada, descubrimiento y primer mezcal' },
       { t: 'ul', items: [
         '<strong>8:30 am · Desayuno:</strong> Casa Valentina — baguettes y café de especialidad. Llega antes de las 9.',
@@ -796,7 +796,7 @@ export const ARTICULOS = [
       CTA_EXPERIENCIA,
       { t: 'h2', id: 'costo', text: '¿Cuánto cuesta el fin de semana?' },
       { t: 'ul', items: [
-        '<strong>Hospedaje (2 noches):</strong> $3,600–$6,400 según propiedad y temporada. Compara en <a href="/categoria/hospedaje">Hospedaje</a>.',
+        '<strong>Hospedaje (2 noches):</strong> $3,600–$6,400 según propiedad y temporada. Elige zona con la guía de <a href="/historias/donde-hospedarte-malinalco">dónde hospedarse en Malinalco</a> y compara en <a href="/categoria/hospedaje">Hospedaje</a>.',
         '<strong>Comidas (pareja, 2 días):</strong> ~$2,400–$3,200.',
         '<strong>Zona arqueológica:</strong> ~$170 (2 personas); gratis domingos.',
         '<strong>Criadero de truchas:</strong> ~$300–$500.',
@@ -956,7 +956,7 @@ export const ARTICULOS = [
     imagen: '/img/articulos/3-dias-malinalco.webp',
     imagenAlt: 'Paisaje de Malinalco y su cañón',
     cuerpo: [
-      { t: 'p', html: 'Tres días permiten ver Malinalco sin correr y sumar una joya cercana: el Santuario del Señor de Chalma, a 15 minutos. Este es el itinerario para aprovecharlos. ¿Dónde quedarte? Compara en <a href="/categoria/hospedaje">Hospedaje</a>.' },
+      { t: 'p', html: 'Tres días permiten ver Malinalco sin correr y sumar una joya cercana: el Santuario del Señor de Chalma, a 15 minutos. Este es el itinerario para aprovecharlos. ¿Dónde quedarte? Lee <a href="/historias/donde-hospedarte-malinalco">dónde hospedarse en Malinalco</a> y compara en <a href="/categoria/hospedaje">Hospedaje</a>.' },
       { t: 'callout', titulo: 'Datos rápidos', items: [
         'Distancia desde CDMX: ~80 km · 1 h 30.',
         'Presupuesto: $2,500–$3,500 por persona (hospedaje, comidas, actividades).',
@@ -1014,7 +1014,7 @@ export const ARTICULOS = [
     imagen: '/img/articulos/ruta-5-dias-malinalco.webp',
     imagenAlt: 'Ruta por los pueblos del sur del Estado de México',
     cuerpo: [
-      { t: 'p', html: 'Esta ruta conecta los cuatro destinos más destacados del sur del Estado de México en un circuito lógico desde la CDMX. Base en Malinalco los primeros días, excursión a Chalma y Tenancingo, y cierre en Valle de Bravo —sin regresar dos veces por el mismo camino. Arranca eligiendo <a href="/categoria/hospedaje">dónde hospedarte</a> en Malinalco.' },
+      { t: 'p', html: 'Esta ruta conecta los cuatro destinos más destacados del sur del Estado de México en un circuito lógico desde la CDMX. Base en Malinalco los primeros días, excursión a Chalma y Tenancingo, y cierre en Valle de Bravo —sin regresar dos veces por el mismo camino. Arranca eligiendo <a href="/historias/donde-hospedarte-malinalco">dónde hospedarte en Malinalco</a>.' },
       { t: 'callout', titulo: 'La ruta de un vistazo', items: [
         'CDMX → Malinalco (días 1–3) → Chalma → Tenancingo (día 4) → Valle de Bravo (día 5) → CDMX.',
         'Transporte: auto propio muy recomendado.',
@@ -1223,8 +1223,10 @@ export const ARTICULOS = [
   // ─────────────────────────────── HOSPEDAJE ───────────────────────────────
   {
     slug: 'donde-hospedarte-malinalco',
-    seoTitle: 'Dónde hospedarte en Malinalco: hoteles, cabañas y casas',
-    seoDescription: 'Dónde dormir en Malinalco: hoteles boutique, cabañas y casas con alberca. En qué zona quedarte, precios y cuándo reservar. Guía directa para elegir bien.',
+    // Rol: responde "dónde hospedarse / cabañas / mejores hoteles". La categoría
+    // /categoria/hospedaje es el LISTADO: no repetir su título aquí (dic 2026).
+    seoTitle: 'Dónde hospedarse en Malinalco: cabañas, hoteles y casas por zona',
+    seoDescription: 'Dónde hospedarse en Malinalco: cabañas entre árboles, hoteles boutique y casas con alberca. Qué zona te conviene, cuándo reservar y cómo hacerlo directo con el anfitrión.',
     categoria: 'Tu Finde en Mali',
     categoriaDirSlug: 'hospedaje',
     grupo: 'finde',
@@ -1233,10 +1235,14 @@ export const ARTICULOS = [
       'Hoteles boutique, cabañas entre árboles y casas completas con alberca. Esta es la guía clara para decidir dónde dormir según tu plan, tu presupuesto y la zona.',
     excerpt:
       'Dónde hospedarte en Malinalco: tipos de alojamiento (hotel, cabaña, casa completa), en qué zona conviene quedarte, cuánto cuesta y cómo reservar sin errores. Guía directa 2026.',
+    resumen:
+      'En Malinalco puedes hospedarte en tres formatos: hoteles boutique cerca del centro, cabañas entre vegetación (faldas del Cerro de los Ídolos y barrios altos) y casas completas con alberca para grupos. Sin coche, quédate en el centro. Para fin de semana reserva con 3 a 4 semanas de anticipación.',
     fechaISO: '2026-10-14',
     fechaDisplay: '14 de octubre de 2026',
+    fechaActualizadoISO: '2026-12-06',
+    fechaActualizadoDisplay: '6 de diciembre de 2026',
     autor: 'Equipo En Malinalco',
-    lectura: '7 min',
+    lectura: '8 min',
     imagen: '/img/destacados/01-hotel.webp',
     imagenAlt: 'Hospedaje con vista a las montañas de Malinalco',
     cuerpo: [
@@ -1258,6 +1264,15 @@ export const ARTICULOS = [
       { t: 'callout', titulo: 'La recomendada del directorio', items: [
         '<strong><a href="/negocio/cantera-y-calma">Cantera y Calma</a></strong> — casas completas de autor con alberca, pensadas para descansar de verdad. Reserva directa, sin intermediarios. Es nuestra opción destacada en Hospedaje.',
       ] },
+      { t: 'h2', id: 'cabanas', text: 'Cabañas en Malinalco: lo que conviene saber' },
+      { t: 'p', html: 'Las cabañas son de lo más buscado para una escapada en pareja o para desconectar. Antes de reservar una, revisa cuatro cosas que en Malinalco hacen la diferencia:' },
+      { t: 'ul', items: [
+        '<strong>Acceso:</strong> muchas están en calles empedradas o de terracería en los barrios altos; confirma si llega un auto normal y dónde se estaciona.',
+        '<strong>Distancia al centro:</strong> pregunta cuántos minutos son a pie o en mototaxi al jardín central; de noche cambia mucho la experiencia.',
+        '<strong>Clima:</strong> los días son cálidos, pero las noches de diciembre a febrero refrescan; si vas en esas fechas, pregunta por chimenea o cobijas extra.',
+        '<strong>Qué incluye:</strong> cocina, alberca compartida o privada, y si la limpieza va aparte.',
+      ] },
+      { t: 'p', html: '¿Buscas algo económico? Entre semana y fuera de puentes y temporada alta los precios bajan y hay más disponibilidad; si van varios, una casa completa suele salir más barata por persona que varias cabañas. Mira las opciones en <a href="/categoria/hospedaje">Hospedaje del directorio</a>.' },
       { t: 'h2', id: 'zonas', text: '¿En qué zona conviene quedarte?' },
       { t: 'ul', items: [
         '<strong>Centro histórico:</strong> todo a pie —mercado, restaurantes, parroquia y convento—. La mejor zona si no llevas coche o es tu primera vez.',
@@ -1282,6 +1297,7 @@ export const ARTICULOS = [
       { q: '¿Dónde conviene hospedarse en Malinalco?', a: 'Si es tu primera vez o no llevas coche, quédate en el centro histórico: tienes a pie el mercado, los restaurantes, la parroquia y el convento. Si buscas tranquilidad y vistas, elige cabañas u hoteles en los barrios altos; y si viajan en grupo o familia, una casa completa con alberca en las orillas del pueblo rinde más.' },
       { q: '¿Cuánto cuesta hospedarse en Malinalco?', a: 'Varía según el tipo y la temporada. Las habitaciones de hotel boutique suelen ser la opción para dos personas; las casas completas con alberca salen más baratas por persona cuando se divide el costo entre el grupo. Los precios suben en fines de semana, puentes, Semana Santa y fechas decembrinas.' },
       { q: '¿Hay cabañas y casas con alberca en Malinalco?', a: 'Sí. Es uno de los formatos más buscados por el clima templado-cálido del pueblo. Encuentras cabañas entre naturaleza y casas completas con alberca, cocina y varias recámaras, ideales para familias y grupos. Puedes verlas en la categoría Hospedaje del directorio.' },
+      { q: '¿Cómo encontrar cabañas baratas en Malinalco?', a: 'Viaja entre semana o fuera de puentes y temporada alta, cuando hay más disponibilidad y mejores precios. Si van en grupo, una casa completa dividida entre todos suele salir más barata por persona. Y reservando directo con el anfitrión te ahorras las comisiones de las plataformas.' },
       { q: '¿Con cuánta anticipación debo reservar?', a: 'Entre semana puedes encontrar lugar sobre la marcha. Para fin de semana reserva con 3 a 4 semanas de anticipación, y con más tiempo aún para Semana Santa, puentes, el Festival Cultural y las fechas decembrinas, cuando la disponibilidad se agota rápido.' },
       { q: '¿Se puede reservar directo sin plataformas?', a: 'Sí. Varios hospedajes de Malinalco ofrecen reserva directa con el anfitrión, lo que suele significar mejor trato y sin comisiones de intermediarios. <strong><a href="/negocio/cantera-y-calma">Cantera y Calma</a></strong>, por ejemplo, trabaja con reserva directa.' },
     ],
@@ -1394,7 +1410,7 @@ export const ARTICULOS = [
       { t: 'p', html: 'Diciembre en Malinalco es templado de día y frío por la noche. Lleva capas: algo ligero para la tarde y una chamarra o abrigo para las posadas nocturnas. Calzado cómodo para las calles empedradas y, si subes al cerro o haces campo, ropa deportiva. No olvides efectivo: muchos puestos y posadas no aceptan tarjeta.' },
       CTA_EXPERIENCIA,
       { t: 'h2', id: 'donde-dormir', text: 'Dónde hospedarte en diciembre' },
-      { t: 'p', html: 'Diciembre —y en especial Nochebuena, Navidad y Año Nuevo— es de las temporadas más demandadas del año en Malinalco. Reserva cuanto antes en la categoría <a href="/categoria/hospedaje">Hospedaje</a> o revisa nuestra <a href="/historias/donde-hospedarte-malinalco">guía para elegir dónde dormir</a>. Para pasar las fiestas en familia, una casa completa con alberca y chimenea es la mejor apuesta.' },
+      { t: 'p', html: 'Diciembre —y en especial Nochebuena, Navidad y Año Nuevo— es de las temporadas más demandadas del año en Malinalco. Reserva cuanto antes en la categoría <a href="/categoria/hospedaje">Hospedaje</a> o revisa nuestra guía de <a href="/historias/donde-hospedarte-malinalco">dónde hospedarse en Malinalco</a>. Para pasar las fiestas en familia, una casa completa con alberca y chimenea es la mejor apuesta.' },
       ctaReserva('posadas', { titulo: '¿Pasas las fiestas en Malinalco?', html: 'Diciembre se llena rápido. Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: casas completas con alberca y chimenea para la familia, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
     ],
     faq: [
@@ -1458,7 +1474,7 @@ export const ARTICULOS = [
       { t: 'h2', id: 'clima', text: 'Clima y qué llevar' },
       { t: 'p', html: 'Diciembre en Malinalco es templado de día (18–24 °C) y frío por la noche. Como las mañanitas son al aire libre, lleva abrigo; calzado cómodo para las calles empedradas y <strong>efectivo</strong>, porque la feria y muchos puestos no aceptan tarjeta.' },
       { t: 'h2', id: 'donde-dormir', text: 'Dónde hospedarte para el 12 de diciembre' },
-      { t: 'p', html: 'El puente del 12 y todo diciembre son de los de mayor demanda del año: las casas y departamentos del centro se agotan primero. Reserva cuanto antes en la categoría <a href="/categoria/hospedaje">Hospedaje</a> del directorio o revisa nuestra <a href="/historias/donde-hospedarte-malinalco">guía para elegir dónde dormir</a>. Quédate cerca del centro y escucharás las mañanitas desde tu ventana.' },
+      { t: 'p', html: 'El puente del 12 y todo diciembre son de los de mayor demanda del año: las casas y departamentos del centro se agotan primero. Reserva cuanto antes en la categoría <a href="/categoria/hospedaje">Hospedaje</a> del directorio o revisa nuestra guía de <a href="/historias/donde-hospedarte-malinalco">dónde hospedarse en Malinalco</a>. Quédate cerca del centro y escucharás las mañanitas desde tu ventana.' },
       ctaReserva('guadalupe', { titulo: '¿Vienes a vivir la Guadalupana?', html: 'Diciembre se llena rápido. Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>, en el corazón del pueblo a unos pasos de la parroquia: atención personal y el mejor precio, sin comisiones de intermediarios.' }),
     ],
     faq: [
@@ -1654,7 +1670,7 @@ export const ARTICULOS = [
         '<strong>Con niños:</strong> balneario, mercado y paseo por el centro. Ideas en <a href="/historias/malinalco-con-familia">Malinalco con familia</a>.',
         '<strong>En pareja:</strong> cena, mezcal y temazcal. Mira la <a href="/historias/escapada-romantica-malinalco">escapada romántica</a>.',
       ] },
-      { t: 'p', html: '¿Listo para planear? Reserva tu hospedaje con tiempo (la <a href="/historias/donde-hospedarte-malinalco">guía honesta para elegir dónde dormir</a> ayuda) y explora todo lo que ofrece el pueblo en el <a href="/directorio">directorio de En Malinalco</a>.' },
+      { t: 'p', html: '¿Listo para planear? Reserva tu hospedaje con tiempo (la guía de <a href="/historias/donde-hospedarte-malinalco">dónde hospedarse en Malinalco</a> ayuda) y explora todo lo que ofrece el pueblo en el <a href="/directorio">directorio de En Malinalco</a>.' },
     ],
     faq: [
       { q: '¿Qué hacer en Malinalco en un día?', a: 'Lo esencial cabe en un día: sube a la zona arqueológica por la mañana, visita el convento agustino, come trucha o cocina de autor al mediodía y recorre el mercado y el jardín principal por la tarde. Si te sobra tiempo, un balneario o un atardecer con vista al valle.' },

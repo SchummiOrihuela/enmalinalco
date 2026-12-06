@@ -96,6 +96,11 @@ export default async function CategoriaPage({ params }) {
   // Metadatos de la categoría (fuente única de verdad)
   const meta = CATEGORIA_POR_SLUG[slug]
 
+  // Historias del tema. Se enlazan SIEMPRE (no solo con la categoría vacía):
+  // así Google entiende que la guía es la que responde "dónde / cuál elegir"
+  // y la categoría es el listado, en vez de pelearse la misma búsqueda.
+  const guias = ARTICULOS.filter((a) => a.categoriaDirSlug === slug && !a.oculto).slice(0, 3)
+
   // Nombre legible: del config, o del primer negocio, o derivado del slug
   const categoryName =
     meta?.nombre ||
@@ -225,7 +230,6 @@ export default async function CategoriaPage({ params }) {
       {businesses.length === 0 && (() => {
         // Categoría vacía: nunca un callejón sin salida. Al turista le damos
         // las historias del tema; al dueño, la invitación a ser el primero.
-        const guias = ARTICULOS.filter((a) => a.categoriaDirSlug === slug).slice(0, 3)
         return (
           <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
             {guias.length > 0 && (
@@ -298,6 +302,23 @@ export default async function CategoriaPage({ params }) {
           </Link>
         ))}
       </div>
+
+      {businesses.length > 0 && guias.length > 0 && (
+        <div style={{ marginTop: 32 }}>
+          <p style={{ color: 'rgba(242,237,227,.75)', margin: '0 0 12px' }}>
+            ¿Aún no decides? Estas guías escritas por locales te ayudan a elegir:
+          </p>
+          {guias.map((a) => (
+            <Link key={a.slug} href={`/historias/${a.slug}`} style={{
+              display: 'block', padding: '14px 16px', marginBottom: 10, borderRadius: 12,
+              border: '1px solid rgba(242,237,227,.14)', color: '#F6F0E0', textDecoration: 'none',
+            }}>
+              <span style={{ fontSize: 11, letterSpacing: '.1em', textTransform: 'uppercase', color: '#DCB24A' }}>{a.categoria}</span>
+              <span style={{ display: 'block', marginTop: 4, fontWeight: 600 }}>{a.titulo} →</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
     </PublicShell>
   )
