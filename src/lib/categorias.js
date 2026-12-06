@@ -39,9 +39,12 @@ export const CATEGORIAS = [
     hint: 'Dónde dormir',
     descripcion:
       'Hoteles, cabañas, quintas y hospedaje boutique. También lo que encuentras en Airbnb, Booking y Expedia.',
-    seoTitle: 'Hospedaje en Malinalco — Hoteles, Cabañas y Casas',
+    // Rol: LISTADO (contacto y reserva directa). "Dónde hospedarse / cabañas"
+    // es de la historia /historias/donde-hospedarte-malinalco: no repetir aquí
+    // esas palabras en el título para no pelear la misma búsqueda (dic 2026).
+    seoTitle: 'Hospedaje en Malinalco: directorio con contacto y reserva directa',
     seoDescription:
-      'Dónde hospedarte en Malinalco: hoteles boutique, cabañas, quintas y casas para tu escapada de fin de semana. Ubicación, fotos y contacto directo.',
+      'Directorio de hospedaje en Malinalco: hoteles y casas con fotos, ubicación, horario de recepción y contacto directo por WhatsApp. Reserva con el anfitrión, sin comisiones.',
     sinonimos: ['hotel', 'airbnb', 'booking', 'expedia', 'quinta', 'cabaña', 'cabana', 'hospedaje', 'dormir', 'hostal', 'posada', 'boutique'],
     color: '#1C2E3B',
     foto: '/img/categorias/02-hospedaje.webp',
