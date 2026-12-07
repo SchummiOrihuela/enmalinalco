@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
-import { sendOwnerEmail, nuevoClienteEmail, clienteEnGraciaEmail } from '@/lib/notify';
+import { sendOwnerEmail, nuevoClienteEmail, clienteEnGraciaEmail, pagoFallidoEmail } from '@/lib/notify';
 
 // Días que un negocio sigue visible tras cancelar/vencer su suscripción.
 const GRACE_DAYS = 7;
@@ -128,6 +128,27 @@ export async function POST(request) {
           });
           await sendOwnerEmail(subject, html);
         }
+        break;
+      }
+      case 'invoice.payment_failed': {
+        // Solo avisamos (no tocamos la ficha): Stripe reintenta el cobro y, si
+        // al final cancela, llega customer.subscription.deleted → periodo de gracia.
+        const inv = event.data.object;
+        const meta =
+          inv.parent?.subscription_details?.metadata ||
+          inv.subscription_details?.metadata ||
+          {};
+        const nombre = meta.businessId
+          ? await getBusinessName(meta.businessId)
+          : inv.customer_name || inv.customer_email || 'cliente sin identificar';
+        const { subject, html } = pagoFallidoEmail({
+          nombre,
+          monto: ((inv.amount_due || 0) / 100).toFixed(2),
+          intento: inv.attempt_count,
+          siguienteIntento: inv.next_payment_attempt,
+          factura: inv.hosted_invoice_url,
+        });
+        await sendOwnerEmail(subject, html);
         break;
       }
     }

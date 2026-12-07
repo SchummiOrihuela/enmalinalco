@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
 import { FOUNDERS } from '@/lib/plans';
+import { buildCheckoutParams } from '@/lib/checkoutParams';
 import { createClient } from '@/lib/supabaseServer';
 
 // Init perezoso: no instanciar Stripe al cargar el módulo para que `next build`
@@ -80,21 +81,14 @@ export async function POST(request) {
 
     const meta = { businessId, tier, founder: isFounder ? 'pending' : '' };
 
-    const sessionParams = {
-      mode: 'subscription',
-      line_items: [{ price, quantity: 1 }],
-      success_url: `${origin}/dashboard?success=true`,
-      cancel_url: `${origin}/dashboard?canceled=true`,
+    // Fundador: el cupón (30% × 3 meses) se crea una vez en Stripe y su id va en
+    // STRIPE_FOUNDER_COUPON. Parámetros compartidos con el chequeo diario.
+    const sessionParams = buildCheckoutParams({
+      price,
+      origin,
       metadata: meta,
-      subscription_data: { metadata: meta },
-    };
-
-    // Fundador: 30% de descuento los primeros 3 meses vía cupón de Stripe.
-    // El cupón (percent_off:30, duration:repeating, duration_in_months:3) se
-    // crea una vez en Stripe y su id va en STRIPE_FOUNDER_COUPON.
-    if (isFounder && process.env.STRIPE_FOUNDER_COUPON) {
-      sessionParams.discounts = [{ coupon: process.env.STRIPE_FOUNDER_COUPON }];
-    }
+      founderCoupon: isFounder ? process.env.STRIPE_FOUNDER_COUPON : undefined,
+    });
 
     const session = await getStripe().checkout.sessions.create(sessionParams);
 

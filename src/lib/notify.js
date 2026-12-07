@@ -65,3 +65,27 @@ export function clienteEnGraciaEmail({ nombre, graciaHasta }) {
 <p>Si no renueva antes de esa fecha, su ficha se ocultará automáticamente. Buen momento para contactarlo.</p>`,
   }
 }
+
+// Cobro mensual rechazado (tarjeta vencida, sin fondos…). Stripe reintenta
+// solo, pero si nadie le avisa al negocio, termina en cancelación silenciosa.
+export function pagoFallidoEmail({ nombre, monto, intento, siguienteIntento, factura }) {
+  const prox = siguienteIntento
+    ? new Date(siguienteIntento * 1000).toLocaleDateString('es-MX', {
+        timeZone: 'America/Mexico_City',
+        day: 'numeric',
+        month: 'long',
+      })
+    : null
+  return {
+    subject: `💳 Cobro rechazado: ${nombre}`,
+    html: `<p>Stripe no pudo cobrar la mensualidad de un negocio.</p>
+<ul>
+  <li><strong>Negocio:</strong> ${nombre}</li>
+  <li><strong>Monto:</strong> $${monto} MXN</li>
+  <li><strong>Intento:</strong> ${intento || 1}</li>
+  <li><strong>Siguiente reintento:</strong> ${prox || 'sin reintento programado'}</li>
+</ul>
+${factura ? `<p>Link para que pague o actualice su tarjeta: <a href="${factura}">${factura}</a></p>` : ''}
+<p>Mándale un WhatsApp hoy: la mayoría de los rechazos son tarjeta vencida y se arreglan en 2 minutos.</p>`,
+  }
+}
