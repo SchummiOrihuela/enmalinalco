@@ -15,6 +15,7 @@
 // sesiones ni listar eventos, para no ensuciar Stripe ni gastar cuota.
 import Stripe from 'stripe'
 import { PLANS, FOUNDERS } from '@/lib/plans'
+import { buildCheckoutParams } from '@/lib/checkoutParams'
 
 let _stripe
 function getStripe() {
@@ -187,16 +188,13 @@ export async function runPaymentsHealth({ deep = true } = {}) {
   // 7) Checkout real de punta a punta (se expira al instante).
   checks.push(
     await check('checkout', async () => {
-      const params = {
-        mode: 'subscription',
-        line_items: [{ price: process.env.STRIPE_PRICE_MALINALLI, quantity: 1 }],
-        success_url: `${SITE}/dashboard?success=true`,
-        cancel_url: `${SITE}/dashboard?canceled=true`,
+      // Mismos parámetros que el botón real (buildCheckoutParams).
+      const params = buildCheckoutParams({
+        price: process.env.STRIPE_PRICE_MALINALLI,
+        origin: SITE,
         metadata: { healthcheck: '1' },
-      }
-      if (FOUNDERS.active && process.env.STRIPE_FOUNDER_COUPON) {
-        params.discounts = [{ coupon: process.env.STRIPE_FOUNDER_COUPON }]
-      }
+        founderCoupon: FOUNDERS.active ? process.env.STRIPE_FOUNDER_COUPON : undefined,
+      })
       const s = await stripe.checkout.sessions.create(params)
       if (!s.url) fail('Stripe creó la sesión pero sin link de pago')
       try {

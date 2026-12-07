@@ -188,3 +188,7 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - Semáforo público `/api/health/pagos` (200/503, sin detalles, caché 10 min) para UptimeRobot/Better Stack.
 - Webhook maneja `invoice.payment_failed` → correo "Cobro rechazado" con link de la factura. El endpoint de Stripe
   (`we_1Tz5Xv3OUuxyN6zABtBvIMWi`, URL `enmalinalco.vercel.app`) debe tener ese evento; si no, el cron alerta.
+- **Checkout compartido (dic 2026):** `src/lib/checkoutParams.js` (`buildCheckoutParams`) arma la sesión para el botón
+  y para el chequeo diario. NUNCA agregar `payment_method_types` (API endive 2026-09-30 → 400); usar
+  `allowed_payment_method_types` si hiciera falta. `stripe` fijado EXACTO en 22.4.0 (API `2026-07-29.dahlia`):
+  subir de versión a propósito y probando, no por accidente.
