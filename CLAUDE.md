@@ -179,3 +179,12 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   celular (≤720 px) con contador, visor a pantalla completa con swipe. La portada = foto ★ Principal (sort_order 0).
 - El flujo se cuenta SIEMPRE en 4 pasos (correo → ficha → pago → visible); Ojo de Jaguar va como "Y después".
 - Ejemplo del duelo `#ojo-ejemplo` enlaza a `/negocio/papeleria-labugambilia` (slug real; verifica con curl si cambia).
+
+## Blindaje de pagos (dic 2026)
+- `src/lib/paymentsHealth.js` (`runPaymentsHealth`): env, cuenta Stripe (charges/payouts), 3 precios vs `plans.js`,
+  cupón Fundadores, Supabase; en modo `deep` además webhook habilitado con eventos `WEBHOOK_EVENTS`, entregas
+  fallidas 72 h y un checkout REAL que se expira al instante (`metadata.healthcheck=1`).
+- Cron diario `/api/cron/payments-health` (14:00 UTC = 8 am CDMX, `CRON_SECRET`): si falla, correo al dueño vía Resend.
+- Semáforo público `/api/health/pagos` (200/503, sin detalles, caché 10 min) para UptimeRobot/Better Stack.
+- Webhook maneja `invoice.payment_failed` → correo "Cobro rechazado" con link de la factura. El endpoint de Stripe
+  (`we_1Tz5Xv3OUuxyN6zABtBvIMWi`, URL `enmalinalco.vercel.app`) debe tener ese evento; si no, el cron alerta.
