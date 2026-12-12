@@ -47,10 +47,13 @@ export const GRUPOS = [
 ]
 
 // CTA reutilizables para dueños de negocio (muestran el beneficio de aparecer).
-const CTA_RESTAURANTE = {
-  t: 'ctaNegocio',
-  titulo: '¿Tienes un restaurante o café en Malinalco?',
-  html: 'Guías como esta son lo primero que lee quien va a visitar el pueblo. Los negocios con presencia en En Malinalco aparecen con fotos, ubicación y horarios cuando alguien busca dónde comer —y los planes superiores salen en los primeros lugares de su categoría, con insignia de “Recomendado” y hasta su propia historia contada.',
+// Restaurantes con plan activo (destacados, enlazados a su ficha) + CTA para
+// sumarse. La lista editorial NO cambia: este bloque va aparte y se rotula.
+const DESTACADOS_RESTAURANTES = {
+  t: 'destacados',
+  categorias: ['Restaurantes', 'Bares y mezcal'],
+  titulo: '¿Tu restaurante aquí?',
+  texto: 'Guías como esta son lo primero que lee quien viene a comer a Malinalco. Los restaurantes con plan en En Malinalco aparecen en este espacio con foto, insignia y su ficha completa: horario, ubicación y contacto directo, sin comisiones.',
 }
 const CTA_EXPERIENCIA = {
   t: 'ctaNegocio',
@@ -119,7 +122,7 @@ export const ARTICULOS = [
       { t: 'rest', n: 8, nombre: 'Terraza Xolo', tipo: 'Tacos y micheladas', precio: 'Muy accesible', html: 'Tacos al pastor con michelada fría y vista al pueblo desde la terraza. Bebidas creativas y un ambiente casual con encanto.' },
       { t: 'rest', n: 9, nombre: 'Casa Colibrí', tipo: 'Desayunos y cocina exótica', precio: 'Medio', html: 'Uno de los secretos mejor guardados, con vistas extraordinarias al pueblo y al Cerro de los Ídolos. Desayunos creativos con hongos silvestres, flores comestibles y proteínas poco convencionales.' },
       { t: 'rest', n: 10, nombre: 'Caudillos', tipo: 'Cocina tradicional de Malinalco', precio: 'Accesible', html: 'El favorito del barrio: menú variado, buenas bebidas y calor de comunidad. Sin pretensiones, con carácter auténtico.' },
-      CTA_RESTAURANTE,
+      DESTACADOS_RESTAURANTES,
       { t: 'h2', id: 'por-ocasion', text: 'Guía rápida por ocasión' },
       { t: 'ul', items: [
         '<strong>Cena especial o celebración:</strong> Maíz Criollo o Los Placeres.',
@@ -172,7 +175,7 @@ export const ARTICULOS = [
     imagen: '/img/articulos/donde-desayunar-malinalco.webp',
     imagenAlt: 'Desayuno con café y pan en una terraza de Malinalco',
     cuerpo: [
-      { t: 'p', html: 'En Malinalco el desayuno no es solo comer: es descubrir que un baguette con mermelada casera puede ser lo más memorable de todo el viaje. Aquí los seis lugares que recomendamos, todos de dueños locales, con recetas de familia y nada de cadenas. ¿Buscas más opciones? Están en <a href="/categoria/restaurantes">Restaurantes del directorio</a>.' },
+      { t: 'p', html: 'En Malinalco el desayuno no es solo comer: es descubrir que un baguette con mermelada casera puede ser lo más memorable de todo el viaje. Aquí los seis lugares que recomendamos, todos de dueños locales, con recetas de familia y nada de cadenas. ¿Buscas más opciones? Están en <a href="/categoria/restaurantes">Restaurantes del directorio</a>. Y para la comida o la cena, mira los <a href="/historias/10-restaurantes-malinalco">10 restaurantes en Malinalco</a> que un local recomienda.' },
       { t: 'h2', id: 'los-6', text: 'Los 6 mejores lugares' },
       { t: 'rest', n: 1, nombre: 'Casa Valentina', tipo: 'Café de especialidad · brunch', precio: '$120–$180', html: 'El favorito indiscutible. Espresso de calidad, baguettes recién horneados, mermeladas caseras y un ambiente que invita a quedarse. El origen del café rota cada semana: pregunta por el del día.' },
       { t: 'rest', n: 2, nombre: 'Casa Colibrí', tipo: 'Desayunos creativos · vista panorámica', precio: '$150–$220', html: 'Huevos con flores comestibles, hotcakes con frutos del bosque y smoothie bowls, con una vista extraordinaria al pueblo y al Cerro de los Ídolos. Para quien quiere algo elevado sin pretensiones. Abre viernes a domingo.' },
@@ -180,7 +183,7 @@ export const ARTICULOS = [
       { t: 'rest', n: 4, nombre: 'El Pochote', tipo: 'Desayuno tradicional · familiar', precio: '$90–$140', html: 'Porciones generosas y directas: huevos al gusto, chilaquiles, molletes, jugos frescos y buen café. Servicio cálido y sin pretensiones.' },
       { t: 'rest', n: 5, nombre: 'Las Palomas', tipo: 'Desayuno auténtico malinalquense', precio: '$80–$120', html: 'Huevos rancheros con salsa de molcajete, frijoles de la olla, tortillas hechas a mano y café de olla con piloncillo. Ambiente rústico y sabor de verdad.' },
       { t: 'rest', n: 6, nombre: 'Terraza Xolo', tipo: 'Desayuno ligero · vistas', precio: '$70–$110', html: 'Opciones ligeras —café, pan dulce, molletes, fruta— con vista panorámica del pueblo. Ideal para quien prefiere empezar liviano.' },
-      CTA_RESTAURANTE,
+      DESTACADOS_RESTAURANTES,
       { t: 'h2', id: 'consejos', text: 'Consejos de local que nadie te dice' },
       { t: 'ul', items: [
         '<strong>Mejor hora:</strong> entre 8:30 y 10:00 am, antes de que llegue la gente del fin de semana.',
@@ -725,7 +728,7 @@ export const ARTICULOS = [
         '<strong>11:00 am · Opcional:</strong> Museo Vivo Los Bichos — reptiles e insectos, ideal en familia.',
         '<strong>12:30 pm · Opcional:</strong> Santuario del Sr. de Chalma, a 15 minutos.',
         '<strong>3:00 pm · Bienestar:</strong> Centro Holístico Ollinyotl — spa y temazcal (reserva con anticipación). Más opciones en <a href="/categoria/belleza-y-bienestar">Belleza y Bienestar</a>.',
-        '<strong>7:30 pm · Cena de cierre:</strong> Maíz Criollo — menú degustación de 3 tiempos (~$250–$300/persona, reservar).',
+        '<strong>7:30 pm · Cena de cierre:</strong> Maíz Criollo — menú degustación de 3 tiempos (~$250–$300/persona, reservar). Más opciones en los <a href="/historias/10-restaurantes-malinalco">10 restaurantes en Malinalco</a>.',
       ] },
       CTA_EXPERIENCIA,
       { t: 'callout', titulo: 'Logística', items: [
@@ -782,7 +785,7 @@ export const ARTICULOS = [
         '<strong>8:30 am · Desayuno:</strong> Casa Colibrí, vista extraordinaria al pueblo.',
         '<strong>10:00 am · <a href="/categoria/cultura">Zona arqueológica</a>:</strong> llega cuando abre; los primeros 45 min son los mejores.',
         '<strong>12:00 pm · Mercado Artesanal</strong> + Parroquia del Divino Salvador.',
-        '<strong>1:30 pm · Comida:</strong> Maíz Criollo (autor, ~$270/p) o Pancho Villa (variedad, precio justo).',
+        '<strong>1:30 pm · Comida:</strong> Maíz Criollo (autor, ~$270/p) o Pancho Villa (variedad, precio justo). ¿Otro antojo? Revisa los <a href="/historias/10-restaurantes-malinalco">10 restaurantes en Malinalco</a>.',
         '<strong>4:00 pm:</strong> Criadero de Truchas (familias) u Ollinyotl, temazcal/masaje (parejas).',
         '<strong>7:00 pm · Mezcal La Cascada</strong> — recorrido de destilación con degustación.',
         '<strong>9:00 pm · Cena:</strong> Caudillos, ambiente local auténtico.',
@@ -898,7 +901,7 @@ export const ARTICULOS = [
       { t: 'h2', id: 'experiencias', text: 'Las 4 experiencias estrella' },
       { t: 'ul', items: [
         '<strong>Temazcal en pareja — Ollinyotl:</strong> la experiencia más solicitada. Temazcal, masajes y yoga; sesión al atardecer. Reserva con anticipación. Más en <a href="/categoria/belleza-y-bienestar">Belleza y Bienestar</a>.',
-        '<strong>Cena de autor — Maíz Criollo:</strong> el mejor restaurante para una cena romántica, 3 tiempos con ingrediente local (~$250–$300/persona).',
+        '<strong>Cena de autor — Maíz Criollo:</strong> el mejor restaurante para una cena romántica, 3 tiempos con ingrediente local (~$250–$300/persona). Otras opciones en los <a href="/historias/10-restaurantes-malinalco">10 restaurantes en Malinalco</a>.',
         '<strong><a href="/categoria/cultura">Zona arqueológica</a> al amanecer:</strong> los primeros 30 minutos, antes de los grupos, son los más especiales.',
         '<strong>Mezcal artesanal — La Cascada:</strong> el broche perfecto, con recorrido de producción incluido.',
       ] },

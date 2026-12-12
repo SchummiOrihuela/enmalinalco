@@ -3,6 +3,7 @@ import Link from 'next/link'
 import PublicShell from '@/app/components/PublicShell'
 import BackToTop from '@/app/components/BackToTop'
 import TrackedLink from '@/app/components/TrackedLink'
+import DestacadosCategoria from './DestacadosCategoria'
 import { getArticulo, getTodosLosSlugs, ARTICULO_POR_SLUG } from '@/lib/articulos'
 import { CATEGORIA_POR_SLUG } from '@/lib/categorias'
 import { ORG_ID, AUTOR_ID, autorLd } from '@/lib/entidad'
@@ -116,6 +117,8 @@ function Bloque({ b, slug }) {
         </div>
       )
     }
+    case 'destacados':
+      return <DestacadosCategoria categorias={b.categorias} articleSlug={slug} titulo={b.titulo} texto={b.texto} />
     case 'ctaNegocio':
       return (
         <aside className="art-cta-neg">
