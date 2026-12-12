@@ -3,7 +3,7 @@ import Link from 'next/link'
 import PublicShell from '@/app/components/PublicShell'
 import { CATEGORIAS, slugDeCategoria } from '@/lib/categorias'
 import { getPriority, getBadge } from '@/lib/plans'
-import { LUGARES } from '@/lib/lugares'
+import { LUGARES, GRUPOS_LUGAR } from '@/lib/lugares'
 import { applyVisible } from '@/lib/visibility'
 import { estadoHorario } from '@/lib/hours'
 import MapShell from './MapShell'
@@ -153,11 +153,11 @@ export default async function MapaPage() {
           Mapa de Malinalco
         </h1>
         <p style={{ color: 'rgba(242,237,227,.78)', margin: '0 0 24px', maxWidth: '60ch', lineHeight: 1.6 }}>
-          Todo el pueblo en un mapa: la zona arqueológica, el convento, el jardín, el mercado y las capillas de los barrios,
-          junto con los negocios verificados y su horario en vivo. Ideal para decidir a dónde ir según dónde estés.
+          Todo el pueblo en un mapa: la zona arqueológica, el convento, el jardín, el mercado, las capillas de los barrios,
+          el panteón y los balnearios, junto con los negocios verificados y su horario en vivo. Ideal para decidir a dónde ir según dónde estés.
         </p>
 
-        <MapShell items={items} categorias={categorias} lugares={LUGARES} />
+        <MapShell items={items} categorias={categorias} lugares={LUGARES} grupos={GRUPOS_LUGAR} />
 
         <section style={{ marginTop: 48 }} aria-labelledby="lugares-h">
           <p className="lg-tipo" style={{ margin: 0 }}>Lugares del pueblo</p>
