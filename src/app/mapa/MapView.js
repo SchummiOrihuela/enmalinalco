@@ -71,8 +71,12 @@ function popupLugar(l, n) {
   </div>`
 }
 
-export default function MapView({ items, categorias, lugares = [] }) {
+export default function MapView({ items, categorias, lugares = [], grupos = [] }) {
   const [capa, setCapa] = useState('todo') // todo | lugares | negocios
+  const [grupo, setGrupo] = useState('todos')
+  const [ubicando, setUbicando] = useState(false)
+  const [avisoUbic, setAvisoUbic] = useState('')
+  const yoRef = useRef(null)
   const [cat, setCat] = useState('all')
   const [estado, setEstado] = useState('todos')
   const mapRef = useRef(null)
@@ -84,6 +88,11 @@ export default function MapView({ items, categorias, lugares = [] }) {
 
   const verLugares = capa !== 'negocios'
   const verNegocios = capa !== 'lugares'
+
+  // Número fijo por lugar (coincide con la lista de la página aunque filtres).
+  const lugaresVis = useMemo(() => lugares
+    .map((l, i) => ({ ...l, n: i + 1 }))
+    .filter((l) => grupo === 'todos' || l.grupo === grupo), [lugares, grupo])
 
   // Solo categorías con negocios ubicados.
   const cats = useMemo(() => {
@@ -102,7 +111,9 @@ export default function MapView({ items, categorias, lugares = [] }) {
   // Inicializa el mapa una vez.
   useEffect(() => {
     if (mapRef.current || !elRef.current) return
-    const map = L.map(elRef.current, { scrollWheelZoom: false }).setView(CENTRO, 15)
+    const map = L.map(elRef.current, { scrollWheelZoom: false, zoomControl: false }).setView(CENTRO, 15)
+    L.control.zoom({ position: 'bottomright' }).addTo(map)
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap',
       maxZoom: 19,
@@ -124,12 +135,14 @@ export default function MapView({ items, categorias, lugares = [] }) {
     lugLayer.clearLayers(); negLayer.clearLayers(); lugarMarkers.current = {}
     const pts = []
     if (verLugares) {
-      lugares.forEach((l, i) => {
-        const m = L.marker([l.lat, l.lng], { icon: lugarIcon(i + 1), zIndexOffset: -100, title: l.nombre })
-          .bindPopup(popupLugar(l, i + 1), { className: 'mp-popup' })
+      lugaresVis.forEach((l) => {
+        const m = L.marker([l.lat, l.lng], { icon: lugarIcon(l.n), zIndexOffset: -100, title: l.nombre })
+          .bindPopup(popupLugar(l, l.n), { className: 'mp-popup' })
+          .bindTooltip(esc(l.nombre), { direction: 'top', offset: [0, -16], className: 'mp-label' })
         m.addTo(lugLayer)
         lugarMarkers.current[l.id] = m
-        pts.push([l.lat, l.lng])
+        // Los lugares lejanos no estiran el encuadre inicial (se ven al alejar).
+        if (!l.lejos || grupo !== 'todos') pts.push([l.lat, l.lng])
       })
     }
     if (verNegocios) {
@@ -145,7 +158,7 @@ export default function MapView({ items, categorias, lugares = [] }) {
     if (pts.length) {
       try { map.fitBounds(pts, { padding: [46, 46], maxZoom: 16 }) } catch { /* noop */ }
     }
-  }, [filtered, lugares, verLugares, verNegocios])
+  }, [filtered, lugaresVis, grupo, verLugares, verNegocios])
 
   // Enlaces "Ver en el mapa" de la lista (#lugar-<id>): vuela al lugar y abre su ficha.
   useEffect(() => {
@@ -156,6 +169,7 @@ export default function MapView({ items, categorias, lugares = [] }) {
       const l = lugares.find((x) => x.id === id)
       if (!l || !mapRef.current) return
       if (capa === 'negocios') { setCapa('todo'); return }
+      if (grupo !== 'todos' && grupo !== l.grupo) { setGrupo('todos'); return }
       wrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       mapRef.current.flyTo([l.lat, l.lng], 17, { duration: 0.9 })
       setTimeout(() => lugarMarkers.current[id]?.openPopup(), 950)
@@ -163,7 +177,26 @@ export default function MapView({ items, categorias, lugares = [] }) {
     const t = setTimeout(irAlLugar, 300)
     window.addEventListener('hashchange', irAlLugar)
     return () => { clearTimeout(t); window.removeEventListener('hashchange', irAlLugar) }
-  }, [lugares, capa])
+  }, [lugares, capa, grupo])
+
+  // "¿Dónde estoy?": punto azul con tu ubicación (no se guarda ni se envía).
+  function ubicarme() {
+    const map = mapRef.current
+    if (!map || !navigator.geolocation) { setAvisoUbic('Tu navegador no comparte ubicación.'); return }
+    setUbicando(true); setAvisoUbic('')
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setUbicando(false)
+      const ll = [pos.coords.latitude, pos.coords.longitude]
+      if (yoRef.current) yoRef.current.remove()
+      yoRef.current = L.marker(ll, {
+        icon: L.divIcon({ className: 'mp-yo', html: '<span class="mp-yo-p"></span><span class="mp-yo-d"></span>', iconSize: [18, 18], iconAnchor: [9, 9] }),
+        zIndexOffset: 1000, interactive: false,
+      }).addTo(map)
+      const lejos = map.distance(ll, CENTRO) > 15000
+      if (lejos) { setAvisoUbic('Estás lejos de Malinalco: te marcamos, pero el mapa se queda en el pueblo.'); return }
+      map.flyTo(ll, 16, { duration: 0.9 })
+    }, () => { setUbicando(false); setAvisoUbic('No pudimos obtener tu ubicación.') }, { enableHighAccuracy: true, timeout: 10000 })
+  }
 
   const selStyle = {
     appearance: 'none', WebkitAppearance: 'none',
@@ -176,7 +209,7 @@ export default function MapView({ items, categorias, lugares = [] }) {
 
   const CAPAS = [
     ['todo', 'Todo el pueblo'],
-    ['lugares', `Lugares · ${lugares.length}`],
+    ['lugares', `Lugares del pueblo · ${lugares.length}`],
     ['negocios', `Negocios · ${items.length}`],
   ]
 
@@ -240,16 +273,74 @@ export default function MapView({ items, categorias, lugares = [] }) {
         .mp-cta b { color: #E7C86A; }
         .mp-cta:hover { border-color: #E7C86A; }
         @media (max-width: 560px) { .mp-cta { top: auto; bottom: 26px; right: 10px; font-size: 12px; } }
-        @media (prefers-reduced-motion: reduce) { .mp-pulse { animation: none; opacity: 0; } }
+        /* Mapa con tono cálido de cantera (mismos datos de OSM, otra piel). */
+        .mp-map .leaflet-tile-pane { filter: sepia(.32) saturate(.88) hue-rotate(-6deg) contrast(.96) brightness(1.03); }
+        .mp-map { background: #E9E0CC !important; }
+        .mp-map .leaflet-control-zoom { border: none !important; box-shadow: 0 6px 18px rgba(0,0,0,.25) !important; border-radius: 12px; overflow: hidden; }
+        .mp-map .leaflet-control-zoom a { background: rgba(28,59,40,.94) !important; color: #E7C86A !important; border-color: rgba(220,178,74,.25) !important; width: 34px; height: 34px; line-height: 34px; }
+        .mp-map .leaflet-control-attribution { background: rgba(246,240,224,.75) !important; font-size: 10px; }
+        .mp-label {
+          background: rgba(28,59,40,.92) !important; color: #F6F0E0 !important; border: 1px solid rgba(220,178,74,.45) !important;
+          border-radius: 999px !important; padding: 3px 9px !important; font: 700 11.5px 'Plus Jakarta Sans', system-ui, sans-serif !important;
+          box-shadow: 0 3px 10px rgba(0,0,0,.25) !important; pointer-events: none;
+        }
+        .mp-label::before { display: none !important; }
+        .mp-vignette { position: absolute; inset: 0; border-radius: 18px; pointer-events: none; z-index: 640;
+          box-shadow: inset 0 0 0 1px rgba(220,178,74,.35), inset 0 0 0 7px rgba(28,59,40,.0), inset 0 0 70px rgba(28,59,40,.35); }
+        .mp-frame { position: absolute; inset: 9px; border-radius: 12px; pointer-events: none; z-index: 641; border: 1px solid rgba(220,178,74,.4); }
+        .mp-cartucho { position: absolute; left: 14px; bottom: 14px; z-index: 650; pointer-events: none;
+          display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 10px; border-radius: 14px;
+          background: rgba(28,59,40,.92); border: 1px solid rgba(220,178,74,.5); box-shadow: 0 8px 22px rgba(0,0,0,.3); backdrop-filter: blur(6px); }
+        .mp-cartucho b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19px; font-weight: 600; color: #F6F0E0; line-height: 1; }
+        .mp-cartucho small { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #DCB24A; margin-top: 3px; font-weight: 800; }
+        .mp-yo-btn { position: absolute; top: 12px; left: 12px; z-index: 650; display: inline-flex; align-items: center; gap: 7px;
+          background: rgba(246,240,224,.96); color: #1C3B28; border: 1px solid rgba(220,178,74,.6); border-radius: 999px;
+          padding: 8px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+        .mp-yo-btn:hover { background: #fff; }
+        .mp-yo { overflow: visible; }
+        .mp-yo-d { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+          background: #2F7DE1; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); z-index: 2; }
+        .mp-yo-p { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+          background: #2F7DE1; animation: mpPulse 2s ease-out infinite; z-index: 1; }
+        .mp-g { border: 1px solid rgba(220,178,74,.22); background: transparent; color: rgba(246,240,224,.7); border-radius: 999px;
+          padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all .15s ease; }
+        .mp-g:hover { color: #F6F0E0; border-color: rgba(220,178,74,.5); }
+        .mp-g[aria-pressed="true"] { color: #E7C86A; border-color: #DCB24A; background: rgba(220,178,74,.1); }
+        .mp-stats { display: flex; gap: 18px; flex-wrap: wrap; margin: 0 0 14px; font-size: 12.5px; color: rgba(242,237,227,.65); }
+        .mp-stats b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; color: #E7C86A; margin-right: 5px; font-variant-numeric: lining-nums; }
+        @media (max-width: 560px) {
+          .mp-cartucho { display: none; }
+          .mp-row { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; margin-right: -24px; padding-right: 24px; }
+          .mp-row::-webkit-scrollbar { display: none; }
+          .mp-row button { flex: 0 0 auto; }
+        }
+        @media (prefers-reduced-motion: reduce) { .mp-pulse, .mp-yo-p { animation: none; opacity: 0; } }
       `}</style>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }} role="group" aria-label="Qué mostrar en el mapa">
+      <div className="mp-stats" aria-hidden="true">
+        <span><b>{lugares.length}</b>lugares del pueblo</span>
+        <span><b>{items.length}</b>{items.length === 1 ? 'negocio verificado' : 'negocios verificados'}</span>
+        {items.some((b) => b.estado?.open) && (
+          <span><b>{items.filter((b) => b.estado?.open).length}</b>abiertos ahora</span>
+        )}
+      </div>
+      <div className="mp-row" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }} role="group" aria-label="Qué mostrar en el mapa">
         {CAPAS.map(([k, label]) => (
           <button key={k} type="button" className="mp-chip" aria-pressed={capa === k} onClick={() => setCapa(k)}>
             {label}
           </button>
         ))}
       </div>
+
+      {verLugares && grupos.length > 0 && (
+        <div className="mp-row" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }} role="group" aria-label="Tipo de lugar">
+          {[{ id: 'todos', nombre: 'Todos los lugares' }, ...grupos].map((g) => (
+            <button key={g.id} type="button" className="mp-g" aria-pressed={grupo === g.id} onClick={() => setGrupo(g.id)}>
+              {g.nombre}
+            </button>
+          ))}
+        </div>
+      )}
 
       {verNegocios && items.length > 0 && (
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
@@ -267,11 +358,21 @@ export default function MapView({ items, categorias, lugares = [] }) {
       )}
 
       <div ref={wrapRef} id="mapa" style={{ position: 'relative', scrollMarginTop: 90 }}>
-        <div ref={elRef} style={{
+        <div ref={elRef} className="mp-map" style={{
           height: 'min(68vh, 620px)', width: '100%', borderRadius: 18, overflow: 'hidden',
           border: '1px solid rgba(220,178,74,.3)', background: '#1C3B28',
           boxShadow: '0 24px 60px rgba(0,0,0,.25)',
         }} />
+        <div className="mp-vignette" />
+        <div className="mp-frame" />
+        <button type="button" className="mp-yo-btn" onClick={ubicarme} disabled={ubicando}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+          {ubicando ? 'Buscándote…' : '¿Dónde estoy?'}
+        </button>
+        <div className="mp-cartucho" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="#DCB24A" strokeWidth="1.2"/><path d="M20 4 L24 20 L20 36 L16 20 Z" fill="#DCB24A"/><path d="M20 4 L24 20 L16 20 Z" fill="#F6E3A6"/></svg>
+          <span><b>Malinalco</b><small>Pueblo Mágico · Edo. de México</small></span>
+        </div>
         <Link href="/#negocios" className="mp-cta">
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#E7C86A', boxShadow: '0 0 0 3px rgba(231,200,106,.25)' }} />
           ¿Tu negocio en este mapa? <b>Aparece aquí →</b>
