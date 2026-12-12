@@ -1542,6 +1542,10 @@ export const ARTICULOS = [
       'Rutas, tiempos reales y la curva de la carretera que todos preguntan. La guía honesta para llegar sin estrés, vengas de donde vengas.',
     excerpt:
       'Todas las formas de llegar a Malinalco: en coche desde CDMX, Toluca o Cuernavaca, en transporte público, con tiempos reales, estado del camino y dónde estacionarte.',
+    resumen:
+      'Desde CDMX son 2 a 2.5 h en coche por la México–Toluca → Tenango del Valle → Tenancingo → Malinalco. Desde Toluca, 1 a 1.5 h; desde Cuernavaca, cerca de 1 h 45 min vía Chalma. No hay autobús directo desde CDMX: llega a Toluca o Tenancingo y toma combi (3 a 4 h puerta a puerta). Los últimos 20 minutos son de curvas en bajada; carga gasolina en Tenancingo, lleva efectivo para casetas y llega temprano el fin de semana para estacionarte cerca del centro.',
+    fechaActualizadoISO: '2026-12-12',
+    fechaActualizadoDisplay: '12 de diciembre de 2026',
     fechaISO: '2026-10-14',
     fechaDisplay: '14 de octubre de 2026',
     autor: 'Equipo En Malinalco',
@@ -1606,6 +1610,10 @@ export const ARTICULOS = [
       'Lo esencial y los secretos que solo sabe quien vive el pueblo. Una guía para no desperdiciar ni una hora, vengas por el día o por el fin de semana.',
     excerpt:
       'Las 18 cosas imperdibles que hacer en Malinalco: zona arqueológica, convento, mercado, trucha, mezcal, balnearios, senderismo y escapadas cercanas. Con enlaces para profundizar.',
+    resumen:
+      'Lo imperdible en Malinalco: subir a la zona arqueológica (único templo monolítico de América), el convento agustino del siglo XVI, el jardín principal, el mercado y los barrios. Luego, trucha con mezcal, una cena de autor, balnearios, senderismo, temazcal y un atardecer con vista al valle. En un día cabe lo esencial (zona arqueológica + convento + comida + mercado); con un fin de semana suma balneario, cena y Chalma o Tenancingo.',
+    fechaActualizadoISO: '2026-12-12',
+    fechaActualizadoDisplay: '12 de diciembre de 2026',
     fechaISO: '2026-10-15',
     fechaDisplay: '15 de octubre de 2026',
     autor: 'Equipo En Malinalco',
@@ -1790,6 +1798,10 @@ export const ARTICULOS = [
       'Malinalco es destino de todo el año, pero no todos los meses son iguales. Cuándo hace calor, cuándo llueve y cuándo evitar las multitudes.',
     excerpt:
       'Cuándo visitar Malinalco: clima mes a mes, temporada de lluvias y de secas, qué llevar según la época y cuándo se llena el pueblo. Guía honesta de local.',
+    resumen:
+      'Malinalco se disfruta todo el año por su clima templado (unos 1,700 m de altitud). Noviembre a febrero: seco y fresco, ideal para caminar. Marzo a mayo: lo más cálido, perfecto para balneario. Junio a octubre: lluvias, casi siempre por la tarde; septiembre y octubre traen paisaje verde y menos gente. El pueblo se llena en Semana Santa, puentes, agosto y diciembre.',
+    fechaActualizadoISO: '2026-12-12',
+    fechaActualizadoDisplay: '12 de diciembre de 2026',
     fechaISO: '2026-10-17',
     fechaDisplay: '17 de octubre de 2026',
     autor: 'Equipo En Malinalco',
@@ -1842,6 +1854,10 @@ export const ARTICULOS = [
       'Todo lo práctico para visitar el sitio azteca tallado en la montaña: horarios, costo, cuántos escalones son y qué verás arriba. La guía que necesitabas antes de subir.',
     excerpt:
       'Guía práctica de la zona arqueológica de Malinalco: horarios, precio de entrada, cómo llegar, cuántos escalones son, qué verás y reglas de visita.',
+    resumen:
+      'La zona arqueológica de Malinalco (Cerro de los Ídolos) abre de martes a domingo y cierra los lunes, de la mañana a media tarde. La entrada es una cuota accesible del INAH y el domingo suele ser gratis para nacionales y residentes (confírmalo antes de ir). Se sube por unos 400 escalones desde el centro; calcula 1.5 a 2 horas en total. Arriba está la Casa de las Águilas, tallada en la roca viva. Lleva agua, gorra y calzado cómodo.',
+    fechaActualizadoISO: '2026-12-12',
+    fechaActualizadoDisplay: '12 de diciembre de 2026',
     fechaISO: '2026-10-17',
     fechaDisplay: '17 de octubre de 2026',
     autor: 'Equipo En Malinalco',
