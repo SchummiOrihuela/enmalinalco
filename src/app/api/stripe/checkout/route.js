@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
 import { FOUNDERS } from '@/lib/plans';
 import { buildCheckoutParams } from '@/lib/checkoutParams';
+import { createClient } from '@/lib/supabaseServer';
 
 // Init perezoso: no instanciar Stripe al cargar el módulo para que `next build`
 // (fase de recolección de datos) no truene cuando STRIPE_SECRET_KEY no está en
@@ -51,13 +52,34 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Tier inválido' }, { status: 400 });
     }
 
+    // Solo el dueño con sesión, y solo para SU negocio. Antes cualquiera podía
+    // abrir un checkout sin negocio ligado (pasó el 21-nov-2026): si alguien lo
+    // pagaba, Stripe cobraba y el webhook no tenía ficha que activar.
+    if (typeof businessId !== 'string' || !businessId) {
+      return NextResponse.json({ error: 'Falta el negocio' }, { status: 400 });
+    }
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Inicia sesión para contratar tu plan' }, { status: 401 });
+    }
+    const { data: negocio } = await supabase
+      .from('businesses')
+      .select('id')
+      .eq('id', businessId)
+      .eq('owner_id', user.id)
+      .maybeSingle();
+    if (!negocio) {
+      return NextResponse.json({ error: 'Ese negocio no es tuyo' }, { status: 403 });
+    }
+
     const origin = request.headers.get('origin') || 'http://localhost:3000';
 
     // Elegibilidad Fundador: solo tiers elegibles y si aún hay cupo.
     const isFounder =
       FOUNDERS.tiers.includes(tier) && (await founderSpotAvailable());
 
-    const meta = { businessId: businessId || '', tier, founder: isFounder ? 'pending' : '' };
+    const meta = { businessId, tier, founder: isFounder ? 'pending' : '' };
 
     // Fundador: el cupón (30% × 3 meses) se crea una vez en Stripe y su id va en
     // STRIPE_FOUNDER_COUPON. Parámetros compartidos con el chequeo diario.
