@@ -19,13 +19,13 @@ import MalinalcoPulse from './MalinalcoPulse'
 import FeedbackButton from './FeedbackButton'
 import OnboardingChecklist from './OnboardingChecklist'
 import PanelEmbudo from './PanelEmbudo'
+import StatCards from './StatCards'
 import {
   saludFicha, tasaContacto, rankingCategoria, roiEstimado, oportunidadPerdida,
   contextoRecos, recomendacionesPorRed, recomendaciones, lecturaConsultor,
   alertas, metaProgreso, mesVsMes,
   heatmap, atribucion, origenGeografico, serieTiempo, diagnosticoJaguar, seguimientoJaguar, medirMetrica,
 } from '@/lib/insights'
-import { BrandTile } from '@/app/components/BrandIcon'
 import { ARTICULOS } from '@/lib/articulos'
 import ScrollProgress from '@/app/components/ScrollProgress'
 
@@ -309,15 +309,8 @@ export default async function DashboardPage({ searchParams }) {
               60%  { box-shadow: 0 0 0 16px rgba(220,178,74,0); transform: scale(1.05); }
               100% { box-shadow: 0 0 0 0 rgba(220,178,74,0); transform: scale(1); }
             }
-            @keyframes statPulse {
-              0%, 100% { box-shadow: 0 4px 16px rgba(0,0,0,0.14); }
-              50%      { box-shadow: 0 4px 16px rgba(0,0,0,0.14), 0 0 0 3px rgba(220,178,74,0.22); }
-            }
             .dash-title-pulse { animation: dashTitlePulse 3s ease-in-out infinite; }
             .dash-badge-pulse { animation: dashBadgePulse 1.9s ease-out infinite; }
-            .stat-card { transition: transform .22s cubic-bezier(.2,.7,.3,1); }
-            .stat-card:hover { transform: translateY(-4px) scale(1.04); z-index: 2; }
-            .stat-pulse { animation: statPulse 2.8s ease-in-out infinite; }
             .ecg { width: 100%; height: 28px; display: block; margin-bottom: 10px; }
             .ecg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
             .ecg-base { stroke: rgba(95,184,116,0.22); stroke-width: 2; }
@@ -326,8 +319,7 @@ export default async function DashboardPage({ searchParams }) {
               filter: drop-shadow(0 0 4px rgba(95,184,116,0.85));
             }
             @media (prefers-reduced-motion: reduce) {
-              .dash-title-pulse, .dash-badge-pulse, .stat-pulse { animation: none; }
-              .stat-card:hover { transform: none; }
+              .dash-title-pulse, .dash-badge-pulse { animation: none; }
             }
             /* Barra superior — distribución en móvil */
             @media (max-width: 600px) {
@@ -367,7 +359,7 @@ export default async function DashboardPage({ searchParams }) {
             // Básico (todos los planes): vistas + contactos directos.
             const stats = [
               { brand: 'views', label: 'Vistas de tu ficha', total: business.view_count, last: business.views_last_month },
-              { brand: 'whatsapp', label: 'Contactos por Whats', total: business.whatsapp_clicks, last: business.whatsapp_clicks_last_month },
+              { brand: 'whatsapp', label: 'Contactos por WhatsApp', total: business.whatsapp_clicks, last: business.whatsapp_clicks_last_month },
               { brand: 'phone', label: 'Llamadas', total: business.phone_clicks, last: business.phone_clicks_last_month },
               { brand: 'maps', label: 'Vieron tu ubicación', total: business.maps_clicks, last: business.maps_clicks_last_month },
             ]
@@ -389,66 +381,7 @@ export default async function DashboardPage({ searchParams }) {
             }
             return (
               <div style={{ marginTop: '22px' }}>
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))',
-                  gap: 'clamp(10px, 3vw, 14px)',
-                }}>
-                  {stats.map((s) => {
-                    const total = s.total || 0
-                    const d = (s.last !== null && s.last !== undefined) ? total - s.last : null
-                    const isViews = s.brand === 'views'
-                    return (
-                      <div key={s.brand}
-                        className="stat-card stat-pulse"
-                        style={{
-                        display: 'flex', flexDirection: 'column', gap: '12px',
-                        padding: 'clamp(14px, 4vw, 18px) clamp(15px, 4vw, 20px)',
-                        minHeight: '116px',
-                        background: isViews
-                          ? 'linear-gradient(135deg, rgba(220,178,74,0.18), rgba(28,59,40,0.25))'
-                          : 'linear-gradient(135deg, rgba(220,178,74,0.08), rgba(28,59,40,0.25))',
-                        border: isViews ? '1px solid rgba(220,178,74,0.5)' : '1px solid rgba(220,178,74,0.22)',
-                        borderRadius: '16px',
-                        boxShadow: '0 4px 16px rgba(0,0,0,0.14)',
-                      }}>
-                        {/* Fila: icono + número + crecimiento */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2.5vw, 11px)', minWidth: 0 }}>
-                          <BrandTile brand={s.brand} size={38} />
-                          <strong style={{
-                            fontFamily: "'Fraunces', Georgia, serif",
-                            fontSize: 'clamp(22px, 6vw, 30px)', fontWeight: 600, color: '#F6F0E0', lineHeight: 1,
-                            letterSpacing: '-0.015em', fontVariantNumeric: 'tabular-nums lining-nums',
-                            minWidth: 0, whiteSpace: 'nowrap',
-                          }}>{Number(total).toLocaleString('es-MX')}</strong>
-                          {d !== null && d > 0 && (
-                            <span style={{
-                              display: 'inline-flex', alignItems: 'center', gap: '3px',
-                              marginLeft: 'auto', flexShrink: 0, whiteSpace: 'nowrap',
-                              fontSize: '11px', fontWeight: 800, color: '#FFFFFF',
-                              background: '#3E9E59', padding: '3px 8px', borderRadius: '9999px',
-                              boxShadow: '0 1px 6px rgba(62,158,89,0.5)',
-                              fontVariantNumeric: 'tabular-nums lining-nums', lineHeight: 1,
-                            }}>
-                              <svg width="7" height="7" viewBox="0 0 10 10" aria-hidden="true" style={{ display: 'block' }}>
-                                <path d="M5 1 L9 8 L1 8 Z" fill="currentColor" />
-                              </svg>
-                              {d}
-                            </span>
-                          )}
-                        </div>
-                        {/* Label estirado, una sola línea */}
-                        <div style={{
-                          fontSize: '13px', color: 'rgba(246,240,224,0.72)', lineHeight: 1.3,
-                          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                          letterSpacing: '0.01em',
-                        }}>
-                          {s.label}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
+                <StatCards stats={stats} />
 
                 <div className="oj-zoom" style={{
                   margin: '16px 0 0', padding: '14px 18px', borderRadius: '12px',
@@ -464,7 +397,7 @@ export default async function DashboardPage({ searchParams }) {
                   <p style={{
                     margin: 0, fontSize: '14px', color: 'rgba(246,240,224,0.92)', lineHeight: 1.6,
                   }}>
-                    Esto es lo que tu presencia en En Malinalco te genera: <strong>cuánta gente descubre tu negocio y te contacta cada mes</strong> — la razón de ser de tu plan. El <strong style={{ color: '#5FB874' }}>▲</strong> es tu crecimiento vs. el mes pasado.
+                    Esto es lo que tu presencia en En Malinalco te genera: <strong>cuánta gente descubre tu negocio y te contacta cada mes</strong> — la razón de ser de tu plan. El número grande es tu total; el <strong style={{ color: '#7FD894' }}>▲</strong>, lo que sumaste este mes.
                   </p>
                 </div>
 
