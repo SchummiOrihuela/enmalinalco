@@ -4,6 +4,7 @@ export const PLANS = {
   malinalli: {
     name: "Malinalli",
     price: 99,
+    priceAnual: 990,
     label: "Esencial",
     reporte: "Esencial",
     reporteDesc: "salud de tu ficha, tasa de contacto y el Pulso de Malinalco",
@@ -22,6 +23,7 @@ export const PLANS = {
   cuauhtli: {
     name: "Cuāuhtli",
     price: 249,
+    priceAnual: 2490,
     label: "⭐ Más popular",
     reporte: "Pro",
     reporteDesc: "consultor IA, tu valor en pesos, ranking, a qué hora y de dónde te buscan",
@@ -39,6 +41,7 @@ export const PLANS = {
   ocelotl: {
     name: "Ocēlōtl",
     price: 449,
+    priceAnual: 4490,
     label: "Élite",
     reporte: "Total",
     reporteDesc: "todo lo de Pro + de dónde viene cada cliente y reporte PDF exportable",
@@ -55,6 +58,14 @@ export const PLANS = {
     ],
   },
 };
+// Pago anual: 12 meses por el precio de 10. NO se suma con Fundadores (decisión
+// de Schummi, dic 2026). Si cambias un precio, cambia también el de Stripe
+// (lookup_key "<plan>_anual"); el chequeo diario avisa si no coinciden.
+export const PERIODOS = ['mensual', 'anual']
+
+// Días que la ficha sigue visible después de terminar lo pagado.
+export const DIAS_GRACIA = 7
+
 // Plan por defecto para negocios sin plan asignado (aún no pagan).
 export const DEFAULT_PLAN = "malinalli";
 
@@ -85,7 +96,7 @@ export const FOUNDERS = {
   titulo: "Programa Fundadores",
   copy:
     "Un lugar reservado para los primeros 50 negocios que creen en el proyecto. " +
-    "Accedes a una tarifa preferente —30% menos durante tus primeros 3 meses, en el plan que elijas— " +
+    "Accedes a una tarifa preferente —30% menos durante tus primeros 3 meses, en el plan mensual que elijas— " +
     "y aseguras tu presencia en el directorio del pueblo desde el primer día. Sin permanencia.",
 };
 // Helper: devuelve el límite de fotos según el plan del negocio.
@@ -110,7 +121,7 @@ export function precioFundador(plan) {
   if (!p) return null;
   return Math.round(p * (100 - FOUNDERS.descuento)) / 100;
 }
-// Formato MXN: 174.3 → "174.30", 99 → "99".
+// Formato MXN: 174.3 → "174.30", 99 → "99", 2490 → "2,490".
 export function fmtPrecio(n) {
-  return Number.isInteger(n) ? String(n) : n.toFixed(2);
+  return Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(2);
 }

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from '@/lib/plans'
+import { PLANS, FOUNDERS, DIAS_GRACIA, precioFundador, fmtPrecio } from '@/lib/plans'
 import { registrarPaso } from '@/lib/embudo'
 import { WHATSAPP_REGISTRO, CORREO_SOPORTE } from '@/lib/contacto'
 
@@ -34,6 +34,7 @@ const DUDAS = [
             </li>
           ))}
         </ul>
+        <p className="dw-anual"><strong>¿Prefieres pagar el año?</strong> Pagas 10 meses y recibes 12: ${fmtPrecio(PLANS.malinalli.priceAnual)}, ${fmtPrecio(PLANS.cuauhtli.priceAnual)} o ${fmtPrecio(PLANS.ocelotl.priceAnual)}. No se suma con Fundadores.</p>
       </>
     ),
   },
@@ -47,7 +48,7 @@ const DUDAS = [
     key: 'cancelar',
     tema: 'los plazos y la cancelación',
     q: '¿Hay plazo forzoso? ¿Cómo cancelo?',
-    a: <p>No hay plazo: pagas mes a mes. Para cancelar nos escribes y lo hacemos por ti. Tu ficha sigue visible 7 días más, por si cambias de opinión.</p>,
+    a: <p>No hay plazo forzoso. Cancelas tú mismo: entra a tu panel, toca “Cancelar mi plan” y confirma. No se te vuelve a cobrar y tu ficha sigue visible hasta terminar lo que ya pagaste, y {DIAS_GRACIA} días más. Si pagaste el año, los meses restantes no se reembolsan.</p>,
   },
   {
     key: 'requisitos',
@@ -193,6 +194,7 @@ const CSS = `
 .dw-plan strong{font-size:16px;color:#1C3B28}
 .dw-plan s{color:#766D60}
 .dw-a .dw-nota{margin-bottom:12px;padding:9px 12px;border-radius:10px;background:rgba(220,178,74,.18);font-size:13px;line-height:1.45}
+.dw-a .dw-anual{margin-top:12px;font-size:13px}
 .dw-pie{padding:12px 16px 8px;border-top:1px solid rgba(37,32,26,.12)}
 .dw-reg{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:600;color:#1C3B28;text-decoration:none}
 .dw-reg:hover{text-decoration:underline}

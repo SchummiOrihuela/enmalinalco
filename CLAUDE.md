@@ -67,7 +67,7 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   El copy de los planes vive SOLO en `src/lib/plans.js` (dic 2026): el landing genera sus tarjetas desde `PLANS`.
   Al cambiarlo, revisa también a mano la FAQ del landing (visible + JSON-LD) y el modal `hiw`.
 - **Landing ligero (dic 2026):** planes con 4–5 beneficios de un renglón, precio arriba ("3 meses, luego $X").
-  Menú: Directorio · Mapa · Historias · Ingresar + Ojo de Jaguar + Registra (hamburguesa ≤960 px). Sin marquee.
+  Menú: Directorio · Mapa · Historias · ¿Cómo funciona? · Ingresar + Ojo de Jaguar + Registra (hamburguesa ≤1160 px). Sin marquee.
   En celular (≤768 px): sin latidos ni grano, historias en tarjeta horizontal y el duelo `#ojo-ejemplo` resumido
   (`.gj-mas` oculto; completo en `#m-jaguar`).
 - **Eventos que se quitan solos (dic 2026):** `src/lib/eventosLanding.js`. Todo evento del landing va en `espacioEvento({hasta,
@@ -202,8 +202,22 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 ## WhatsApp de dudas y embudo de registro (dic 2026)
 - `DudasWhatsApp.js` (montado en `layout.js`, solo `/` y `/login`): 5 dudas + botón a WhatsApp con mensaje listo. Número en
   `src/lib/contacto.js` (`WHATSAPP_REGISTRO`; vacío = correo). Va a la izquierda porque a la derecha vive "Volver arriba".
-- **Cancelar es manual**: no hay portal de Stripe en el panel; el texto dice "nos escribes y lo hacemos por ti".
 - **Embudo** `src/lib/embudo.js` (`registrarPaso`) → `/api/embudo` (service role) → tabla `embudo` (`supabase/sql/embudo.sql`) + GA4
   `registro_<paso>`. Resumen: `select * from embudo_resumen(30)`. Comparar visitantes por paso, no personas: el enlace del correo
   puede abrirse en otro navegador. Al abrir `/dashboard`, el equipo (`OWNER_EMAILS`) queda excluido en ese navegador.
 - `/auth/callback` con enlace vencido/usado/otro navegador → `/login?enlace=fallido` con aviso (antes regresaba sin explicar nada).
+
+## Pago anual y cancelación desde el panel (dic 2026)
+- Anual = 10 meses: **$990 / $2,490 / $4,490** (`priceAnual` en `plans.js`). **No se suma con Fundadores** ni aparta cupo.
+  Precios de Stripe por `lookup_key` `<plan>_anual` (sin env nuevas), sobre los mismos 3 productos.
+- `src/lib/suscripcion.js` = única puerta a la suscripción (precio, portal, vigente). La vigente se busca en Stripe por
+  `metadata.businessId`; no se guarda en Supabase.
+- **Cancelar/cambiar tarjeta/reactivar**: `MiSuscripcion.js` → `/api/stripe/suscripcion` → portal de Stripe. La configuración del
+  portal se reconoce por `metadata.uso=panel`: baja al final del periodo, con motivo; bajar de plan aplica al terminar lo pagado.
+- **Quien ya paga nunca pasa por un checkout nuevo** (le cobraría dos): `/api/stripe/checkout` lo manda al portal a confirmar el cambio.
+- Webhook `customer.subscription.updated`: sincroniza `plan` si cambió el precio y avisa al dueño de la baja y su motivo. La ficha solo
+  se apaga con `customer.subscription.deleted` + `DIAS_GRACIA` (7).
+- Texto legal junto al botón de pagar en `checkoutParams.js` (LFPC art. 76 Bis VIII y IX, DOF 12-dic-2025: informar cobro recurrente,
+  avisar 5 días naturales antes de renovar y permitir cancelar). El aviso previo lo manda Stripe: Settings → Billing → "Send emails about
+  upcoming renewals", con 7 días o más.
+- Los textos de cancelación viven en: landing (`.b2b-baja`, `#hiw`, FAQ visible + JSON-LD, términos), `DudasWhatsApp.js` y `MiSuscripcion.js`.
