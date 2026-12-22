@@ -1340,7 +1340,7 @@ const MARKUP = `<!-- Progress bar -->
       </div>
       <div class="founders p-anio">
         <span class="founders-mark">📅</span>
-        <p class="founders-copy"><strong>Pagas 10 meses y recibes 12</strong>, en un solo cobro. No se suma con Fundadores.</p>
+        <p class="founders-copy"><strong>Pagas 10 meses y recibes 12</strong>, en un solo cobro.</p>
       </div>
       <div class="founders p-mes">
         <span class="founders-mark">🌵</span>
