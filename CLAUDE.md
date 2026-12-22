@@ -70,6 +70,8 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   Menú: Directorio · Mapa · Historias · Ingresar + Ojo de Jaguar + Registra (hamburguesa ≤960 px). Sin marquee.
   En celular (≤768 px): sin latidos ni grano, historias en tarjeta horizontal y el duelo `#ojo-ejemplo` resumido
   (`.gj-mas` oculto; completo en `#m-jaguar`).
+- **Eventos que se quitan solos (dic 2026):** `src/lib/eventosLanding.js`. Todo evento del landing va en `espacioEvento({hasta,
+  evento, fijo})`: pasado `hasta` (hora de México) se muestra la tarjeta fija. Nunca pegar un evento suelto en el MARKUP.
 - **Fotos del landing:** versiones ≤640 px en `public/img/landing/` con el MISMO nombre de archivo que la original
   (`fotoLanding()`). Al agregar una categoría con foto nueva, crea también su versión ahí (si falta, queda el color).
 

@@ -5,6 +5,7 @@ import { CATEGORIAS, slugDeCategoria } from "@/lib/categorias";
 import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
 import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from "@/lib/plans";
+import { espacioEvento, aplicarEventos } from "@/lib/eventosLanding";
 
 // Fotos del inicio: versiones ligeras (≤720 px) en /img/landing, con el mismo nombre de archivo.
 const fotoLanding = (ruta) => '/img/landing/' + ruta.split('/').pop();
@@ -55,6 +56,31 @@ const PLAN_CARDS = Object.entries(PLANS).map(([tier, p]) => {
         <span class="plan-cta">Elegir ${p.name} →</span>
       </div>`;
 }).join('');
+
+// Tarjeta de temporada en Destacados. Para un evento nuevo: cambia `hasta` y `evento`; `fijo` se queda.
+const ESPACIO_TEMPORADA = espacioEvento({
+  hasta: '2026-12-24',
+  evento: `<a href="/historias/posadas-navidenas-malinalco" class="pcard-sm" style="text-decoration:none;color:inherit">
+          <div class="pcard-sm-img">
+            <img src="/img/landing/posadas-navidenas-malinalco.webp" alt="Posadas y Navidad en Malinalco — del 16 al 24 de diciembre" width="260" height="200" loading="lazy">
+          </div>
+          <div class="pcard-sm-body">
+            <div class="pcard-sm-cat">Evento · Diciembre</div>
+            <div class="pcard-sm-name">Posadas y Navidad</div>
+            <div class="pcard-sm-sub">Del 16 al 24 de diciembre: ponche, piñatas y el pueblo iluminado</div>
+          </div>
+        </a>`,
+  fijo: `<a href="/historias/que-hacer-malinalco" class="pcard-sm" style="text-decoration:none;color:inherit">
+          <div class="pcard-sm-img">
+            <img src="/img/landing/que-hacer-malinalco.webp" alt="Qué hacer en Malinalco" width="260" height="200" loading="lazy">
+          </div>
+          <div class="pcard-sm-body">
+            <div class="pcard-sm-cat">Guía del pueblo</div>
+            <div class="pcard-sm-name">Qué hacer en Malinalco</div>
+            <div class="pcard-sm-sub">Los planes que valen la pena, en un solo lugar</div>
+          </div>
+        </a>`,
+});
 
 const STYLE = `
 .hero-owner{display:inline-block;margin-top:14px;font-size:14px;color:rgba(242,237,227,.85);text-decoration:none}
@@ -1197,16 +1223,7 @@ const MARKUP = `<!-- Progress bar -->
       <!-- Small cards column -->
       <div style="display:flex;flex-direction:column;gap:var(--s4)">
 
-        <a href="/historias/posadas-navidenas-malinalco" class="pcard-sm rv rv-d1" style="text-decoration:none;color:inherit">
-          <div class="pcard-sm-img">
-            <img src="/img/landing/posadas-navidenas-malinalco.webp" alt="Posadas y Navidad en Malinalco — del 16 al 24 de diciembre" width="260" height="200" loading="lazy">
-          </div>
-          <div class="pcard-sm-body">
-            <div class="pcard-sm-cat">Evento · Diciembre</div>
-            <div class="pcard-sm-name">Posadas y Navidad</div>
-            <div class="pcard-sm-sub">Del 16 al 24 de diciembre: ponche, piñatas y el pueblo iluminado</div>
-          </div>
-        </a>
+        <div class="rv rv-d1">${ESPACIO_TEMPORADA}</div>
 
         <div class="pcard-sm rv rv-d1">
           <div class="pcard-sm-img">
@@ -1763,6 +1780,8 @@ export default function Home() {
   useEffect(() => {
     document.body.classList.add("on-hero");
     document.documentElement.setAttribute("data-theme", "dark");
+
+    aplicarEventos(document);
 
     const run = () => {
       /* ──────────────────────────────────────────
