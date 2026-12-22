@@ -1,22 +1,8 @@
-import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
-import { FOUNDERS } from '@/lib/plans';
+import { FOUNDERS, PERIODOS } from '@/lib/plans';
 import { buildCheckoutParams } from '@/lib/checkoutParams';
-import { createClient } from '@/lib/supabaseServer';
-
-// Init perezoso: no instanciar Stripe al cargar el módulo para que `next build`
-// (fase de recolección de datos) no truene cuando STRIPE_SECRET_KEY no está en
-// el entorno (CI/local). El cliente se crea en el primer request.
-let _stripe;
-function getStripe() {
-  return (_stripe ??= new Stripe(process.env.STRIPE_SECRET_KEY));
-}
-
-const PRICE_MAP = {
-  malinalli: process.env.STRIPE_PRICE_MALINALLI,
-  cuauhtli: process.env.STRIPE_PRICE_CUAUHTLI,
-  ocelotl: process.env.STRIPE_PRICE_OCELOTL,
-};
+import { negocioPropio } from '@/lib/negocioPropio';
+import { getStripe, idDePrecio, suscripcionDe, planDePrecio, abrirPortal } from '@/lib/suscripcion';
 
 // ¿Queda cupo Fundador? Consulta el conteo real con el service role.
 // (El lugar se RECLAMA de forma atómica en el webhook al confirmarse el pago;
@@ -43,48 +29,57 @@ async function founderSpotAvailable() {
   }
 }
 
+// Lleva al portal de Stripe a confirmar el cambio. Al subir de plan se cobra la
+// diferencia; al bajar (o pasar de anual a mensual) aplica al terminar lo pagado.
+async function cambiarPlan({ actual, price, periodo, origin }) {
+  const item = actual.items.data[0];
+  const descuento = actual.discounts?.length > 0;
+  if (descuento && periodo === 'anual' && planDePrecio(item.price).periodo === 'mensual') {
+    return { error: 'Hoy tienes tu precio Fundadores, que no se suma con el pago anual. Cuando terminen esos meses te cambias aquí mismo. Si lo quieres antes, escríbenos.' };
+  }
+  const flujo = item.price.id === price || actual.status !== 'active' ? undefined : {
+    type: 'subscription_update_confirm',
+    subscription_update_confirm: { subscription: actual.id, items: [{ id: item.id, price, quantity: 1 }] },
+  };
+  const { url } = await abrirPortal({ customer: actual.customer, origin, flujo });
+  return { url, cambio: true };
+}
+
 export async function POST(request) {
   try {
-    const { tier, businessId } = await request.json();
+    const { tier, businessId, periodo = 'mensual' } = await request.json();
 
-    const price = PRICE_MAP[tier];
+    const price = PERIODOS.includes(periodo) ? await idDePrecio(tier, periodo) : null;
     if (!price) {
-      return NextResponse.json({ error: 'Tier inválido' }, { status: 400 });
+      return NextResponse.json({ error: 'Ese plan no está disponible' }, { status: 400 });
     }
 
-    // Solo el dueño con sesión, y solo para SU negocio. Antes cualquiera podía
-    // abrir un checkout sin negocio ligado (pasó el 21-nov-2026): si alguien lo
-    // pagaba, Stripe cobraba y el webhook no tenía ficha que activar.
-    if (typeof businessId !== 'string' || !businessId) {
-      return NextResponse.json({ error: 'Falta el negocio' }, { status: 400 });
-    }
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      return NextResponse.json({ error: 'Inicia sesión para contratar tu plan' }, { status: 401 });
-    }
-    const { data: negocio } = await supabase
-      .from('businesses')
-      .select('id')
-      .eq('id', businessId)
-      .eq('owner_id', user.id)
-      .maybeSingle();
-    if (!negocio) {
-      return NextResponse.json({ error: 'Ese negocio no es tuyo' }, { status: 403 });
+    // Antes cualquiera podía abrir un checkout sin negocio ligado (pasó el
+    // 21-nov-2026): si alguien lo pagaba, Stripe cobraba y el webhook no tenía
+    // ficha que activar.
+    const negocio = await negocioPropio(businessId);
+    if (negocio.error) {
+      return NextResponse.json({ error: negocio.error }, { status: negocio.status });
     }
 
     const origin = request.headers.get('origin') || 'http://localhost:3000';
 
-    // Elegibilidad Fundador: solo tiers elegibles y si aún hay cupo.
-    const isFounder =
-      FOUNDERS.tiers.includes(tier) && (await founderSpotAvailable());
+    // Si ya paga, se CAMBIA su suscripción; un checkout nuevo le cobraría dos.
+    const actual = await suscripcionDe(negocio.id);
+    if (actual) return NextResponse.json(await cambiarPlan({ actual, price, periodo, origin }));
 
-    const meta = { businessId, tier, founder: isFounder ? 'pending' : '' };
+    // Elegibilidad Fundador: pago mensual (el anual ya trae su descuento),
+    // tiers elegibles y si aún hay cupo.
+    const isFounder =
+      periodo === 'mensual' && FOUNDERS.tiers.includes(tier) && (await founderSpotAvailable());
+
+    const meta = { businessId, tier, periodo, founder: isFounder ? 'pending' : '' };
 
     // Fundador: el cupón (30% × 3 meses) se crea una vez en Stripe y su id va en
     // STRIPE_FOUNDER_COUPON. Parámetros compartidos con el chequeo diario.
     const sessionParams = buildCheckoutParams({
       price,
+      periodo,
       origin,
       metadata: meta,
       founderCoupon: isFounder ? process.env.STRIPE_FOUNDER_COUPON : undefined,
@@ -95,6 +90,6 @@ export async function POST(request) {
     return NextResponse.json({ url: session.url });
   } catch (err) {
     console.error('Stripe checkout error:', err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: 'No pudimos abrir el pago. Intenta de nuevo o escríbenos por WhatsApp.' }, { status: 500 });
   }
 }

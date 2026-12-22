@@ -1,16 +1,8 @@
-import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
-import { sendOwnerEmail, nuevoClienteEmail, clienteEnGraciaEmail, pagoFallidoEmail } from '@/lib/notify';
+import { sendOwnerEmail, nuevoClienteEmail, clienteEnGraciaEmail, pagoFallidoEmail, bajaProgramadaEmail, cambioSuscripcionEmail } from '@/lib/notify';
+import { DIAS_GRACIA } from '@/lib/plans';
+import { getStripe, planDePrecio, terminaEl } from '@/lib/suscripcion';
 
-// Días que un negocio sigue visible tras cancelar/vencer su suscripción.
-const GRACE_DAYS = 7;
-
-// Init perezoso: no instanciar Stripe al cargar el módulo para que `next build`
-// no truene cuando STRIPE_SECRET_KEY no está en el entorno (CI/local).
-let _stripe;
-function getStripe() {
-  return (_stripe ??= new Stripe(process.env.STRIPE_SECRET_KEY));
-}
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -83,7 +75,7 @@ export async function POST(request) {
     switch (event.type) {
       case 'checkout.session.completed': {
         const s = event.data.object;
-        const { businessId, tier, founder } = s.metadata || {};
+        const { businessId, tier, periodo, founder } = s.metadata || {};
         if (businessId) {
           // Al contratar: activo, con plan y sin periodo de gracia pendiente.
           await updateBusiness(businessId, {
@@ -100,7 +92,48 @@ export async function POST(request) {
 
           // Aviso al dueño del directorio: tienes un cliente nuevo.
           const nombre = await getBusinessName(businessId);
-          const { subject, html } = nuevoClienteEmail({ nombre, tier });
+          const { subject, html } = nuevoClienteEmail({ nombre, tier, periodo });
+          await sendOwnerEmail(subject, html);
+        }
+        break;
+      }
+      case 'customer.subscription.updated': {
+        const sub = event.data.object;
+        const antes = event.data.previous_attributes || {};
+        const { businessId } = sub.metadata || {};
+        if (!businessId) break;
+
+        // Cambio de plan desde el portal. `items` también cambia en cada
+        // renovación (fechas), por eso se compara el precio.
+        const precio = sub.items.data[0]?.price;
+        const precioAntes = antes.items?.data?.[0]?.price?.id;
+        if (precioAntes && precio && precioAntes !== precio.id) {
+          const { tier, periodo } = planDePrecio(precio);
+          if (!tier) throw new Error(`precio desconocido en ${sub.id}: ${precio.id}`);
+          await updateBusiness(businessId, { plan: tier });
+          const nombre = await getBusinessName(businessId);
+          const { subject, html } = cambioSuscripcionEmail({ nombre, texto: `Cambió al plan ${tier}, pago ${periodo}.` });
+          await sendOwnerEmail(subject, html);
+        }
+
+        // Baja programada: la ficha NO se toca; sigue activa hasta que Stripe
+        // mande customer.subscription.deleted al terminar lo pagado. El motivo
+        // puede llegar en un segundo evento.
+        const fin = terminaEl(sub);
+        const cambioFin = 'cancel_at' in antes || 'cancel_at_period_end' in antes;
+        const motivoNuevo = !!(antes.cancellation_details && (sub.cancellation_details?.feedback || sub.cancellation_details?.comment));
+        if (fin && (cambioFin || motivoNuevo)) {
+          const nombre = await getBusinessName(businessId);
+          const { subject, html } = bajaProgramadaEmail({
+            nombre,
+            fin,
+            motivo: sub.cancellation_details?.feedback,
+            comentario: sub.cancellation_details?.comment,
+          });
+          await sendOwnerEmail(subject, html);
+        } else if (!fin && cambioFin && sub.status !== 'canceled') {
+          const nombre = await getBusinessName(businessId);
+          const { subject, html } = cambioSuscripcionEmail({ nombre, texto: 'Había cancelado y reactivó su plan. Se queda.' });
           await sendOwnerEmail(subject, html);
         }
         break;
@@ -113,7 +146,7 @@ export async function POST(request) {
           // visible (ver src/lib/visibility.js) hasta grace_until, y al vencer
           // se oculta sola, sin cron. is_active=false refleja que ya no paga.
           const graciaHasta = new Date(
-            Date.now() + GRACE_DAYS * 24 * 60 * 60 * 1000
+            Date.now() + DIAS_GRACIA * 24 * 60 * 60 * 1000
           ).toISOString();
           await updateBusiness(businessId, {
             is_active: false,

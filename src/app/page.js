@@ -5,7 +5,7 @@ import { registrarPaso } from "@/lib/embudo";
 import { CATEGORIAS, slugDeCategoria } from "@/lib/categorias";
 import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
-import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from "@/lib/plans";
+import { PLANS, FOUNDERS, DIAS_GRACIA, precioFundador, fmtPrecio } from "@/lib/plans";
 import { espacioEvento, aplicarEventos } from "@/lib/eventosLanding";
 
 // Fotos del inicio: versiones ligeras (≤720 px) en /img/landing, con el mismo nombre de archivo.
@@ -51,7 +51,10 @@ const PLAN_CARDS = Object.entries(PLANS).map(([tier, p]) => {
             <div class="plan-name">${p.name}${tier === 'cuauhtli' ? ' <span class="plan-badge">Más popular</span>' : ''}</div>
             <div class="plan-sub">${p.tagline}</div>
           </div>
-          <div class="plan-price">${precio}</div>
+          <div class="plan-price"><div class="p-mes">${precio}</div><div class="p-anio">
+            <div class="plan-amt">$${fmtPrecio(p.priceAnual)}<small>/año</small></div>
+            <div class="plan-per">Te ahorras $${fmtPrecio(p.price * 12 - p.priceAnual)}</div>
+          </div></div>
         </div>
         <ul class="plan-feats">${beneficios}</ul>
         <span class="plan-cta">Elegir ${p.name} →</span>
@@ -98,8 +101,8 @@ const STYLE = `
   background:linear-gradient(180deg,#F0D77A,#DCB24A);animation:ojPill 2.8s ease-in-out infinite;white-space:nowrap}
 .ojpill:hover{filter:brightness(1.06)}
 nav.dnav a,.hcta{white-space:nowrap}
-@media(max-width:1200px){nav.dnav{gap:var(--s6)}}
-@media(max-width:960px){nav.dnav{display:none!important}.hbg{display:flex!important}}
+@media(max-width:1280px){#hdr nav.dnav{gap:var(--s5)}#hdr .hdr-inner{gap:var(--s5)}}
+@media(max-width:1160px){nav.dnav{display:none!important}.hbg{display:flex!important}}
 .ojpill-eye{display:inline-flex;width:20px;height:20px;animation:ojEye 2.6s ease-in-out infinite}.ojpill-eye svg{width:100%;height:100%}
 @keyframes ojPill{0%,100%{box-shadow:0 0 0 0 rgba(231,200,106,.55)}55%{box-shadow:0 0 0 9px rgba(231,200,106,0)}}
 @media(max-width:640px){.ojpill{padding:6px 10px 6px 7px;font-size:12.5px}.ojpill-t{display:none}.ojpill-eye{width:22px;height:22px}}
@@ -703,6 +706,19 @@ nav.dnav a:hover::after{transform:scaleX(1)}
   .pcrd.star,.b2b-cta,.mali-pulse{animation:none}
 }
 
+/* Mensual / anual: las tarjetas traen los dos precios y aquí se muestra uno */
+.pcards[data-periodo=mensual] .p-anio,.pcards[data-periodo=anual] .p-mes{display:none}
+.per-sw{display:flex;gap:6px;padding:5px;border-radius:999px;background:rgba(242,237,227,.06);border:1px solid rgba(242,237,227,.18)}
+.per-sw button{flex:1 1 0;min-height:44px;padding:8px 12px;border-radius:999px;font-size:var(--t-sm);font-weight:700;color:rgba(242,237,227,.8);white-space:nowrap}
+.per-sw button[data-periodo=anual]{flex-grow:1.7}
+.per-sw b{margin-left:6px;font-weight:700;color:#E7C86A}
+.per-sw button[aria-pressed=true]{background:#F2EDE3;color:#25201A}
+.per-sw button[aria-pressed=true] b{color:#7A5A0E}
+.b2b-baja{margin-top:var(--s2);padding:var(--s4) var(--s5);border-radius:var(--r-lg);border:1px solid rgba(130,201,148,.3);
+  font-size:var(--t-sm);line-height:1.55;color:rgba(242,237,227,.78)}
+.b2b-baja strong{color:var(--verde-lt)}
+.b2b-baja span{white-space:nowrap;opacity:.75}
+
 /* Banner Fundadores (gancho de lanzamiento) */
 .founders{display:flex;gap:var(--s4);align-items:center;
   background:linear-gradient(135deg,rgba(200,150,60,.14),rgba(58,107,71,.14));
@@ -732,9 +748,13 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .hiw-title em{font-style:italic;color:var(--verde)}
 .hiw-sub{font-size:var(--t-sm);line-height:1.65;color:var(--ink);opacity:.62;margin:0 0 var(--s6)}
 .if-error{margin-top:var(--s3);font-size:var(--t-xs);color:var(--terra);text-align:center}
-.hiw-steps{display:flex;flex-direction:column;gap:var(--s5);margin-bottom:var(--s8)}
+.hiw-steps{display:flex;flex-direction:column;gap:var(--s5);margin-bottom:var(--s6)}
 .hiw-steps li{display:flex;gap:var(--s4);align-items:flex-start}
 .hiw-extra{margin:4px 0 18px;font-size:14px;line-height:1.55;opacity:.85}
+.hiw-baja{margin:0 0 var(--s4);padding:var(--s4);border-radius:var(--r-lg);border:1px solid rgba(130,201,148,.3);
+  font-size:14px;line-height:1.55;color:rgba(240,232,212,.75)}
+.hiw-baja strong{color:var(--verde-lt)}
+.hiw-mail{display:block;padding:14px 0 0;text-align:center;font-size:14px;color:rgba(240,232,212,.75);text-decoration:underline}
 .hiw-num{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--verde);
   color:#fff;font-weight:700;font-size:var(--t-sm);display:flex;align-items:center;justify-content:center}
 .hiw-steps li div{display:flex;flex-direction:column;gap:2px}
@@ -1060,6 +1080,7 @@ const MARKUP = `<!-- Progress bar -->
       <a href="/directorio">Directorio</a>
       <a href="/mapa">Mapa</a>
       <a href="/historias">Historias</a>
+      <a href="#" data-hiw-open aria-haspopup="dialog">¿Cómo funciona?</a>
       <a href="#" data-modal="m-ingresar">Ingresar</a>
     </nav>
 
@@ -1083,6 +1104,7 @@ const MARKUP = `<!-- Progress bar -->
   <a href="/directorio">Directorio <span>→</span></a>
   <a href="/mapa">Mapa <span>→</span></a>
   <a href="/historias">Historias del pueblo <span>→</span></a>
+  <a href="#" data-hiw-open>¿Cómo funciona? <span>→</span></a>
   <a href="#" data-oj-open>Ojo de Jaguar <span>→</span></a>
   <a href="#" data-modal="m-ingresar">Ingresar <span>→</span></a>
   <a href="#negocios" class="mnav-cta">Registra tu negocio</a>
@@ -1303,23 +1325,31 @@ const MARKUP = `<!-- Progress bar -->
 
       <p class="b2b-libres" id="b2b-libres" hidden></p>
 
-      <button type="button" id="b2b-steps" class="b2b-cta rv rv-d3" aria-haspopup="dialog">
+      <button type="button" id="b2b-steps" data-hiw-open class="b2b-cta rv rv-d3" aria-haspopup="dialog">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
         ¿Cómo funciona?
       </button>
     </div>
 
     <!-- Pricing cards side -->
-    <div class="pcards rv rv-d1">
+    <div class="pcards rv rv-d1" id="pcards" data-periodo="mensual">
 
-      <div class="founders">
+      <div class="per-sw" role="group" aria-label="Forma de pago">
+        <button type="button" data-periodo="mensual" aria-pressed="true">Mensual</button>
+        <button type="button" data-periodo="anual" aria-pressed="false">Anual <b>2 meses gratis</b></button>
+      </div>
+      <div class="founders p-anio">
+        <span class="founders-mark">📅</span>
+        <p class="founders-copy"><strong>Pagas 10 meses y recibes 12</strong>, en un solo cobro. No se suma con Fundadores.</p>
+      </div>
+      <div class="founders p-mes">
         <span class="founders-mark">🌵</span>
-        <p class="founders-copy"><strong>Fundadores: ${FOUNDERS.descuento}% menos tus primeros ${FOUNDERS.mesesDescuento} meses</strong>, en el plan que elijas. Solo para los primeros 50 negocios.</p>
+        <p class="founders-copy"><strong>Fundadores: ${FOUNDERS.descuento}% menos tus primeros ${FOUNDERS.mesesDescuento} meses</strong>, en el plan mensual que elijas. Solo para los primeros 50 negocios.</p>
       </div>
 ${PLAN_CARDS}
 
-      <p style="font-size:var(--t-sm);color:rgba(242,237,227,.6);text-align:center;margin-top:var(--s3);letter-spacing:.01em">
-        Precios en MXN · Sin permanencia, cancela cuando quieras
+      <p class="b2b-baja">
+        <strong>Cancelas tú mismo, cuando quieras.</strong> Entras a tu panel, tocas “Cancelar mi plan” y confirmas. Tu ficha sigue visible hasta terminar lo que ya pagaste. <span>Precios en MXN.</span>
       </p>
     </div>
 
@@ -1337,14 +1367,13 @@ ${PLAN_CARDS}
     <ol class="hiw-steps">
       <li><span class="hiw-num">1</span><div><strong>Elige tu plan y escribe tu correo</strong><span>Te mandamos un enlace de acceso al instante (sin contraseñas). Tu cuenta se crea sola. Si no llega en un minuto, revisa spam.</span></div></li>
       <li><span class="hiw-num">2</span><div><strong>Arma tu ficha (unos 10 minutos)</strong><span>Al abrir el enlace entras a tu panel con una guía paso a paso: datos, WhatsApp y ubicación, fotos y horario. Desde tu celular o laptop.</span></div></li>
-      <li><span class="hiw-num">3</span><div><strong>Activa tu plan con pago seguro</strong><span>Pagas con tarjeta vía Stripe. Si eres de los primeros 50, se aplica solo el <b class="hiw-hl">Programa Fundadores: 30% menos tus 3 primeros meses</b> ($69.30 · $174.30 · $314.30). Sin permanencia.</span></div></li>
+      <li><span class="hiw-num">3</span><div><strong>Activa tu plan con pago seguro</strong><span>Con tarjeta vía Stripe, como prefieras:</span><span><b class="hiw-hl">Mes a mes:</b> si eres de los primeros 50, 30% menos tus 3 primeros meses.</span><span><b class="hiw-hl">Todo el año:</b> pagas 10 meses y recibes 12.</span></div></li>
       <li><span class="hiw-num">4</span><div><strong>Visible al instante</strong><span>En cuanto se confirma el pago, tu ficha aparece en el directorio, tu categoría y el buscador. Sin revisión ni espera.</span></div></li>
     </ol>
+    <div class="hiw-baja"><strong>¿Y si quiero cancelar?</strong> Entra a tu panel, toca “Cancelar mi plan” y confirma. No se te vuelve a cobrar y tu ficha sigue visible hasta terminar lo que ya pagaste. Si pagaste el año, los meses restantes no se reembolsan.</div>
     <p class="hiw-extra"><strong>Y después, cada semana:</strong> Con ${ojoJaguarSVG(16, 'ojp6')} <b class="hiw-hl">Ojo de Jaguar</b>, tu consultor con IA, sabes qué hacer para recibir más clientes.</p>
-    <a href="mailto:soporte@enmalinalco.com?subject=Quiero%20anunciar%20mi%20negocio%20en%20enmalinalco.com" class="hiw-cta">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
-      ¿Tienes alguna duda? Escríbenos un mail
-    </a>
+    <a href="#negocios" class="hiw-cta" id="hiw-planes">Ver planes y registrarme</a>
+    <a href="mailto:soporte@enmalinalco.com?subject=Quiero%20anunciar%20mi%20negocio%20en%20enmalinalco.com" class="hiw-mail">¿Tienes alguna duda? Escríbenos un mail</a>
   </div>
 </div>
 
@@ -1465,6 +1494,8 @@ ${PLAN_CARDS}
       <p>Horarios, precios y disponibilidad pueden cambiar. Te recomendamos confirmar directamente con cada negocio antes de tu visita.</p>
       <h4>Los negocios son suyos</h4>
       <p>Cada establecimiento es responsable de la información de su ficha. enmalinalco.com no presta los servicios anunciados ni responde por ellos.</p>
+      <h4>Planes, renovación y cancelación</h4>
+      <p>Los planes para negocios se pagan por mes o por año y se renuevan solos hasta que canceles. Cancelas cuando quieras desde tu panel, sin penalización: no se te vuelve a cobrar y tu ficha sigue visible hasta terminar el periodo que ya pagaste. No hay reembolso por los días o meses restantes de ese periodo.</p>
       <h4>¿Dudas?</h4>
       <p>Escríbenos a <a href="mailto:soporte@enmalinalco.com">soporte@enmalinalco.com</a>. Con gusto te ayudamos.</p>
     </div>
@@ -1630,7 +1661,21 @@ ${PLAN_CARDS}
         <summary>¿Cuánto cuesta anunciar mi negocio?
           <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </summary>
-        <div class="faq-a">Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449 al mes. Los primeros 50 negocios pagan 30% menos durante sus primeros 3 meses (Programa Fundadores), en el plan que elijan. Sin permanencia: cancelas cuando quieras.</div>
+        <div class="faq-a">Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449 al mes. Los primeros 50 negocios pagan 30% menos durante sus primeros 3 meses (Programa Fundadores), en el pago mensual del plan que elijan. También hay pago anual: 12 meses por el precio de 10.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary>¿Puedo pagar todo el año?
+          <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </summary>
+        <div class="faq-a">Sí. Pagas 10 meses y recibes 12: Malinalli $990, Cuāuhtli $2,490 y Ocēlōtl $4,490 al año, en un solo cobro. Es otra forma de ahorrar, así que no se suma con el 30% Fundadores, que es para el pago mensual.</div>
+      </details>
+
+      <details class="faq-item">
+        <summary>¿Cómo cancelo mi plan?
+          <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </summary>
+        <div class="faq-a">Tú mismo, en un minuto: 1) entra a tu panel; 2) toca “Cancelar mi plan”; 3) confirma. No hay plazo forzoso ni penalización y no se te vuelve a cobrar. Tu ficha sigue visible hasta terminar lo que ya pagaste, y ${DIAS_GRACIA} días más por si cambias de opinión. Si pagaste el año, los meses restantes no se reembolsan, pero los aprovechas completos.</div>
       </details>
 
       <details class="faq-item">
@@ -1767,7 +1812,9 @@ const faqSchema = {
   mainEntity: [
     { q: "¿Qué es enmalinalco.com?", a: "enmalinalco.com es la guía y el directorio de Malinalco, hechos por quienes vivimos aquí. Reúne restaurantes, hospedaje, artesanías, cultura y ecoturismo, junto con rutas, historias y recomendaciones locales, para que encuentres todo lo que vale la pena en un solo lugar." },
     { q: "¿Cómo registro mi negocio en el directorio?", a: "En 4 pasos: 1) en Para negocios elige tu plan y escribe tu correo; 2) abre el enlace y arma tu ficha con la guía (unos 10 minutos); 3) activa tu plan con pago seguro, si eres de los primeros 50 ya con el 30% Fundadores; 4) en cuanto se confirma el pago, tu ficha queda visible al instante." },
-    { q: "¿Cuánto cuesta anunciar mi negocio?", a: "Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449 al mes. Los primeros 50 negocios pagan 30% menos durante sus primeros 3 meses (Programa Fundadores), en el plan que elijan. Sin permanencia: cancelas cuando quieras." },
+    { q: "¿Cuánto cuesta anunciar mi negocio?", a: "Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449 al mes. Los primeros 50 negocios pagan 30% menos durante sus primeros 3 meses (Programa Fundadores), en el pago mensual del plan que elijan. También hay pago anual: 12 meses por el precio de 10." },
+    { q: "¿Puedo pagar todo el año?", a: "Sí. Pagas 10 meses y recibes 12: Malinalli $990, Cuāuhtli $2,490 y Ocēlōtl $4,490 al año, en un solo cobro. Es otra forma de ahorrar, así que no se suma con el 30% Fundadores, que es para el pago mensual." },
+    { q: "¿Cómo cancelo mi plan?", a: `Tú mismo, en un minuto: 1) entra a tu panel; 2) toca “Cancelar mi plan”; 3) confirma. No hay plazo forzoso ni penalización y no se te vuelve a cobrar. Tu ficha sigue visible hasta terminar lo que ya pagaste, y ${DIAS_GRACIA} días más por si cambias de opinión. Si pagaste el año, los meses restantes no se reembolsan, pero los aprovechas completos.` },
     { q: "¿Qué se puede hacer en Malinalco?", a: "En Malinalco puedes subir a la zona arqueológica, con su templo azteca tallado en roca viva; recorrer el mercado artesanal; visitar la Parroquia del Divino Salvador y el Museo Mario Schneider; conocer el criadero de truchas y probar la gastronomía local. Es un Pueblo Mágico para caminar con calma, entre calles empedradas y montañas." },
     { q: "¿Cómo llego a Malinalco desde CDMX o Toluca?", a: "Desde la Ciudad de México son entre 2 y 2.5 horas en auto, normalmente por la ruta hacia Chalma. Desde Toluca es más rápido, alrededor de 1.5 horas. También hay transporte foráneo que conecta con el pueblo, aunque lo más cómodo es llegar en coche para moverte por la zona." },
     { q: "¿Qué hacer en un fin de semana en Malinalco?", a: "Un plan ideal de dos días: el sábado por la mañana sube a la zona arqueológica, baja a desayunar al centro y recorre el mercado y la parroquia; por la tarde, un museo y un café tranquilo. El domingo, naturaleza: el criadero de truchas, un paseo entre montañas o una visita a Chalma, y comida local antes de volver. Todo a ritmo de pueblo, sin prisas." },
@@ -2048,13 +2095,20 @@ export default function Home() {
         }
 
         // ── pcards del landing → llevan al registro/login (Patrón A) ──
+        const pcards = document.getElementById('pcards');
+        const perBtns = pcards.querySelectorAll('.per-sw button');
+        perBtns.forEach((b) => b.addEventListener('click', () => {
+          pcards.dataset.periodo = b.dataset.periodo;
+          perBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        }));
         document.querySelectorAll('.pcrd[data-tier]').forEach(card => {
           card.style.cursor = 'pointer';
           const elegir = () => {
             // Recordamos el plan para destacarlo en el panel tras el login.
             try { localStorage.setItem('em_plan_elegido', card.dataset.tier); } catch (e) { /* modo privado */ }
-            registrarPaso('plan', card.dataset.tier);
-            window.location.href = '/login?plan=' + card.dataset.tier;
+            const anual = pcards.dataset.periodo === 'anual';
+            registrarPaso('plan', card.dataset.tier + (anual ? '_anual' : ''));
+            window.location.href = '/login?plan=' + card.dataset.tier + (anual ? '&periodo=anual' : '');
           };
           card.setAttribute('role', 'link');
           card.addEventListener('click', elegir);
@@ -2063,13 +2117,21 @@ export default function Home() {
 
         // ── Modal "¿Cómo funciona?" ──
         const hiw = document.getElementById('hiw');
-        const hiwOpen = document.getElementById('b2b-steps');
         const hiwClose = document.getElementById('hiw-close');
-        if (hiw && hiwOpen) {
-          const openHiw = () => { hiw.hidden = false; document.body.classList.add('hiw-open'); hiwClose && hiwClose.focus(); };
-          const closeHiw = () => { hiw.hidden = true; document.body.classList.remove('hiw-open'); hiwOpen.focus(); };
-          hiwOpen.addEventListener('click', openHiw);
-          hiwClose && hiwClose.addEventListener('click', closeHiw);
+        if (hiw && hiwClose) {
+          let opener = null;
+          const openHiw = (e) => {
+            e.preventDefault();
+            opener = e.currentTarget;
+            hiw.hidden = false;
+            hiw.querySelector('.hiw-box').scrollTop = 0;
+            document.body.classList.add('hiw-open');
+            hiwClose.focus();
+          };
+          const closeHiw = () => { hiw.hidden = true; document.body.classList.remove('hiw-open'); opener && opener.focus(); };
+          document.querySelectorAll('[data-hiw-open]').forEach((b) => b.addEventListener('click', openHiw));
+          hiwClose.addEventListener('click', closeHiw);
+          document.getElementById('hiw-planes').addEventListener('click', () => { opener = null; closeHiw(); });
           hiw.addEventListener('click', (e) => { if (e.target === hiw) closeHiw(); });
           document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !hiw.hidden) closeHiw(); });
         }

@@ -1,8 +1,10 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from '@/lib/plans'
+import { CORREO_SOPORTE } from '@/lib/contacto'
 import OjoJaguar from '@/app/components/OjoJaguar'
 import { registrarPaso } from '@/lib/embudo'
+import MiSuscripcion from './MiSuscripcion'
 
 const ORDER = ['malinalli', 'cuauhtli', 'ocelotl']
 
@@ -43,6 +45,30 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
     } catch { /* modo privado */ }
   }, [activePlan])
 
+  // Mensual o anual; si lo eligió en la portada, llega marcado.
+  const [periodo, setPeriodo] = useState('mensual')
+  // Suscripción en Stripe: undefined = cargando, null = no tiene.
+  const [sub, setSub] = useState(isActive ? undefined : null)
+  const [errorSub, setErrorSub] = useState(false)
+  useEffect(() => {
+    if (!isActive) {
+      try {
+        if (localStorage.getItem('em_periodo_elegido') === 'anual') setPeriodo('anual') // eslint-disable-line react-hooks/set-state-in-effect
+      } catch { /* modo privado */ }
+      return
+    }
+    let vivo = true
+    fetch(`/api/stripe/suscripcion?businessId=${businessId}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+      .then((d) => {
+        if (!vivo) return
+        setSub(d.sub)
+        if (d.sub) setPeriodo(d.sub.periodo)
+      })
+      .catch(() => { if (vivo) { setSub(null); setErrorSub(true) } })
+    return () => { vivo = false }
+  }, [businessId, isActive])
+
   async function handleSubscribe(tier) {
     if (loading) return
     setLoading(tier)
@@ -50,10 +76,10 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier, businessId }),
+        body: JSON.stringify({ tier, businessId, periodo }),
       })
       const data = await res.json()
-      if (data.url) { registrarPaso('pago_inicio', tier); window.location.assign(data.url) }
+      if (data.url) { registrarPaso('pago_inicio', periodo === 'anual' ? `${tier}_anual` : tier); window.location.assign(data.url) }
       else { alert(data.error || 'Error al iniciar el checkout'); setLoading(null) }
     } catch (err) {
       alert('Error de conexión. Intenta de nuevo.'); setLoading(null)
@@ -91,16 +117,38 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
                 color: 'var(--oro)',
               }}>Sin plan activo</strong>. Tu ficha se publica en cuanto activas uno.</>}
       </p>
+      {sub && <MiSuscripcion businessId={businessId} sub={sub} />}
+      {errorSub && (
+        <p style={{ fontSize: '14px', margin: '-10px 0 20px', color: 'var(--terra)' }}>
+          No pudimos cargar tu suscripción. Recarga la página; si necesitas cancelar y sigue igual, escríbenos a {CORREO_SOPORTE}.
+        </p>
+      )}
       {elegido && (
         <p style={{ fontSize: '14px', margin: '-10px 0 20px', padding: '10px 14px', borderRadius: '10px', background: 'rgba(220,178,74,0.16)', color: 'var(--ink)' }}>
           En la portada elegiste <strong>{PLANS[elegido].name}</strong>. Lo marcamos abajo; puedes cambiarlo si otro te queda mejor.
         </p>
       )}
 
+      <div role="group" aria-label="Forma de pago" style={{ display: 'flex', gap: '6px', padding: '5px', margin: '0 0 10px', borderRadius: '9999px', background: 'var(--parch)', border: '1px solid rgba(128,128,128,0.22)' }}>
+        {[['mensual', 'Mensual'], ['anual', 'Anual · 2 meses gratis']].map(([k, texto]) => (
+          <button key={k} type="button" aria-pressed={periodo === k} onClick={() => setPeriodo(k)} style={{
+            flex: k === 'anual' ? '1.6 1 0' : '1 1 0', minHeight: '42px', border: 0, borderRadius: '9999px', cursor: 'pointer',
+            fontFamily: 'inherit', fontSize: '14px', fontWeight: 700,
+            background: periodo === k ? 'var(--ink)' : 'transparent', color: periodo === k ? 'var(--parch)' : 'var(--ink)',
+          }}>{texto}</button>
+        ))}
+      </div>
+      <p style={{ fontSize: '13px', lineHeight: 1.5, margin: '0 0 18px', color: 'var(--ink)', opacity: 0.75 }}>
+        {periodo === 'anual'
+          ? 'Pagas 10 meses y recibes 12, en un solo cobro. No se suma con Fundadores.'
+          : 'Pagas mes a mes, sin plazo forzoso.'}{' '}
+        Cancelas cuando quieras desde aquí.
+      </p>
+
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', alignItems: 'stretch' }}>
         {ORDER.map((tier) => {
           const p = PLANS[tier]
-          const isActivo = activePlan === tier
+          const isActivo = activePlan === tier && (!sub || sub.periodo === periodo)
           const isCurrent = isActivo || (!activePlan && elegido === tier)
           const isHover = hovered === tier
           return (
@@ -152,7 +200,15 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
 
               {/* Precio */}
               <div style={{ marginBottom: '18px' }}>
-                {FOUNDERS.active && !activePlan ? (
+                {periodo === 'anual' ? (
+                  <>
+                    <span style={{ fontSize: '30px', fontWeight: 700, color: 'var(--ink)' }}>${fmtPrecio(p.priceAnual)}</span>
+                    <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--ink)', opacity: 0.5 }}> /año MXN</span>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#9A7419', marginTop: 4 }}>
+                      Te ahorras ${fmtPrecio(p.price * 12 - p.priceAnual)} al año
+                    </div>
+                  </>
+                ) : FOUNDERS.active && !activePlan ? (
                   <>
                     <span style={{ fontSize: '15px', color: 'var(--ink)', opacity: 0.45, textDecoration: 'line-through', marginRight: 8 }}>${p.price}</span>
                     <span style={{ fontSize: '30px', fontWeight: 700, color: 'var(--ink)' }}>${fmtPrecio(precioFundador(tier))}</span>
@@ -197,7 +253,7 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
               {/* Botón (anclado abajo para alinear alturas) */}
               <button
                 onClick={() => handleSubscribe(tier)}
-                disabled={loading !== null || isActivo}
+                disabled={loading !== null || isActivo || sub === undefined}
                 style={{
                   marginTop: 'auto',
                   width: '100%',
@@ -215,6 +271,8 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
               >
                 {isActivo ? '✓ Plan activo'
                   : loading === tier ? 'Cargando…'
+                  : sub && activePlan === tier ? `Cambiar a pago ${periodo}`
+                  : sub ? 'Cambiar a este plan'
                   : isCurrent ? `Activar ${p.name} →`
                   : 'Elegir este plan'}
               </button>
