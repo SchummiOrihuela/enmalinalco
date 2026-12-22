@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from '@/lib/plans'
 import { createClient } from '@/lib/supabaseBrowser'
+import { registrarPaso } from '@/lib/embudo'
 import Link from 'next/link'
 
 export default function LoginPage() {
@@ -10,15 +11,28 @@ export default function LoginPage() {
   const [error, setError] = useState(null)
   const [planElegido, setPlanElegido] = useState(null)
   const [planKey, setPlanKey] = useState(null)
+  const [anual, setAnual] = useState(false)
   const supabase = createClient()
 
   // Si viene de elegir un plan en la portada, se lo confirmamos.
   useEffect(() => {
-    const k = new URLSearchParams(window.location.search).get('plan')
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('enlace') === 'fallido') {
+      registrarPaso('enlace_fallido')
+      setError('Ese enlace no funcionó: ya se usó, venció o se abrió en otro navegador. Pide uno nuevo y ábrelo en este mismo navegador.') // eslint-disable-line react-hooks/set-state-in-effect
+    } else {
+      registrarPaso('login')
+    }
+    const k = params.get('plan')
     if (k && PLANS[k]) {
-      setPlanElegido(PLANS[k]) // eslint-disable-line react-hooks/set-state-in-effect
+      setPlanElegido(PLANS[k])
       setPlanKey(k)
-      try { localStorage.setItem('em_plan_elegido', k) } catch { /* modo privado */ }
+      const esAnual = params.get('periodo') === 'anual'
+      setAnual(esAnual)
+      try {
+        localStorage.setItem('em_plan_elegido', k)
+        localStorage.setItem('em_periodo_elegido', esAnual ? 'anual' : 'mensual')
+      } catch { /* modo privado */ }
     }
   }, [])
 
@@ -31,7 +45,10 @@ export default function LoginPage() {
       },
     })
     if (error) setError(error.message)
-    else setEnviado(true)
+    else {
+      registrarPaso('enlace')
+      setEnviado(true)
+    }
   }
 
   return (
@@ -103,7 +120,9 @@ export default function LoginPage() {
                   <div style={{ fontSize: 13, opacity: 0.7 }}>Elegiste</div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', margin: '2px 0 4px' }}>
                     <strong style={{ fontSize: 18 }}>{planElegido.name}</strong>
-                    {FOUNDERS.active ? (
+                    {anual ? (
+                      <strong style={{ fontSize: 20, color: 'var(--verde)' }}>${fmtPrecio(planElegido.priceAnual)}<span style={{ fontSize: 13, fontWeight: 400, color: 'var(--ink)', opacity: 0.7 }}> al año</span></strong>
+                    ) : FOUNDERS.active ? (
                       <>
                         <span style={{ textDecoration: 'line-through', opacity: 0.5, fontSize: 14 }}>${planElegido.price}</span>
                         <strong style={{ fontSize: 20, color: 'var(--verde)' }}>${fmtPrecio(precioFundador(planKey))}</strong>
@@ -113,7 +132,12 @@ export default function LoginPage() {
                       <strong style={{ fontSize: 18 }}>${planElegido.price}/mes</strong>
                     )}
                   </div>
-                  {FOUNDERS.active && (
+                  {anual && (
+                    <div style={{ fontSize: 13, fontWeight: 700 }}>
+                      Pagas 10 meses y recibes 12. Cancelas cuando quieras desde tu panel.
+                    </div>
+                  )}
+                  {FOUNDERS.active && !anual && (
                     <div style={{ fontSize: 13, fontWeight: 700, color: '#9A7419' }}>
                       🌵 Precio Fundadores: −{FOUNDERS.descuento}% tus primeros {FOUNDERS.mesesDescuento} meses (mientras haya cupo). Luego ${planElegido.price}/mes. Sin permanencia.
                     </div>
@@ -127,7 +151,7 @@ export default function LoginPage() {
               <ol style={{ margin: '0 0 22px', paddingLeft: 20, fontSize: 14, lineHeight: 1.6, color: 'var(--ink)', opacity: 0.75 }}>
                 <li>Te enviamos un enlace a tu correo (llega en segundos).</li>
                 <li>Lo abres y armas tu ficha con la guía paso a paso (~10 min).</li>
-                <li>Activas tu plan con pago seguro{FOUNDERS.active ? ', ya con tu descuento Fundadores' : ''}.</li>
+                <li>Activas tu plan con pago seguro{FOUNDERS.active && !anual ? ', ya con tu descuento Fundadores' : ''}.</li>
                 <li>Tu ficha queda visible al instante en el directorio.</li>
               </ol>
 

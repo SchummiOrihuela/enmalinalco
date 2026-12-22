@@ -36,13 +36,13 @@ export async function sendOwnerEmail(subject, html) {
   }
 }
 
-export function nuevoClienteEmail({ nombre, tier }) {
+export function nuevoClienteEmail({ nombre, tier, periodo }) {
   return {
     subject: `🎉 Nuevo cliente en el directorio: ${nombre}`,
     html: `<p>¡Felicidades! Un negocio acaba de contratar.</p>
 <ul>
   <li><strong>Negocio:</strong> ${nombre}</li>
-  <li><strong>Plan:</strong> ${tier || 'sin especificar'}</li>
+  <li><strong>Plan:</strong> ${tier || 'sin especificar'}${periodo ? ` (pago ${periodo})` : ''}</li>
   <li><strong>Fecha:</strong> ${new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })}</li>
 </ul>
 <p>Ya aparece activo en enmalinalco.com.</p>`,
@@ -66,7 +66,43 @@ export function clienteEnGraciaEmail({ nombre, graciaHasta }) {
   }
 }
 
-// Cobro mensual rechazado (tarjeta vencida, sin fondos…). Stripe reintenta
+const MOTIVOS = {
+  too_expensive: 'Le parece caro',
+  missing_features: 'Le falta algo',
+  switched_service: 'Se cambió a otro servicio',
+  unused: 'No lo usa',
+  customer_service: 'La atención',
+  too_complex: 'Le pareció complicado',
+  low_quality: 'La calidad',
+  other: 'Otro',
+}
+const escapar = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+// El cliente canceló desde su panel: sigue activo hasta terminar lo pagado.
+export function bajaProgramadaEmail({ nombre, fin, motivo, comentario }) {
+  const fecha = new Date(fin * 1000).toLocaleDateString('es-MX', {
+    timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: 'numeric',
+  })
+  return {
+    subject: `⚠️ ${nombre} canceló su plan (activo hasta el ${fecha})`,
+    html: `<p>Un negocio canceló desde su panel. Ya no se le cobra y <strong>su ficha sigue visible hasta el ${fecha}</strong>.</p>
+<ul>
+  <li><strong>Negocio:</strong> ${escapar(nombre)}</li>
+  <li><strong>Motivo:</strong> ${motivo ? MOTIVOS[motivo] || escapar(motivo) : 'no lo dijo'}</li>
+  ${comentario ? `<li><strong>Comentario:</strong> ${escapar(comentario)}</li>` : ''}
+</ul>
+<p>Todavía puede reactivarlo desde su panel con un toque.</p>`,
+  }
+}
+
+export function cambioSuscripcionEmail({ nombre, texto }) {
+  return {
+    subject: `🔄 Cambio de suscripción: ${nombre}`,
+    html: `<p><strong>${escapar(nombre)}</strong>: ${escapar(texto)}</p>`,
+  }
+}
+
+// Cobro rechazado (tarjeta vencida, sin fondos…). Stripe reintenta
 // solo, pero si nadie le avisa al negocio, termina en cancelación silenciosa.
 export function pagoFallidoEmail({ nombre, monto, intento, siguienteIntento, factura }) {
   const prox = siguienteIntento
@@ -78,7 +114,7 @@ export function pagoFallidoEmail({ nombre, monto, intento, siguienteIntento, fac
     : null
   return {
     subject: `💳 Cobro rechazado: ${nombre}`,
-    html: `<p>Stripe no pudo cobrar la mensualidad de un negocio.</p>
+    html: `<p>Stripe no pudo cobrar la suscripción de un negocio.</p>
 <ul>
   <li><strong>Negocio:</strong> ${nombre}</li>
   <li><strong>Monto:</strong> $${monto} MXN</li>

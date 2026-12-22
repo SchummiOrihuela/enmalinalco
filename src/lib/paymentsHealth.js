@@ -4,7 +4,8 @@
 // NUESTRO flujo completo, no solo que Stripe esté arriba:
 //   1. Variables de entorno críticas presentes.
 //   2. La cuenta de Stripe puede cobrar (charges_enabled) y depositar.
-//   3. Los 3 precios existen, están activos, son MXN/mes y cuestan lo que dice plans.js.
+//   3. Los 3 precios mensuales y los 3 anuales existen y cuestan lo que dice plans.js,
+//      y el portal de clientes permite cancelar.
 //   4. El cupón Fundadores sigue válido (si la promo está activa).
 //   5. Hay un webhook habilitado hacia /api/webhooks/stripe con los eventos necesarios.
 //   6. Stripe no tiene entregas de webhook fallidas en las últimas 72 h.
@@ -13,24 +14,14 @@
 //
 // Modo "ligero" (para monitores externos cada 5 min): solo 1–4 y 8, sin crear
 // sesiones ni listar eventos, para no ensuciar Stripe ni gastar cuota.
-import Stripe from 'stripe'
 import { PLANS, FOUNDERS } from '@/lib/plans'
 import { buildCheckoutParams } from '@/lib/checkoutParams'
+import { getStripe, TIERS, PRICE_ENV, precioAnualStripe, lookupAnual, configPortal } from '@/lib/suscripcion'
 
-let _stripe
-function getStripe() {
-  return (_stripe ??= new Stripe(process.env.STRIPE_SECRET_KEY))
-}
-
-const TIERS = ['malinalli', 'cuauhtli', 'ocelotl']
-const PRICE_ENV = {
-  malinalli: 'STRIPE_PRICE_MALINALLI',
-  cuauhtli: 'STRIPE_PRICE_CUAUHTLI',
-  ocelotl: 'STRIPE_PRICE_OCELOTL',
-}
 const WEBHOOK_PATH = '/api/webhooks/stripe'
 export const WEBHOOK_EVENTS = [
   'checkout.session.completed',
+  'customer.subscription.updated',
   'customer.subscription.deleted',
   'invoice.payment_failed',
 ]
@@ -111,7 +102,29 @@ export async function runPaymentsHealth({ deep = true } = {}) {
         return `$${p.unit_amount / 100} MXN/mes`
       })
     )
+    checks.push(
+      await check(`precio_anual:${tier}`, async () => {
+        const p = await precioAnualStripe(tier)
+        if (!p) fail(`no hay precio activo con lookup_key ${lookupAnual(tier)}`)
+        if (p.currency !== 'mxn' || p.recurring?.interval !== 'year') fail(`precio ${p.id} no es anual en MXN`)
+        if (p.unit_amount !== PLANS[tier].priceAnual * 100) {
+          fail(`precio ${p.id} cobra $${p.unit_amount / 100} pero plans.js dice $${PLANS[tier].priceAnual}`)
+        }
+        return `$${p.unit_amount / 100} MXN/año`
+      })
+    )
   }
+
+  // Portal de clientes: sin él nadie puede cancelar ni cambiar de plan.
+  checks.push(
+    await check('portal', async () => {
+      const c = await configPortal()
+      if (!c) fail('no hay configuración del portal con metadata.uso=panel')
+      if (!c.features.subscription_cancel.enabled) fail(`el portal ${c.id} no permite cancelar`)
+      if (!c.features.subscription_update.enabled) fail(`el portal ${c.id} no permite cambiar de plan`)
+      return `${c.id} permite cancelar y cambiar de plan`
+    })
+  )
 
   // 4) Cupón Fundadores.
   if (FOUNDERS.active) {

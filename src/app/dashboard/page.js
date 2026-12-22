@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabaseServer'
-import { FOUNDERS, PLANS, getPriority, applyOwnerOverride } from '@/lib/plans'
+import { FOUNDERS, PLANS, OWNER_EMAILS, getPriority, applyOwnerOverride } from '@/lib/plans'
 import BusinessForm from './BusinessForm'
 import HoursForm from './HoursForm'
 import ClosuresForm from './ClosuresForm'
@@ -18,6 +18,7 @@ import InsightsDrawer from './InsightsDrawer'
 import MalinalcoPulse from './MalinalcoPulse'
 import FeedbackButton from './FeedbackButton'
 import OnboardingChecklist from './OnboardingChecklist'
+import PanelEmbudo from './PanelEmbudo'
 import {
   saludFicha, tasaContacto, rankingCategoria, roiEstimado, oportunidadPerdida,
   contextoRecos, recomendacionesPorRed, recomendaciones, lecturaConsultor,
@@ -216,6 +217,11 @@ export default async function DashboardPage({ searchParams }) {
       transition: 'background .4s ease',
     }}>
       <ScrollProgress />
+      <PanelEmbudo
+        interno={OWNER_EMAILS.includes((user.email || '').toLowerCase())}
+        activo={!!business?.is_active}
+        pagoExitoso={!!sp?.success}
+      />
 
       {foundersWelcome && <FoundersWelcome {...foundersWelcome} />}
 
