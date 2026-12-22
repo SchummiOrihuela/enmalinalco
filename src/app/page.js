@@ -1682,7 +1682,7 @@ ${PLAN_CARDS}
         <summary>¿Qué es Ojo de Jaguar y por qué no es como Google Maps?
           <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </summary>
-        <div class="faq-a">Ojo de Jaguar es tu panel de inteligencia con IA, incluido en tu plan. Google Maps te cuenta cuántas vistas tuviste; nosotros te decimos <strong>qué hacer para vender más</strong>: la salud de tu ficha, tu tasa de contacto, tus recomendaciones de la semana por red social, de qué historia o evento llegó cada cliente, a qué horas te buscan y de qué estados. No son números sueltos: es un consultor que lee tus datos y te marca el siguiente paso. Lo tienes en tu panel apenas te registras.</div>
+        <div class="faq-a">Ojo de Jaguar es tu panel de inteligencia con IA, incluido en tu plan. Google Maps te cuenta cuántas vistas tuviste; nosotros te decimos <strong>qué hacer para vender más</strong>: la salud de tu ficha, tu tasa de contacto, tus recomendaciones de la semana por red social, de qué historia o evento llegó cada cliente, a qué horas te buscan y de qué ciudades. No son números sueltos: es un consultor que lee tus datos y te marca el siguiente paso. Lo tienes en tu panel apenas te registras.</div>
       </details>
 
       <details class="faq-item">

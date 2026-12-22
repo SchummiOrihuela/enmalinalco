@@ -536,16 +536,40 @@ export function lugarBonito(code) {
   return c // nombre legible (ciudad u otro): se respeta tal cual
 }
 
-// Origen geográfico aproximado (por región/estado), con nombres elegantes. Top primero.
+// País en español. Los que no están en PAISES salen de Intl (CZ → Chequia).
+function paisBonito(code) {
+  const up = String(code || '').trim().toUpperCase()
+  if (PAISES[up]) return PAISES[up]
+  try { return new Intl.DisplayNames(['es-MX'], { type: 'region' }).of(up) || up } catch { return up || 'Desconocido' }
+}
+
+// Ciudades que Vercel manda en inglés, y lugares donde ciudad y país son lo mismo.
+const CIUDADES = { 'mexico city': 'Ciudad de México' }
+const CIUDAD_ESTADO = new Set(['SG', 'HK', 'MO', 'MC', 'VA'])
+
+// "Toluca" si es de México; "Dallas - Estados Unidos" si es del extranjero.
+// Sin ciudad (visitas anteriores al cambio): estado en México, país fuera.
+export function lugarDeVisita({ country, region, city } = {}) {
+  const pais = String(country || '').trim().toUpperCase()
+  const fuera = pais && pais !== 'MX'
+  const ciudad = city ? (CIUDADES[String(city).trim().toLowerCase()] || String(city).trim()) : ''
+  if (fuera) return ciudad && !CIUDAD_ESTADO.has(pais) ? `${ciudad} - ${paisBonito(pais)}` : paisBonito(pais)
+  return ciudad || lugarBonito(region || country)
+}
+
+// Origen geográfico aproximado, por ciudad. Top primero. En cuanto hay
+// MIN_CON_CIUDAD visitas con ciudad se usan solo esas, para no mezclar
+// ciudades con los estados y países de las visitas viejas.
+const MIN_CON_CIUDAD = 10
 export function origenGeografico(events = []) {
+  const vistas = events.filter((e) => e.kind === 'view')
+  const conCiudad = vistas.filter((e) => e.city)
+  const base = conCiudad.length >= MIN_CON_CIUDAD ? conCiudad : vistas
+  const total = base.length
   const acc = {}
-  let total = 0
-  for (const e of events) {
-    if (e.kind !== 'view') continue
-    const pais = (e.country || '').toUpperCase()
-    const label = pais && pais !== 'MX' ? lugarBonito(pais) : lugarBonito(e.region || e.country || 'Desconocido')
+  for (const e of base) {
+    const label = lugarDeVisita(e)
     acc[label] = (acc[label] || 0) + 1
-    total += 1
   }
   const filas = Object.entries(acc)
     .map(([label, n]) => ({ label, n, pct: total > 0 ? Math.round((n / total) * 100) : 0 }))

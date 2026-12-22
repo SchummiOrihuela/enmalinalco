@@ -135,8 +135,9 @@ export default async function DashboardPage({ searchParams }) {
       const desde = new Date(Date.now() - 90 * 864e5).toISOString()
       const { data: evRows } = await supabase
         .from('events')
-        .select('kind,ref,country,region,created_at')
+        .select('kind,ref,country,region,city,created_at')
         .eq('business_id', business.id)
+        .eq('es_bot', false)
         .gte('created_at', desde)
         .order('created_at', { ascending: false })
         .limit(5000)
@@ -434,7 +435,7 @@ export default async function DashboardPage({ searchParams }) {
                     background: 'rgba(220,178,74,0.10)', border: '1px dashed rgba(220,178,74,0.4)',
                     textDecoration: 'none', color: '#F6F0E0', fontSize: '13.5px', lineHeight: 1.5,
                   }}>
-                    🔒 <strong>Con Cuāuhtli</strong> desbloqueas tu <strong>Consultor con IA</strong>: qué hacer esta semana, tus Top 3 recomendaciones por red, ranking, <strong>a qué hora y de qué estados te buscan</strong>, alertas y metas. <span style={{ color: 'var(--oro)', fontWeight: 700 }}>Mejorar mi plan →</span>
+                    🔒 <strong>Con Cuāuhtli</strong> desbloqueas tu <strong>Consultor con IA</strong>: qué hacer esta semana, tus Top 3 recomendaciones por red, ranking, <strong>a qué hora y de qué ciudades te buscan</strong>, alertas y metas. <span style={{ color: 'var(--oro)', fontWeight: 700 }}>Mejorar mi plan →</span>
                   </a>
                 )}
                 {tier === 2 && (

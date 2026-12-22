@@ -1,3 +1,4 @@
+-- OJO: track_view / track_contact vigentes están en events_ciudad_y_bots.sql (dic 2026).
 -- Fase 2: registro de EVENTOS con timestamp, origen (ref) y geografía aproximada.
 -- Desbloquea: serie de tiempo, mapa de calor día×hora, atribución a historias/
 -- eventos y origen geográfico. Los contadores de businesses SIGUEN funcionando

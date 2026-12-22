@@ -1,12 +1,12 @@
 import { createClient } from '@/lib/supabaseServer'
 import { notFound } from 'next/navigation'
-import { after } from 'next/server'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 import ReviewsList from '@/app/dashboard/ReviewsList'
 import { getBadge, getPriority } from '@/lib/plans'
 import ReviewForm from '@/app/dashboard/ReviewForm'
 import TrackedLink from '@/app/components/TrackedLink'
+import ContarVista from '@/app/components/ContarVista'
 import OpenBadge from '@/app/components/OpenBadge'
 import { estadoHorario, ahoraEnMalinalco } from '@/lib/hours'
 import { CATEGORIA_POR_SLUG, slugDeCategoria } from '@/lib/categorias'
@@ -16,7 +16,6 @@ import PublicShell from '@/app/components/PublicShell'
 import PhotoGallery from '@/app/components/PhotoGallery'
 import { nombreBonito, textoBonito } from '@/lib/texto'
 import { refDeOrigen } from '@/lib/insights'
-import { esBot } from '@/lib/bots'
 
 // Siempre renderizar en el servidor con datos frescos (sin caché estática).
 // Evita que fotos/horarios recién publicados aparezcan solo en unos dispositivos.
@@ -91,29 +90,14 @@ export default async function NegocioPage({ params, searchParams }) {
   business.name = nombreBonito(business.name)
   business.description = textoBonito(business.description)
 
-  // Origen (atribución) y geografía aproximada para el evento. El `ref` llega en
-  // la URL desde historias/eventos (p. ej. ?ref=historia:dia-de-muertos); la geo
-  // la da el edge de Vercel por cabeceras (sin IP, sin dato personal).
+  // Origen (atribución): el `ref` llega en la URL desde historias/eventos
+  // (p. ej. ?ref=historia:dia-de-muertos). Sin ?ref interno, deducimos la red o
+  // el buscador (Referer o utm_source) para que Ojo de Jaguar sepa cuánto te trae
+  // Facebook, Instagram o Google. La vista la cuenta <ContarVista> en el navegador.
   const hdrs = await headers()
-  // Sin ?ref interno: deducimos la red/buscador de origen (Referer o utm_source)
-  // para que Ojo de Jaguar sepa cuánto te trae Facebook, Instagram o Google.
   const ref = typeof sp.ref === 'string'
     ? sp.ref.slice(0, 80)
     : refDeOrigen(hdrs.get('referer'), typeof sp.utm_source === 'string' ? sp.utm_source : null)
-  const country = hdrs.get('x-vercel-ip-country') || null
-  const region = hdrs.get('x-vercel-ip-country-region') || hdrs.get('x-vercel-ip-city') || null
-
-  // Contar la vista de ficha (métrica "vistas" del negocio) y auditar el evento.
-  // Se ejecuta DESPUÉS de responder (no bloquea el render) y no cuenta las
-  // visitas del propio dueño. track_view suma el contador y guarda el evento.
-  after(async () => {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (user?.id === business.owner_id) return
-    if (esBot(hdrs.get('user-agent'))) return // los robots no son visitantes
-    await supabase.rpc('track_view', {
-      bid: business.id, p_ref: ref, p_country: country, p_region: region,
-    })
-  })
 
   // Traer fotos y horarios
   const { data: photos } = await supabase
@@ -168,6 +152,7 @@ export default async function NegocioPage({ params, searchParams }) {
 
   return (
     <PublicShell>
+      <ContarVista bid={business.id} origen={ref} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
     <div style={{ maxWidth: 800, margin: '0 auto', padding: '32px 24px 80px' }}>
