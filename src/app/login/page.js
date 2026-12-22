@@ -3,11 +3,20 @@ import { useEffect, useState } from 'react'
 import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from '@/lib/plans'
 import { createClient } from '@/lib/supabaseBrowser'
 import { registrarPaso } from '@/lib/embudo'
+import { K_CORREO, mensajeAcceso } from '@/lib/acceso'
 import Link from 'next/link'
+
+const ENLACE = {
+  padding: 0, border: 'none', background: 'none', font: 'inherit',
+  color: 'var(--verde)', textDecoration: 'underline', cursor: 'pointer',
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [enviado, setEnviado] = useState(false)
+  const [codigo, setCodigo] = useState('')
+  const [ocupado, setOcupado] = useState(false)
+  const [aviso, setAviso] = useState(null)
   const [error, setError] = useState(null)
   const [planElegido, setPlanElegido] = useState(null)
   const [planKey, setPlanKey] = useState(null)
@@ -19,9 +28,19 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search)
     if (params.get('enlace') === 'fallido') {
       registrarPaso('enlace_fallido')
-      setError('Ese enlace no funcionó: ya se usó, venció o se abrió en otro navegador. Pide uno nuevo y ábrelo en este mismo navegador.') // eslint-disable-line react-hooks/set-state-in-effect
+      setError('Ese enlace no funcionó: ya se usó o venció. Escribe tu correo y te enviamos uno nuevo.') // eslint-disable-line react-hooks/set-state-in-effect
     } else {
       registrarPaso('login')
+    }
+    // La portada ya envió el correo: aquí solo falta el código.
+    if (params.get('paso') === 'codigo') {
+      try {
+        const c = sessionStorage.getItem(K_CORREO)
+        if (c) {
+          setEmail(c)
+          setEnviado(true)
+        }
+      } catch { /* modo privado */ }
     }
     const k = params.get('plan')
     if (k && PLANS[k]) {
@@ -37,18 +56,40 @@ export default function LoginPage() {
   }, [])
 
   async function handleLogin() {
+    if (ocupado) return
     setError(null)
+    setAviso(null)
+    setOcupado(true)
     const { error } = await supabase.auth.signInWithOtp({
-      email,
+      email: email.trim(),
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     })
-    if (error) setError(error.message)
+    setOcupado(false)
+    if (error) setError(mensajeAcceso(error))
     else {
       registrarPaso('enlace')
+      if (enviado) setAviso('Listo, te enviamos otro correo. Usa el más reciente.')
       setEnviado(true)
     }
+  }
+
+  async function handleCodigo(e) {
+    e.preventDefault()
+    if (ocupado) return
+    setError(null)
+    setAviso(null)
+    setOcupado(true)
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: codigo, type: 'email' })
+    if (error) {
+      setOcupado(false)
+      setError(mensajeAcceso(error))
+      registrarPaso('enlace_fallido', 'codigo')
+      return
+    }
+    try { sessionStorage.removeItem(K_CORREO) } catch { /* modo privado */ }
+    window.location.assign('/dashboard')
   }
 
   return (
@@ -96,8 +137,62 @@ export default function LoginPage() {
               }}>
                 Revisa tu <em style={{ color: 'var(--verde)', fontStyle: 'italic' }}>correo</em>
               </h1>
-              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.65, color: 'var(--ink)', opacity: 0.6 }}>
-                Te acabamos de enviar un enlace. Ábrelo desde este mismo dispositivo y entrarás directo a tu panel, donde una guía te lleva paso a paso para armar tu ficha (unos 10 minutos). Al activar tu plan quedas visible al instante. Si no lo ves en un minuto, revisa tu carpeta de spam.
+              <p style={{ margin: '0 0 22px', fontSize: '15px', lineHeight: 1.65, color: 'var(--ink)', opacity: 0.75 }}>
+                Lo enviamos a <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong>. Toca el botón del correo o escribe aquí el código que trae.
+              </p>
+              <form onSubmit={handleCodigo}>
+                <input
+                  aria-label="Código del correo"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  placeholder="Tu código"
+                  maxLength={10}
+                  value={codigo}
+                  onChange={(e) => { setCodigo(e.target.value.replace(/\D/g, '')); setError(null) }}
+                  style={{
+                    width: '100%',
+                    padding: '14px 16px',
+                    fontSize: '24px',
+                    fontWeight: 700,
+                    letterSpacing: codigo ? '0.25em' : 'normal',
+                    textAlign: 'center',
+                    fontFamily: 'inherit',
+                    color: 'var(--ink)',
+                    background: 'var(--parch)',
+                    border: '1.5px solid rgba(220,178,74,0.7)',
+                    borderRadius: '14px',
+                    marginBottom: '14px',
+                  }}
+                />
+                <button
+                  type="submit"
+                  disabled={ocupado || codigo.length < 6}
+                  style={{
+                    width: '100%',
+                    padding: '14px 24px',
+                    fontSize: '15px',
+                    fontWeight: 600,
+                    fontFamily: 'inherit',
+                    color: 'var(--parch)',
+                    background: 'var(--ink)',
+                    border: 'none',
+                    borderRadius: '9999px',
+                    cursor: 'pointer',
+                    opacity: ocupado || codigo.length < 6 ? 0.45 : 1,
+                  }}
+                >
+                  {ocupado ? 'Un momento…' : 'Entrar a mi panel'}
+                </button>
+              </form>
+              <div role="status">
+                {error && <p style={{ margin: '16px 0 0', fontSize: '14px', color: 'var(--terra)' }}>{error}</p>}
+                {aviso && <p style={{ margin: '16px 0 0', fontSize: '14px', color: 'var(--verde)' }}>{aviso}</p>}
+              </div>
+              <p style={{ margin: '20px 0 0', fontSize: '14px', lineHeight: 1.7, color: 'var(--ink)' }}>
+                <span style={{ opacity: 0.7 }}>¿No llega? Revisa spam o </span>
+                <button type="button" onClick={handleLogin} disabled={ocupado} style={ENLACE}>envíalo de nuevo</button>
+                <span style={{ opacity: 0.7 }}>. </span>
+                <button type="button" onClick={() => { setEnviado(false); setCodigo(''); setError(null); setAviso(null) }} style={ENLACE}>Cambiar correo</button>
               </p>
             </div>
           ) : (
@@ -113,7 +208,7 @@ export default function LoginPage() {
                 Bienvenido a <em style={{ color: 'var(--verde)', fontStyle: 'italic' }}>enmalinalco</em>
               </h1>
               <p style={{ margin: '0 0 28px', fontSize: '15px', lineHeight: 1.6, color: 'var(--ink)', opacity: 0.55 }}>
-                Escribe tu correo y te enviamos un enlace para entrar a tu panel. ¿Es tu primera vez? Tu cuenta se crea sola — sin contraseñas que recordar.
+                Escribe tu correo y te enviamos tu acceso al panel. ¿Es tu primera vez? Tu cuenta se crea sola — sin contraseñas que recordar.
               </p>
               {planElegido && (
                 <div style={{ margin: '0 0 18px', padding: '14px 16px', borderRadius: 12, background: 'rgba(220,178,74,0.14)', border: '1px solid rgba(220,178,74,0.35)', color: 'var(--ink)' }}>
@@ -149,8 +244,8 @@ export default function LoginPage() {
               )}
 
               <ol style={{ margin: '0 0 22px', paddingLeft: 20, fontSize: 14, lineHeight: 1.6, color: 'var(--ink)', opacity: 0.75 }}>
-                <li>Te enviamos un enlace a tu correo (llega en segundos).</li>
-                <li>Lo abres y armas tu ficha con la guía paso a paso (~10 min).</li>
+                <li>Te enviamos un correo con tu botón y tu código de acceso.</li>
+                <li>Entras y armas tu ficha con la guía paso a paso (~10 min).</li>
                 <li>Activas tu plan con pago seguro{FOUNDERS.active && !anual ? ', ya con tu descuento Fundadores' : ''}.</li>
                 <li>Tu ficha queda visible al instante en el directorio.</li>
               </ol>
@@ -177,6 +272,7 @@ export default function LoginPage() {
 
               <button
                 onClick={handleLogin}
+                disabled={ocupado}
                 style={{
                   width: '100%',
                   padding: '14px 24px',
@@ -190,7 +286,7 @@ export default function LoginPage() {
                   cursor: 'pointer',
                 }}
               >
-                Enviarme mi enlace de acceso
+                {ocupado ? 'Enviando…' : 'Enviarme mi acceso'}
               </button>
 
               {error && (

@@ -240,3 +240,11 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   `es_bot = false`. `view_count` no se recalculó. Comparar vistas de antes y después de esta fecha con cuidado: bajan por menos robots.
 - **Cancelar a la vista (dic 2026, pedido de Schummi):** `BotonCancelar.js` arriba (junto al nombre del negocio) y al final del panel, además de la tarjeta
   de `MiSuscripcion`. Los tres comparten una consulta (`useSuscripcion.js`) y van directo a la baja en Stripe. No esconderlo.
+
+## Correo de acceso: botón + código (dic 2026)
+- Plantillas en `supabase/email-templates/` (`magic-link.html` y `confirm-signup.html`): se pegan A MANO en Supabase → Authentication →
+  Emails, con el asunto que trae su comentario. Cambiarlas en el repo no cambia lo que recibe el cliente. Las dos llevan el mismo diseño.
+- El botón va a `/auth/entrar?token_hash=…` y sirve en cualquier navegador; el código (`{{ .Token }}`) se escribe en `/login`. El GET de
+  `/auth/entrar` NUNCA verifica (los filtros de Outlook abren los enlaces y lo gastarían): solo el POST. Es HTML propio para que el token no llegue a GA.
+- `/auth/callback` sigue vivo para los correos con el enlace anterior. La portada manda a `/login?paso=codigo` tras pedir el acceso.
+- Correos con fondo blanco/neutro y ancho fluido (`max-width`): los cremas se ven sucios en modo oscuro de Outlook.
