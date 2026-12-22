@@ -192,3 +192,12 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   y para el chequeo diario. NUNCA agregar `payment_method_types` (API endive 2026-09-30 → 400); usar
   `allowed_payment_method_types` si hiciera falta. `stripe` fijado EXACTO en 22.4.0 (API `2026-07-29.dahlia`):
   subir de versión a propósito y probando, no por accidente.
+
+## WhatsApp de dudas y embudo de registro (dic 2026)
+- `DudasWhatsApp.js` (montado en `layout.js`, solo `/` y `/login`): 5 dudas + botón a WhatsApp con mensaje listo. Número en
+  `src/lib/contacto.js` (`WHATSAPP_REGISTRO`; vacío = correo). Va a la izquierda porque a la derecha vive "Volver arriba".
+- **Cancelar es manual**: no hay portal de Stripe en el panel; el texto dice "nos escribes y lo hacemos por ti".
+- **Embudo** `src/lib/embudo.js` (`registrarPaso`) → `/api/embudo` (service role) → tabla `embudo` (`supabase/sql/embudo.sql`) + GA4
+  `registro_<paso>`. Resumen: `select * from embudo_resumen(30)`. Comparar visitantes por paso, no personas: el enlace del correo
+  puede abrirse en otro navegador. Al abrir `/dashboard`, el equipo (`OWNER_EMAILS`) queda excluido en ese navegador.
+- `/auth/callback` con enlace vencido/usado/otro navegador → `/login?enlace=fallido` con aviso (antes regresaba sin explicar nada).

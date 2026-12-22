@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabaseBrowser'
 import { CATEGORIAS } from '@/lib/categorias'
 import { nombreBonito, textoBonito } from '@/lib/texto'
+import { registrarPaso } from '@/lib/embudo'
 
 const labelStyle = {
   display: 'block',
@@ -224,6 +225,7 @@ export default function BusinessForm({ business, userId }) {
     if (error) {
       setMsg('Error: ' + mensajeAmigable(error))
     } else {
+      if (!business) registrarPaso('ficha')
       setSlug(finalSlug)
       setName(datos.name)
       setDescription(datos.description)

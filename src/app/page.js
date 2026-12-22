@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { CATEGORIAS, slugDeCategoria } from "@/lib/categorias";
 import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
+import { registrarPaso } from "@/lib/embudo";
 
 // Tarjetas de categoría del inicio, generadas desde la fuente única de verdad.
 const CAT_CARDS = CATEGORIAS.map((c, i) => `
@@ -2189,6 +2190,7 @@ export default function Home() {
           const elegir = () => {
             // Recordamos el plan para destacarlo en el panel tras el login.
             try { localStorage.setItem('em_plan_elegido', card.dataset.tier); } catch (e) { /* modo privado */ }
+            registrarPaso('plan', card.dataset.tier);
             window.location.href = '/login?plan=' + card.dataset.tier;
           };
           card.setAttribute('role', 'link');
@@ -2317,6 +2319,7 @@ export default function Home() {
                 options: { emailRedirectTo: window.location.origin + '/auth/callback' },
               });
               if (error) throw error;
+              registrarPaso('enlace');
               formBox.hidden = true;
               okBox.hidden = false;
             } catch (ex) {
