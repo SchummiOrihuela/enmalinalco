@@ -19,21 +19,28 @@ const DUDAS = [
     q: '¿Cuánto cuesta y qué incluye?',
     a: (
       <>
-        <ul>
-          <li><strong>Malinalli {precio('malinalli')}</strong>: tu ficha con WhatsApp directo, mapa, horarios y 3 fotos.</li>
-          <li><strong>Cuāuhtli {precio('cuauhtli')}</strong>: sales antes en tu categoría, 10 fotos y consejos cada semana para vender más.</li>
-          <li><strong>Ocēlōtl {precio('ocelotl')}</strong>: primer lugar, artículo propio y reporte mensual.</li>
-        </ul>
         {FOUNDERS.active && (
-          <p>Al mes, con {FOUNDERS.descuento}% menos tus primeros {FOUNDERS.mesesDescuento} meses por ser de los primeros 50 negocios. Después: ${PLANS.malinalli.price}, ${PLANS.cuauhtli.price} y ${PLANS.ocelotl.price}.</p>
+          <p className="dw-nota">Precio Fundadores: −{FOUNDERS.descuento}% tus primeros {FOUNDERS.mesesDescuento} meses, para los primeros 50 negocios. Después, precio normal.</p>
         )}
+        <ul>
+          {[
+            ['malinalli', 'Tu ficha con WhatsApp directo, mapa, horarios y 3 fotos.'],
+            ['cuauhtli', 'Sales antes en tu categoría, 10 fotos y consejos cada semana para vender más.'],
+            ['ocelotl', 'Primer lugar, artículo propio y reporte mensual.'],
+          ].map(([k, texto]) => (
+            <li key={k}>
+              <span className="dw-plan"><em>{PLANS[k].name}</em><span>{FOUNDERS.active && <s>${PLANS[k].price}</s>} <strong>{precio(k)}</strong> /mes</span></span>
+              {texto}
+            </li>
+          ))}
+        </ul>
       </>
     ),
   },
   {
     key: 'facebook_maps',
     tema: 'qué gano si ya tengo Facebook o Google Maps',
-    q: '¿Qué gano si ya tengo Facebook o Google Maps?',
+    q: '¿Y si ya tengo Facebook o Google?',
     a: <p>No los cambias, los sumas. Aquí llega gente que está planeando su visita a Malinalco y te escribe directo, sin comisiones. Además, tu reporte Ojo de Jaguar te dice cuántos te vieron, cuántos te contactaron y qué mejorar.</p>,
   },
   {
@@ -51,8 +58,8 @@ const DUDAS = [
   {
     key: 'ayuda',
     tema: 'ayuda para registrar mi negocio',
-    q: 'No soy bueno con la tecnología, ¿me ayudan?',
-    a: <p>Claro. No hay contraseñas y una guía te lleva paso a paso. Si te atoras, escríbenos y te ayudamos a registrar tu negocio.</p>,
+    q: '¿Me ayudan a registrarme?',
+    a: <p>Claro, no necesitas saber de tecnología. No hay contraseñas y una guía te lleva paso a paso. Si te atoras, escríbenos y te ayudamos a registrar tu negocio.</p>,
   },
 ]
 
@@ -124,7 +131,7 @@ export default function DudasWhatsApp() {
           <div className="dw-head">
             <div>
               <strong>¿Quieres registrar tu negocio?</strong>
-              <span>Lo que más nos preguntan</span>
+              <span>Resuelve tus dudas en un minuto</span>
             </div>
             <button type="button" className="dw-x" aria-label="Cerrar dudas" onClick={() => { setAbierto(false); boton.current?.focus() }}>✕</button>
           </div>
@@ -138,9 +145,14 @@ export default function DudasWhatsApp() {
               </div>
             ))}
           </div>
-          <a className="dw-go" href={enlace} target={WHATSAPP_REGISTRO ? '_blank' : undefined} rel="noopener noreferrer" onClick={() => registrarPaso('whatsapp', duda || '')}>
-            {WHATSAPP_REGISTRO ? <><LogoWhatsApp size={18} /> Escríbenos por WhatsApp</> : 'Escríbenos por correo'}
-          </a>
+          <div className="dw-pie">
+            <a className="dw-go" href={enlace} target={WHATSAPP_REGISTRO ? '_blank' : undefined} rel="noopener noreferrer" onClick={() => registrarPaso('whatsapp', duda || '')}>
+              {WHATSAPP_REGISTRO ? <><LogoWhatsApp size={18} /> Escríbenos por WhatsApp</> : 'Escríbenos por correo'}
+            </a>
+            {esPortada && (
+              <a className="dw-reg" href="#negocios" onClick={() => setAbierto(false)}>Ya me decidí: registrar mi negocio →</a>
+            )}
+          </div>
         </div>
       )}
       <button ref={boton} type="button" className="dw-btn" aria-expanded={abierto} aria-controls="dw-panel" aria-label="Dudas para registrar tu negocio" onClick={() => setAbierto(!abierto)}>
@@ -165,21 +177,29 @@ const CSS = `
 .dw-panel{position:absolute;left:0;bottom:64px;width:min(360px,calc(100vw - 28px));max-height:min(560px,calc(100dvh - 180px));
   display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#F6F0E0;color:#25201A;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .dw-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 10px 14px 18px;background:#1C3B28;color:#F2EDE3}
-.dw-head strong{display:block;font-size:16px;line-height:1.3}
+.dw-head strong{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:500;line-height:1.15;margin-bottom:3px}
 .dw-head span{font-size:13px;color:rgba(242,237,227,.75)}
 .dw-x{flex:none;width:40px;height:40px;margin:-6px 0 0;border:0;background:none;color:#F2EDE3;font-size:16px}
 .dw-list{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
-.dw-item{border-bottom:1px solid rgba(37,32,26,.12)}
+.dw-item+.dw-item{border-top:1px solid rgba(37,32,26,.12)}
 .dw-q{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:12px 18px;border:0;background:none;
   color:#25201A;text-align:left;font-size:14.5px;font-weight:600;line-height:1.35}
 .dw-q span{flex:none;font-size:20px;font-weight:400;color:#3A6B47}
 .dw-a{padding:0 18px 14px;font-size:14px;line-height:1.55;color:#4A4238}
 .dw-a p{margin:0}
-.dw-a ul{margin:0 0 8px;padding:0;list-style:none;display:grid;gap:6px}
-.dw-go{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 16px 16px;min-height:48px;border-radius:999px;background:#1F7A45;color:#fff;
+.dw-a ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.dw-plan{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;white-space:nowrap}
+.dw-plan em{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600;color:#25201A}
+.dw-plan strong{font-size:16px;color:#1C3B28}
+.dw-plan s{color:#766D60}
+.dw-a .dw-nota{margin-bottom:12px;padding:9px 12px;border-radius:10px;background:rgba(220,178,74,.18);font-size:13px;line-height:1.45}
+.dw-pie{padding:12px 16px 8px;border-top:1px solid rgba(37,32,26,.12)}
+.dw-reg{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;font-weight:600;color:#1C3B28;text-decoration:none}
+.dw-reg:hover{text-decoration:underline}
+.dw-go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:#1F7A45;color:#fff;
   font-size:15px;font-weight:700;text-decoration:none}
 .dw-go:hover{background:#19683A}
-.dw button:focus-visible,.dw-go:focus-visible{outline:3px solid #DCB24A;outline-offset:2px}
+.dw button:focus-visible,.dw a:focus-visible{outline:3px solid #DCB24A;outline-offset:2px}
 @media(max-width:768px){.dw-btn{width:52px;padding:0}.dw-t{display:none}}
 @media(prefers-reduced-motion:reduce){.dw{transition:none}}
 `
