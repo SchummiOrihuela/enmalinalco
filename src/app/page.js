@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { registrarPaso } from "@/lib/embudo";
+import { K_CORREO, mensajeAcceso } from "@/lib/acceso";
 import { CATEGORIAS, slugDeCategoria } from "@/lib/categorias";
 import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
@@ -1401,7 +1402,7 @@ ${PLAN_CARDS}
     <div id="ingresar-form">
       <p class="hiw-eyebrow">Qué gusto verte por aquí</p>
       <h3 class="hiw-title" id="mi-title">Bienvenido a <em>casa</em></h3>
-      <p class="hiw-sub">Entra a tu panel para publicar y cuidar tu negocio. Escribe tu correo y te mandamos un enlace mágico — sin contraseñas que recordar. ¿Primera vez? Tu cuenta se crea sola.</p>
+      <p class="hiw-sub">Entra a tu panel para publicar y cuidar tu negocio. Escribe tu correo y te mandamos tu acceso, sin contraseñas que recordar. ¿Primera vez? Tu cuenta se crea sola.</p>
       <form class="cform" id="iform">
         <div class="cf-field">
           <label for="if-email">Tu correo</label>
@@ -1409,7 +1410,7 @@ ${PLAN_CARDS}
         </div>
         <button type="submit" class="hiw-cta" id="if-btn">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
-          Enviarme mi enlace de acceso
+          Enviarme mi acceso
         </button>
         <p id="if-error" class="if-error" hidden></p>
       </form>
@@ -1417,7 +1418,7 @@ ${PLAN_CARDS}
     <div id="ingresar-ok" hidden style="text-align:center">
       <p class="hiw-eyebrow">Ya casi</p>
       <h3 class="hiw-title">Revisa tu <em>correo</em></h3>
-      <p class="hiw-sub">Te acabamos de enviar tu enlace de acceso. Ábrelo desde este mismo dispositivo y entrarás directo a tu panel. Si no lo ves en un minuto, échale un ojo a la carpeta de spam.</p>
+      <p class="hiw-sub">Te acabamos de enviar tu acceso. Toca el botón del correo y entrarás directo a tu panel. Si no lo ves en un minuto, échale un ojo a la carpeta de spam.</p>
     </div>
   </div>
 </div>
@@ -2245,10 +2246,17 @@ export default function Home() {
               });
               if (error) throw error;
               registrarPaso('enlace');
+              // El código del correo se escribe en /login; si el navegador no
+              // guarda el correo (modo privado), queda el aviso de siempre.
+              try {
+                sessionStorage.setItem(K_CORREO, email);
+                window.location.assign('/login?paso=codigo');
+                return;
+              } catch (e) { /* modo privado */ }
               formBox.hidden = true;
               okBox.hidden = false;
             } catch (ex) {
-              err.textContent = (ex && ex.message) ? ex.message : 'No pudimos enviar el enlace. Inténtalo de nuevo.';
+              err.textContent = mensajeAcceso(ex);
               err.hidden = false;
               btn.disabled = false;
               btn.innerHTML = btnHTML;
