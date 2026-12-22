@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from '@/lib/plans'
 import { createClient } from '@/lib/supabaseBrowser'
+import { registrarPaso } from '@/lib/embudo'
 import Link from 'next/link'
 
 export default function LoginPage() {
@@ -14,9 +15,16 @@ export default function LoginPage() {
 
   // Si viene de elegir un plan en la portada, se lo confirmamos.
   useEffect(() => {
-    const k = new URLSearchParams(window.location.search).get('plan')
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('enlace') === 'fallido') {
+      registrarPaso('enlace_fallido')
+      setError('Ese enlace no funcionó: ya se usó, venció o se abrió en otro navegador. Pide uno nuevo y ábrelo en este mismo navegador.') // eslint-disable-line react-hooks/set-state-in-effect
+    } else {
+      registrarPaso('login')
+    }
+    const k = params.get('plan')
     if (k && PLANS[k]) {
-      setPlanElegido(PLANS[k]) // eslint-disable-line react-hooks/set-state-in-effect
+      setPlanElegido(PLANS[k])
       setPlanKey(k)
       try { localStorage.setItem('em_plan_elegido', k) } catch { /* modo privado */ }
     }
@@ -31,7 +39,10 @@ export default function LoginPage() {
       },
     })
     if (error) setError(error.message)
-    else setEnviado(true)
+    else {
+      registrarPaso('enlace')
+      setEnviado(true)
+    }
   }
 
   return (

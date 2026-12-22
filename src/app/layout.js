@@ -1,6 +1,7 @@
 import "./globals.css";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { entidadGraphLd } from "@/lib/entidad";
+import DudasWhatsApp from "@/app/components/DudasWhatsApp";
 
 const SITE_URL = "https://enmalinalco.com";
 const TITLE = "En Malinalco — Guía del Pueblo Mágico";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(entidadGraphLd) }}
         />
         {children}
+        <DudasWhatsApp />
       </body>
       {process.env.NEXT_PUBLIC_GA_ID && (
         <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />

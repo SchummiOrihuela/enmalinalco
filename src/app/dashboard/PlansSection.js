@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from '@/lib/plans'
 import OjoJaguar from '@/app/components/OjoJaguar'
+import { registrarPaso } from '@/lib/embudo'
 
 const ORDER = ['malinalli', 'cuauhtli', 'ocelotl']
 
@@ -52,7 +53,7 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
         body: JSON.stringify({ tier, businessId }),
       })
       const data = await res.json()
-      if (data.url) { window.location.assign(data.url) }
+      if (data.url) { registrarPaso('pago_inicio', tier); window.location.assign(data.url) }
       else { alert(data.error || 'Error al iniciar el checkout'); setLoading(null) }
     } catch (err) {
       alert('Error de conexión. Intenta de nuevo.'); setLoading(null)
