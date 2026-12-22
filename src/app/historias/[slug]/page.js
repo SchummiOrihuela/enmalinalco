@@ -96,6 +96,24 @@ function Bloque({ b, slug }) {
           </ul>
         </aside>
       )
+    case 'tabla':
+      return (
+        <div className="art-tabla-w">
+          <table className="art-tabla">
+            <thead>
+              <tr>{b.cab.map((c, i) => <th key={i} scope="col">{c}</th>)}</tr>
+            </thead>
+            <tbody>
+              {b.filas.map((f, i) => (
+                <tr key={i}>
+                  {f.map((c, j) => (j === 0 ? <th key={j} scope="row">{c}</th> : <td key={j}>{c}</td>))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {b.nota && <p className="art-tabla-nota" dangerouslySetInnerHTML={{ __html: b.nota }} />}
+        </div>
+      )
     case 'rest': {
       // Si la tarjeta trae `slug` del negocio, su nombre enlaza a la ficha con
       // atribución a esta historia (y se muestra "Ver ficha →").
@@ -262,6 +280,15 @@ export default async function HistoriaPage({ params }) {
         .art-ul{margin:0 0 22px;padding-left:4px;list-style:none}
         .art-ul li{position:relative;padding-left:26px;margin-bottom:11px;font-size:16px;line-height:1.6;color:rgba(242,237,227,.88)}
         .art-ul li::before{content:'';position:absolute;left:6px;top:11px;width:7px;height:7px;border-radius:50%;background:#DCB24A}
+
+        /* Tabla de datos (tarifas, clima): cabe en celular sin scroll lateral */
+        .art-tabla-w{margin:0 0 26px}
+        .art-tabla{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4;color:rgba(242,237,227,.88)}
+        .art-tabla th,.art-tabla td{padding:10px 8px;text-align:left;border-bottom:1px solid rgba(220,178,74,.18);vertical-align:top}
+        .art-tabla thead th{color:#EBC66A;font-size:13px;font-weight:700;border-bottom-color:rgba(220,178,74,.45)}
+        .art-tabla tbody th{font-weight:600;color:#F6F0E0}
+        .art-tabla-nota{margin:10px 0 0;font-size:13px;line-height:1.5;color:rgba(242,237,227,.62)}
+        .art-tabla-nota a{color:#EBC66A;text-decoration:underline;text-underline-offset:3px}
 
         /* Tarjeta de restaurante numerada (crema sobre verde: estilo de la marca) */
         .art-rest{display:flex;gap:16px;background:#F5ECD7;border-radius:16px;padding:20px 22px;margin:0 0 14px;box-shadow:0 10px 30px rgba(0,0,0,.14)}

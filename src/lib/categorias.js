@@ -98,9 +98,9 @@ export const CATEGORIAS = [
     hint: 'Agua y albercas',
     descripcion:
       'Balnearios, albercas y parques acuáticos para refrescarte en familia.',
-    seoTitle: 'Balnearios en Malinalco — Albercas y Aguas Termales',
+    seoTitle: 'Balnearios en Malinalco — Albercas y Palapas',
     seoDescription:
-      'Los mejores balnearios de Malinalco: albercas, aguas termales y parques acuáticos para refrescarte en familia. Ubicación, horarios y cómo llegar.',
+      'Los mejores balnearios de Malinalco: albercas, palapas con alberca y parques acuáticos para refrescarte en familia. Ubicación, horarios y cómo llegar.',
     sinonimos: ['balneario', 'alberca', 'albercas', 'acuatico', 'acuático', 'agua', 'piscina', 'chapoteadero', 'parque acuático', 'nadar', 'aguas termales'],
     color: '#152A33',
     foto: '/img/categorias/balnearios.webp',
