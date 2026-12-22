@@ -1482,8 +1482,8 @@ export const ARTICULOS = [
   // ─────────────────────────────── BALNEARIOS ───────────────────────────────
   {
     slug: 'balnearios-malinalco',
-    seoTitle: 'Balnearios en Malinalco: 5 albercas y aguas termales (2026)',
-    seoDescription: 'Las 5 mejores albercas y aguas termales de Malinalco para un día de agua en familia: opciones, precios aproximados, qué llevar y cómo elegir. Guía local 2026.',
+    seoTitle: 'Balnearios en Malinalco: 5 opciones con alberca y palapas',
+    seoDescription: '5 balnearios con alberca en Malinalco para un día en familia: cómo elegir, qué preguntar del costo, mejor temporada y si hay aguas termales. Guía local 2026.',
     categoria: 'Tu Finde en Mali',
     categoriaDirSlug: 'balnearios',
     grupo: 'finde',
@@ -1493,7 +1493,7 @@ export const ARTICULOS = [
     excerpt:
       'Sí, hay balnearios y albercas en Malinalco para un día de agua en familia. Estas son las opciones más conocidas, qué llevar y cómo elegir. Guía rápida del Pueblo Mágico.',
     resumen:
-      'Sí, en Malinalco y sus alrededores hay varios balnearios y albercas: Cocos Rumberos, Balneario El Molino, AcuaPark La Virgen, Los Tulipanes y Los Cocodrilos, más opciones de camino a Chalma. El agua suele ser fresca, no termal: para aguas termales, lo más cercano y confirmado es Ixtapan de la Sal y Tonatico. La mejor temporada es de marzo a mayo.',
+      'Sí, en Malinalco y sus alrededores hay varios balnearios y albercas: Cocos Rumberos, Balneario El Molino, AcuaPark La Virgen, Los Tulipanes y Los Cocodrilos, más opciones de camino a Chalma. Son albercas y palapas con alberca, no aguas termales: para eso hay que ir a Ixtapan de la Sal o Tonatico. La mejor temporada es de marzo a mayo.',
     fechaActualizadoISO: '2026-12-22',
     fechaActualizadoDisplay: '22 de diciembre de 2026',
     fechaISO: '2026-10-14',
@@ -1524,7 +1524,7 @@ export const ARTICULOS = [
         'Si vas con niños, revisa que haya alberca poco profunda o chapoteadero.',
       ] },
       { t: 'h2', id: 'aguas-termales', text: '¿Hay aguas termales en Malinalco?' },
-      { t: 'p', html: 'Es la duda más común, y la respuesta honesta es: <strong>no te confíes</strong>. Algunos directorios anuncian balnearios de Malinalco como “termales”, pero no encontramos una fuente oficial que lo confirme, y las reseñas de prensa hablan de agua fría, en parte de manantial. Si el agua caliente es lo que buscas, pregunta la temperatura antes de pagar.' },
+      { t: 'p', html: '<strong>No, dentro de Malinalco no hay aguas termales.</strong> Lo que hay son albercas, palapas con alberca y varios balnearios. En internet verás algunos anunciados como “termales”: no te confíes, y si buscas agua templada, pregunta la temperatura antes de pagar.' },
       { t: 'p', html: 'Las aguas termales reconocidas del sur del Estado de México están en <strong>Ixtapan de la Sal</strong> y <strong>Tonatico</strong>, con albercas de alrededor de 37 a 40 °C. Se pueden combinar con Malinalco en un viaje de dos o tres días.' },
       { t: 'h2', id: 'precios', text: 'Cuánto cuesta un día de balneario' },
       { t: 'p', html: 'No hay una tarifa única, y los precios que circulan en internet suelen estar viejos. Más que la entrada, lo que mueve la cuenta son los extras. Pregunta por estos cinco antes de elegir:' },
@@ -1543,7 +1543,7 @@ export const ARTICULOS = [
       ctaReserva('balnearios', { titulo: '¿Prefieres tu propia alberca, sin multitudes?', html: 'Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: casas y estancias boutique con alberca para disfrutar el agua a tu ritmo, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
     ],
     faq: [
-      { q: '¿Malinalco tiene aguas termales?', a: 'No encontramos una fuente oficial que lo confirme. Algunos balnearios se anuncian así, pero las reseñas de prensa hablan de agua fría. Las aguas termales reconocidas más cercanas están en Ixtapan de la Sal y Tonatico, de unos 37 a 40 °C.' },
+      { q: '¿Malinalco tiene aguas termales?', a: 'No. En Malinalco hay albercas, palapas con alberca y varios balnearios, pero no aguas termales. Las reconocidas en el sur del Estado de México están en Ixtapan de la Sal y Tonatico, de unos 37 a 40 °C.' },
       { q: '¿Hay balnearios en Malinalco?', a: 'Sí. Malinalco y sus alrededores tienen varios balnearios y albercas para pasar el día, como Cocos Rumberos, El Molino, AcuaPark La Virgen, Los Tulipanes y Los Cocodrilos, además de más opciones rumbo a Chalma. Puedes ver la lista en la categoría Balnearios del directorio.' },
       { q: '¿Cuánto cuesta entrar a un balneario en Malinalco?', a: 'El costo varía según el balneario y la temporada, y suele ser accesible por persona, con tarifas distintas para adultos y niños. Como los precios cambian, conviene confirmar por teléfono o redes sociales antes de ir y llevar efectivo.' },
       { q: '¿Hay albercas para niños?', a: 'Sí. Varios balnearios cuentan con albercas poco profundas o chapoteaderos y áreas verdes pensadas para familias. Revisa cuál tiene zona para niños antes de elegir.' },

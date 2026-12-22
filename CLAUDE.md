@@ -100,7 +100,9 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - **Chalma con enlaces internos (dic 2026):** desde Día de Muertos, Virgen de Guadalupe (calendario) y
   tips de Cómo llegar (antes pos ~11.7). Medir posición en enero.
 - Oportunidad SEO aún sin trabajar: `zona-arqueologica` (676 impr, pos 8, CTR 1.3% en nov).
-- **Refuerzo de 6 historias (22-dic-2026, títulos SIN tocar):** cómo llegar, balnearios, zona arqueológica, Chalma, mejor época y
+- **NO hay aguas termales en Malinalco** (confirmado por Schummi, 22-dic-2026): nunca prometerlas. Ese día se corrigió el título de
+  `balnearios-malinalco` y de `/categoria/balnearios`; medir su CTR desde esa fecha.
+- **Refuerzo de 6 historias (22-dic-2026, títulos SIN tocar salvo Balnearios):** cómo llegar, balnearios, zona arqueológica, Chalma, mejor época y
   10 restaurantes. Línea base 24-nov→21-dic (impr / CTR / pos): 1087/0.6%/7.3 · 908/1.9%/6.1 · 637/1.6%/7.2 · 595/0.7%/7.9 ·
   352/0.6%/5.8 · 348/0.6%/10.1. Horario y tarifa de la zona arqueológica: fuente INAH (10–17 h, $85/$155), repetidos en 5 historias
   y en `48-horas`: cambiarlos juntos cada enero. Bloque nuevo `tabla`. El sitemap usa `fechaActualizadoISO` en `lastmod`.
