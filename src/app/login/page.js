@@ -11,6 +11,30 @@ const ENLACE = {
   color: 'var(--verde)', textDecoration: 'underline', cursor: 'pointer',
 }
 
+// Mismos verdes que la ventana "Ingresar" de la portada (page.js, tema oscuro).
+// Solo aplican aquí: el resto del sitio sigue con los de globals.css.
+const TEMA = {
+  '--parch': '#1F3623', '--surf': '#294634', '--selva': '#1C3B28', '--ink': '#F0E8D4',
+  '--terra': '#F0936D', // errores legibles sobre verde
+}
+
+const CAMPO = {
+  width: '100%', padding: '14px 16px', marginBottom: '14px',
+  fontSize: '16px', fontFamily: 'inherit', color: 'var(--ink)',
+  background: 'rgba(242,237,227,.06)', border: '1px solid rgba(242,237,227,.22)', borderRadius: '12px',
+}
+
+const BOTON = {
+  width: '100%', padding: '14px 24px', border: 'none', borderRadius: '9999px',
+  fontSize: '15px', fontWeight: 600, fontFamily: 'inherit',
+  color: '#fff', background: 'var(--verde)', cursor: 'pointer',
+}
+
+const ETIQUETA = {
+  margin: '0 0 6px', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase',
+  letterSpacing: '.14em', color: 'var(--oro)',
+}
+
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [enviado, setEnviado] = useState(false)
@@ -94,6 +118,7 @@ export default function LoginPage() {
 
   return (
     <div style={{
+      ...TEMA,
       minHeight: '100dvh',
       display: 'flex',
       alignItems: 'center',
@@ -109,10 +134,11 @@ export default function LoginPage() {
         background: 'var(--surf)',
         borderRadius: '16px',
         overflow: 'hidden',
-        boxShadow: '0 4px 16px rgba(27,20,9,0.09), 0 12px 40px rgba(27,20,9,0.07)',
+        border: '1px solid rgba(242,237,227,.1)',
+        boxShadow: '0 12px 40px rgba(0,0,0,.28)',
       }}>
         {/* Header */}
-        <div style={{ background: 'var(--selva)', padding: '28px 40px', textAlign: 'center' }}>
+        <div style={{ background: 'var(--selva)', padding: '24px 32px', textAlign: 'center' }}>
           <span style={{
             fontFamily: "'Cormorant Garamond', Georgia, serif",
             fontSize: '26px',
@@ -124,9 +150,10 @@ export default function LoginPage() {
         </div>
 
         {/* Body */}
-        <div style={{ padding: '40px' }}>
+        <div style={{ padding: '32px' }}>
           {enviado ? (
             <div style={{ textAlign: 'center' }}>
+              <p style={ETIQUETA}>Ya casi</p>
               <h1 style={{
                 margin: '0 0 12px',
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
@@ -150,36 +177,18 @@ export default function LoginPage() {
                   value={codigo}
                   onChange={(e) => { setCodigo(e.target.value.replace(/\D/g, '')); setError(null) }}
                   style={{
-                    width: '100%',
-                    padding: '14px 16px',
+                    ...CAMPO,
                     fontSize: '24px',
                     fontWeight: 700,
                     letterSpacing: codigo ? '0.25em' : 'normal',
                     textAlign: 'center',
-                    fontFamily: 'inherit',
-                    color: 'var(--ink)',
-                    background: 'var(--parch)',
-                    border: '1.5px solid rgba(220,178,74,0.7)',
-                    borderRadius: '14px',
-                    marginBottom: '14px',
+                    borderColor: 'rgba(220,178,74,0.7)',
                   }}
                 />
                 <button
                   type="submit"
                   disabled={ocupado || codigo.length < 6}
-                  style={{
-                    width: '100%',
-                    padding: '14px 24px',
-                    fontSize: '15px',
-                    fontWeight: 600,
-                    fontFamily: 'inherit',
-                    color: 'var(--parch)',
-                    background: 'var(--ink)',
-                    border: 'none',
-                    borderRadius: '9999px',
-                    cursor: 'pointer',
-                    opacity: ocupado || codigo.length < 6 ? 0.45 : 1,
-                  }}
+                  style={{ ...BOTON, opacity: ocupado || codigo.length < 6 ? 0.45 : 1 }}
                 >
                   {ocupado ? 'Un momento…' : 'Entrar a mi panel'}
                 </button>
@@ -197,6 +206,7 @@ export default function LoginPage() {
             </div>
           ) : (
             <>
+              <p style={ETIQUETA}>Qué gusto verte por aquí</p>
               <h1 style={{
                 margin: '0 0 8px',
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
@@ -207,8 +217,8 @@ export default function LoginPage() {
               }}>
                 Bienvenido a <em style={{ color: 'var(--verde)', fontStyle: 'italic' }}>enmalinalco</em>
               </h1>
-              <p style={{ margin: '0 0 28px', fontSize: '15px', lineHeight: 1.6, color: 'var(--ink)', opacity: 0.55 }}>
-                Escribe tu correo y te enviamos tu acceso al panel. ¿Es tu primera vez? Tu cuenta se crea sola — sin contraseñas que recordar.
+              <p style={{ margin: '0 0 22px', fontSize: '15px', lineHeight: 1.6, color: 'var(--ink)', opacity: 0.78 }}>
+                Escribe tu correo y te enviamos tu acceso al panel. ¿Es tu primera vez? Tu cuenta se crea sola, sin contraseñas que recordar.
               </p>
               {planElegido && (
                 <div style={{ margin: '0 0 18px', padding: '14px 16px', borderRadius: 12, background: 'rgba(220,178,74,0.14)', border: '1px solid rgba(220,178,74,0.35)', color: 'var(--ink)' }}>
@@ -233,7 +243,7 @@ export default function LoginPage() {
                     </div>
                   )}
                   {FOUNDERS.active && !anual && (
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#9A7419' }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--oro)' }}>
                       🌵 Precio Fundadores: −{FOUNDERS.descuento}% tus primeros {FOUNDERS.mesesDescuento} meses (mientras haya cupo). Luego ${planElegido.price}/mes. Sin permanencia.
                     </div>
                   )}
@@ -243,48 +253,39 @@ export default function LoginPage() {
                 </div>
               )}
 
-              <ol style={{ margin: '0 0 22px', paddingLeft: 20, fontSize: 14, lineHeight: 1.6, color: 'var(--ink)', opacity: 0.75 }}>
-                <li>Te enviamos un correo con tu botón y tu código de acceso.</li>
-                <li>Entras y armas tu ficha con la guía paso a paso (~10 min).</li>
-                <li>Activas tu plan con pago seguro{FOUNDERS.active && !anual ? ', ya con tu descuento Fundadores' : ''}.</li>
-                <li>Tu ficha queda visible al instante en el directorio.</li>
+              <ol style={{ margin: '0 0 24px', padding: 0, listStyle: 'none', display: 'grid', gap: 12 }}>
+                {[
+                  'Te enviamos un correo con tu botón y tu código de acceso.',
+                  'Entras y armas tu ficha con la guía paso a paso (~10 min).',
+                  `Activas tu plan con pago seguro${FOUNDERS.active && !anual ? ', ya con tu descuento Fundadores' : ''}.`,
+                  'Tu ficha queda visible al instante en el directorio.',
+                ].map((paso, i) => (
+                  <li key={paso} style={{ display: 'flex', gap: 12, fontSize: 14, lineHeight: 1.5, color: 'var(--ink)' }}>
+                    <span aria-hidden="true" style={{
+                      flexShrink: 0, width: 24, height: 24, borderRadius: '50%', display: 'grid', placeItems: 'center',
+                      border: '1px solid var(--oro)', color: 'var(--oro)', fontSize: 12, fontWeight: 700,
+                    }}>{i + 1}</span>
+                    <span style={{ opacity: 0.88 }}>{paso}</span>
+                  </li>
+                ))}
               </ol>
 
+              <label htmlFor="correo" style={{ display: 'block', margin: '0 0 6px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.1em', color: 'var(--ink)', opacity: 0.7 }}>Tu correo</label>
               <input
+                id="correo"
                 type="email"
+                autoComplete="email"
                 placeholder="tu@correo.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-                style={{
-                  width: '100%',
-                  padding: '14px 16px',
-                  fontSize: '15px',
-                  fontFamily: 'inherit',
-                  color: 'var(--ink)',
-                  background: 'var(--parch)',
-                  border: '1.5px solid rgba(128,128,128,0.25)',
-                  borderRadius: '9999px',
-                  outline: 'none',
-                  marginBottom: '14px',
-                }}
+                style={CAMPO}
               />
 
               <button
                 onClick={handleLogin}
                 disabled={ocupado}
-                style={{
-                  width: '100%',
-                  padding: '14px 24px',
-                  fontSize: '15px',
-                  fontWeight: 600,
-                  fontFamily: 'inherit',
-                  color: 'var(--parch)',
-                  background: 'var(--ink)',
-                  border: 'none',
-                  borderRadius: '9999px',
-                  cursor: 'pointer',
-                }}
+                style={{ ...BOTON, opacity: ocupado ? 0.6 : 1 }}
               >
                 {ocupado ? 'Enviando…' : 'Enviarme mi acceso'}
               </button>
@@ -305,7 +306,7 @@ export default function LoginPage() {
           textAlign: 'center',
           borderTop: '1px solid rgba(128,128,128,0.15)',
         }}>
-          <p style={{ margin: 0, fontSize: '12px', color: 'var(--ink)', opacity: 0.35 }}>
+          <p style={{ margin: 0, fontSize: '12px', color: 'var(--ink)', opacity: 0.6 }}>
             Hecho con <span style={{ color: 'var(--terra)' }}>&#9829;</span> desde Malinalco, México
           </p>
         </div>
