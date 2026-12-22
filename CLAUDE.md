@@ -64,9 +64,16 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   Taglines: Malinalli "Tu lugar donde el visitante decide", Cuāuhtli "Que te elijan primero",
   Ocēlōtl "El referente del pueblo, con consultor incluido". Ocēlōtl cierra con **atención
   prioritaria** (se quitó "Top 3 en temporada": no escalaba con muchos clientes).
-  OJO — el copy vive en **DOS lugares a mantener sincronizados**: `src/lib/plans.js` (→ /dashboard)
-  y el landing `src/app/page.js` (hardcodeado, no importa `PLANS`): tarjetas de planes, sección
-  "¿Tienes un negocio?" (intro + recuadro de potencia + chips), FAQ y modal "¿Cómo funciona?" (`hiw`).
+  El copy de los planes vive SOLO en `src/lib/plans.js` (dic 2026): el landing genera sus tarjetas desde `PLANS`.
+  Al cambiarlo, revisa también a mano la FAQ del landing (visible + JSON-LD) y el modal `hiw`.
+- **Landing ligero (dic 2026):** planes con 4–5 beneficios de un renglón, precio arriba ("3 meses, luego $X").
+  Menú: Directorio · Mapa · Historias · Ingresar + Ojo de Jaguar + Registra (hamburguesa ≤960 px). Sin marquee.
+  En celular (≤768 px): sin latidos ni grano, historias en tarjeta horizontal y el duelo `#ojo-ejemplo` resumido
+  (`.gj-mas` oculto; completo en `#m-jaguar`).
+- **Eventos que se quitan solos (dic 2026):** `src/lib/eventosLanding.js`. Todo evento del landing va en `espacioEvento({hasta,
+  evento, fijo})`: pasado `hasta` (hora de México) se muestra la tarjeta fija. Nunca pegar un evento suelto en el MARKUP.
+- **Fotos del landing:** versiones ≤640 px en `public/img/landing/` con el MISMO nombre de archivo que la original
+  (`fotoLanding()`). Al agregar una categoría con foto nueva, crea también su versión ahí (si falta, queda el color).
 
 ## Dashboard Mensual (artefacto Claude)
 - Artefacto "enmalinalco . Dash Mensual", slug `aafdfa81-d09d-48d6-8ccf-f58cb62d76c9`.
@@ -171,7 +178,6 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   mapa de horas, diagnóstico por red con **publicación lista** y "¡Funcionó!". Todo con números de muestra y etiqueta visible.
 - **Ojo de Jaguar flotante (dic 2026):** píldora dorada `.ojpill` en el header (+ menú móvil + "Mira lo que verías" en el
   hero) con `data-oj-open` → ventana `#m-jaguar` que CLONA el duelo `#ojo-ejemplo .gj` (una sola fuente de verdad).
-  Menú de escritorio pasa a hamburguesa en ≤1200 px (antes se partía en 2 renglones entre 769–1200).
   `html{overflow-x:clip}`: el `.mnav` cerrado (translateX) ensanchaba la página en celular (414 en vez de 390).
 
 ## Galería de la ficha y pulido (dic 2026)
