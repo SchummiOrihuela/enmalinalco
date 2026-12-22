@@ -4,6 +4,7 @@
 // igual que las vistas: el visitante anónimo solo puede sumar, no editar.
 import { createServerClient } from '@supabase/ssr'
 import { esBot } from '@/lib/bots'
+import { geoDeCabeceras } from '@/lib/geoVisita'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -30,9 +31,7 @@ export async function POST(request) {
 
   // Origen (atribución) y geo aproximada, igual que en la vista de ficha.
   const ref = typeof body?.ref === 'string' ? body.ref.slice(0, 80) : null
-  const country = request.headers.get('x-vercel-ip-country') || null
-  const region = request.headers.get('x-vercel-ip-country-region') ||
-    request.headers.get('x-vercel-ip-city') || null
+  const { country, region, city } = geoDeCabeceras(request.headers)
 
   try {
     const supabase = createServerClient(
@@ -41,7 +40,7 @@ export async function POST(request) {
       { cookies: { getAll: () => [], setAll: () => {} } }
     )
     await supabase.rpc('track_contact', {
-      bid: id, p_kind: kind, p_ref: ref, p_country: country, p_region: region,
+      bid: id, p_kind: kind, p_ref: ref, p_country: country, p_region: region, p_city: city,
     })
   } catch {
     // Silencioso: el tracking nunca debe bloquear la navegación del usuario.

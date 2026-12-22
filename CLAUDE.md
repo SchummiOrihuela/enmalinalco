@@ -229,3 +229,12 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - Los textos de cancelación viven en: landing (`.b2b-baja`, `#hiw`, FAQ visible + JSON-LD, términos), `DudasWhatsApp.js` y `MiSuscripcion.js`.
 - "No se suma con Fundadores" se dice SOLO en la FAQ (y el aviso del checkout), no junto a los planes. En el panel, "Cancelas cuando quieras" y el
   botón salen solo si hay suscripción en Stripe; sin ella (negocio activo sin cobro en línea) se dice que no hay nada que cancelar. "Mi suscripción" en la barra → `#planes`.
+
+## Ciudad de la visita y freno a robots (dic 2026)
+- `events.city` (cabecera `x-vercel-ip-city`, leída con `geoDeCabeceras()`). "¿De dónde vienen?" muestra "Toluca" si es México y
+  "Dallas - Estados Unidos" si es de fuera (`lugarDeVisita()`). Lo anterior al cambio no tiene ciudad: sale estado o país hasta
+  juntar 10 visitas con ciudad; de ahí en adelante solo se usan las que la tienen.
+- **La vista ya no se cuenta al servir la página**: la cuenta `ContarVista.js` → `/api/track-view` al primer gesto o a los 5 s a la vista.
+  NUNCA filtrar por país: hay visitantes internacionales reales (Schummi, 22-dic-2026).
+- `events.es_bot`: historial marcado (3+ negocios en 15 s desde el mismo lugar), no borrado. Toda consulta nueva a `events` lleva
+  `es_bot = false`. `view_count` no se recalculó. Comparar vistas de antes y después de esta fecha con cuidado: bajan por menos robots.

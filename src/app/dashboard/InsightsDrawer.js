@@ -255,7 +255,7 @@ function exportarReporte({ negocio, tier, diagnostico, lectura, acciones, avisos
   let fase2Html = ''
   if (fase2) {
     if (fase2.heatmap && fase2.heatmap.mejorTexto) fase2Html += blk('¿A qué hora te buscan?', `<div style="font-size:14px;color:#2A2016;background:#FFFDF6;border:1px solid #E4D7B4;border-radius:12px;padding:12px 14px">🔥 Tu mejor franja: <strong>${fase2.heatmap.mejorTexto}</strong>. Publica tus promos y ten personal de más ahí.</div>`)
-    if (fase2.geo && fase2.geo.total > 0) fase2Html += blk('¿De dónde vienen?', fase2.geo.filas.map((g) => `<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#2A2016;margin:5px 0"><span style="width:150px">${escD(g.label)}</span><span style="flex:1;height:8px;border-radius:99px;background:#EDE4CE;overflow:hidden"><span style="display:block;height:100%;width:${Math.max(g.pct, 3)}%;background:linear-gradient(90deg,#F0D77A,#3A6B47)"></span></span><strong style="width:40px;text-align:right">${g.pct}%</strong></div>`).join(''))
+    if (fase2.geo && fase2.geo.total > 0) fase2Html += blk('¿De dónde vienen?', fase2.geo.filas.map((g) => `<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#2A2016;margin:5px 0"><span style="width:190px">${escD(g.label)}</span><span style="flex:1;height:8px;border-radius:99px;background:#EDE4CE;overflow:hidden"><span style="display:block;height:100%;width:${Math.max(g.pct, 3)}%;background:linear-gradient(90deg,#F0D77A,#3A6B47)"></span></span><strong style="width:40px;text-align:right">${g.pct}%</strong></div>`).join(''))
     if (fase2.atribucion && fase2.atribucion.length) fase2Html += blk('De dónde llegan tus clientes', fase2.atribucion.slice(0, 8).map((a) => `<div class="item" style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#2A2016;padding:7px 0;border-bottom:1px solid #EFE6CC"><span>${a.icono || '🔗'} <strong>${escD(a.nombre || a.slug || a.ref)}</strong></span><span style="white-space:nowrap;opacity:.8">${a.vistas} vistas · ${a.contactos} contactos</span></div>`).join(''))
   }
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ojo de Jaguar — ${negocio || 'Mi negocio'}</title>
@@ -995,7 +995,7 @@ export default function InsightsDrawer({ insights }) {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
                           {fase2.geo.filas.map((g, i) => (
                             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px' }}>
-                              <div style={{ width: '120px', opacity: 0.85 }}>{g.label}</div>
+                              <div style={{ width: 'clamp(120px, 34%, 190px)', opacity: 0.85 }}>{g.label}</div>
                               <div style={{ flex: 1, height: '10px', borderRadius: '9999px', background: 'rgba(246,240,224,0.08)', overflow: 'hidden' }}>
                                 <div style={{ width: `${g.pct}%`, height: '100%', background: 'linear-gradient(90deg,#E7C86A,#3A6B47)' }} />
                               </div>
@@ -1003,14 +1003,14 @@ export default function InsightsDrawer({ insights }) {
                             </div>
                           ))}
                         </div>
-                      ) : <Vacio>Cuando tengas más visitas, aquí verás de qué estados llega tu público (CDMX, Toluca, Edomex…) para enfocar tu promoción.</Vacio>}
+                      ) : <Vacio>Cuando tengas más visitas, aquí verás de qué ciudades llega tu público (Ciudad de México, Toluca, Cuernavaca…) para enfocar tu promoción.</Vacio>}
                     </>
                   ) : (
                     <a href="#planes" onClick={() => setOpen(false)} style={{
                       display: 'block', margin: '16px 0 0', padding: '13px 16px', borderRadius: '13px', textDecoration: 'none',
                       background: 'rgba(220,178,74,0.08)', border: '1px dashed rgba(220,178,74,0.5)', color: 'rgba(246,240,224,0.9)', fontSize: '13px', lineHeight: 1.5,
                     }}>
-                      🔒 Con <strong style={{ color: ORO }}>Cuāuhtli</strong>: <strong>a qué hora</strong> te buscan y <strong>de qué estados</strong> llega tu público. <span style={{ color: ORO, fontWeight: 700, whiteSpace: 'nowrap' }}>Mejorar mi plan →</span>
+                      🔒 Con <strong style={{ color: ORO }}>Cuāuhtli</strong>: <strong>a qué hora</strong> te buscan y <strong>de qué ciudades</strong> llega tu público. <span style={{ color: ORO, fontWeight: 700, whiteSpace: 'nowrap' }}>Mejorar mi plan →</span>
                     </a>
                   )}
 
@@ -1050,7 +1050,7 @@ export default function InsightsDrawer({ insights }) {
                   background: 'linear-gradient(135deg, rgba(220,178,74,0.16), rgba(16,28,18,0.4))', border: '1px dashed rgba(220,178,74,0.5)', color: '#F6F0E0',
                 }}>
                   <div style={{ fontWeight: 800, fontSize: '14.5px', marginBottom: '4px' }}>🔒 Con <span style={{ color: ORO }}>Cuāuhtli</span> desbloqueas tu Consultor con IA</div>
-                  <div style={{ fontSize: '13px', opacity: 0.85, lineHeight: 1.5 }}>Te dice <strong>qué hacer esta semana</strong>, tus Top 3 recomendaciones por red, tu ranking en el pueblo, <strong>a qué hora y de qué estados te buscan</strong>, alertas y metas. <span style={{ color: ORO, fontWeight: 700 }}>Mejorar mi plan →</span></div>
+                  <div style={{ fontSize: '13px', opacity: 0.85, lineHeight: 1.5 }}>Te dice <strong>qué hacer esta semana</strong>, tus Top 3 recomendaciones por red, tu ranking en el pueblo, <strong>a qué hora y de qué ciudades te buscan</strong>, alertas y metas. <span style={{ color: ORO, fontWeight: 700 }}>Mejorar mi plan →</span></div>
                 </a>
               )}
               {tier === 2 && (
