@@ -33,7 +33,8 @@ export default async function sitemap() {
   // Una página por artículo del blog ("Historias del pueblo").
   const articlePages = ARTICULOS.map((a) => ({
     url: `${SITE}/historias/${a.slug}`,
-    lastModified: a.fechaISO ? new Date(a.fechaISO) : now,
+    // La última revisión real avisa a Google que vuelva a leer la historia.
+    lastModified: a.fechaActualizadoISO || a.fechaISO ? new Date(a.fechaActualizadoISO || a.fechaISO) : now,
     changeFrequency: 'monthly',
     priority: 0.7,
   }))
