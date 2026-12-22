@@ -238,3 +238,5 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   NUNCA filtrar por país: hay visitantes internacionales reales (Schummi, 22-dic-2026).
 - `events.es_bot`: historial marcado (3+ negocios en 15 s desde el mismo lugar), no borrado. Toda consulta nueva a `events` lleva
   `es_bot = false`. `view_count` no se recalculó. Comparar vistas de antes y después de esta fecha con cuidado: bajan por menos robots.
+- **Cancelar a la vista (dic 2026, pedido de Schummi):** `BotonCancelar.js` arriba (junto al nombre del negocio) y al final del panel, además de la tarjeta
+  de `MiSuscripcion`. Los tres comparten una consulta (`useSuscripcion.js`) y van directo a la baja en Stripe. No esconderlo.

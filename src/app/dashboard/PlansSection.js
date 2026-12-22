@@ -5,6 +5,7 @@ import { CORREO_SOPORTE } from '@/lib/contacto'
 import OjoJaguar from '@/app/components/OjoJaguar'
 import { registrarPaso } from '@/lib/embudo'
 import MiSuscripcion from './MiSuscripcion'
+import { useSuscripcion } from './useSuscripcion'
 
 const ORDER = ['malinalli', 'cuauhtli', 'ocelotl']
 
@@ -47,27 +48,14 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
 
   // Mensual o anual; si lo eligió en la portada, llega marcado.
   const [periodo, setPeriodo] = useState('mensual')
-  // Suscripción en Stripe: undefined = cargando, null = no tiene.
-  const [sub, setSub] = useState(isActive ? undefined : null)
-  const [errorSub, setErrorSub] = useState(false)
+  const { sub, errorSub } = useSuscripcion(businessId, isActive)
   useEffect(() => {
-    if (!isActive) {
-      try {
-        if (localStorage.getItem('em_periodo_elegido') === 'anual') setPeriodo('anual') // eslint-disable-line react-hooks/set-state-in-effect
-      } catch { /* modo privado */ }
-      return
-    }
-    let vivo = true
-    fetch(`/api/stripe/suscripcion?businessId=${businessId}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-      .then((d) => {
-        if (!vivo) return
-        setSub(d.sub)
-        if (d.sub) setPeriodo(d.sub.periodo)
-      })
-      .catch(() => { if (vivo) { setSub(null); setErrorSub(true) } })
-    return () => { vivo = false }
-  }, [businessId, isActive])
+    if (sub) { setPeriodo(sub.periodo); return } // eslint-disable-line react-hooks/set-state-in-effect
+    if (isActive) return
+    try {
+      if (localStorage.getItem('em_periodo_elegido') === 'anual') setPeriodo('anual')
+    } catch { /* modo privado */ }
+  }, [sub, isActive])
 
   async function handleSubscribe(tier) {
     if (loading) return
