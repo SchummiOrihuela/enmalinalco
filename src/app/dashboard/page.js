@@ -9,6 +9,7 @@ import ClosuresForm from './ClosuresForm'
 import PhotosForm from './PhotosForm'
 import ReviewsList from './ReviewsList'
 import PlansSection from './PlansSection'
+import BotonCancelar from './BotonCancelar'
 import FoundersWelcome from './FoundersWelcome'
 import OjoJaguar from '@/app/components/OjoJaguar'
 import BackToTop from './BackToTop'
@@ -358,6 +359,7 @@ export default async function DashboardPage({ searchParams }) {
             fontSize: '14px',
           }}>
             <span style={{ color: 'rgba(246,240,224,0.72)' }}>Sesión activa: {user.email}</span>
+            {business && <BotonCancelar businessId={business.id} isActive={business.is_active} />}
           </div>
 
           {business && (() => {
@@ -505,6 +507,7 @@ export default async function DashboardPage({ searchParams }) {
             </div>
           )}
         </div>
+        {business && <BotonCancelar businessId={business.id} isActive={business.is_active} style={{ marginTop: '28px', textAlign: 'center' }} />}
       </main>
 
       <BackToTop />

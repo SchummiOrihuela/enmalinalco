@@ -1,6 +1,6 @@
 'use client'
-import { useState } from 'react'
 import { PLANS, DIAS_GRACIA, fmtPrecio } from '@/lib/plans'
+import { useAbrirPortal } from './useSuscripcion'
 
 const fecha = (unix) => new Date(unix * 1000).toLocaleDateString('es-MX', {
   timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: 'numeric',
@@ -9,27 +9,7 @@ const fecha = (unix) => new Date(unix * 1000).toLocaleDateString('es-MX', {
 // Qué se cobra, cuándo, y cómo cancelar. La baja y la tarjeta se manejan en el
 // portal seguro de Stripe (/api/stripe/suscripcion).
 export default function MiSuscripcion({ businessId, sub }) {
-  const [abriendo, setAbriendo] = useState(null)
-  const [error, setError] = useState(null)
-
-  async function abrir(accion) {
-    if (abriendo) return
-    setAbriendo(accion)
-    setError(null)
-    try {
-      const res = await fetch('/api/stripe/suscripcion', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ businessId, accion }),
-      })
-      const data = await res.json()
-      if (data.url) { window.location.assign(data.url); return }
-      setError(data.error || 'No pudimos abrir tu suscripción. Intenta de nuevo.')
-    } catch {
-      setError('Error de conexión. Intenta de nuevo.')
-    }
-    setAbriendo(null)
-  }
+  const { abrir, abriendo, error } = useAbrirPortal(businessId)
 
   const nombre = PLANS[sub.tier]?.name || 'Tu plan'
   const boton = (accion, texto, principal) => (
