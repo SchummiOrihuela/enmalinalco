@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { registrarPaso } from "@/lib/embudo";
 import { CATEGORIAS, slugDeCategoria } from "@/lib/categorias";
 import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
-import { registrarPaso } from "@/lib/embudo";
 
 // Tarjetas de categoría del inicio, generadas desde la fuente única de verdad.
 const CAT_CARDS = CATEGORIAS.map((c, i) => `
