@@ -248,3 +248,6 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   `/auth/entrar` NUNCA verifica (los filtros de Outlook abren los enlaces y lo gastarían): solo el POST. Es HTML propio para que el token no llegue a GA.
 - `/auth/callback` sigue vivo para los correos con el enlace anterior. La portada manda a `/login?paso=codigo` tras pedir el acceso.
 - Correos con fondo blanco/neutro y ancho fluido (`max-width`): los cremas se ven sucios en modo oscuro de Outlook.
+- `/login` usa los verdes de la ventana "Ingresar" de la portada (pedido de Schummi): `TEMA` en `login/page.js` pisa las variables de
+  `globals.css` solo ahí. Si cambian los de la portada (`[data-theme=dark]` en `page.js`), cambiar también `TEMA`.
+- Tailwind quita los números de `<ol>`: las listas de pasos dibujan su propio número.
