@@ -4,11 +4,15 @@ import { useEffect } from "react";
 import { CATEGORIAS, slugDeCategoria } from "@/lib/categorias";
 import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
+import { PLANS, FOUNDERS, precioFundador, fmtPrecio } from "@/lib/plans";
+
+// Fotos del inicio: versiones ligeras (≤720 px) en /img/landing, con el mismo nombre de archivo.
+const fotoLanding = (ruta) => '/img/landing/' + ruta.split('/').pop();
 
 // Tarjetas de categoría del inicio, generadas desde la fuente única de verdad.
 const CAT_CARDS = CATEGORIAS.map((c, i) => `
       <a href="/categoria/${c.slug}" class="ccard${i === 0 ? ' ccard-wide' : ''}" role="listitem" style="background:${c.color}">
-        <div class="ccard-bg" style="background-image:url('${c.foto}')"></div>
+        <img class="ccard-bg" src="${fotoLanding(c.foto)}" alt="" width="360" height="340" loading="lazy" onerror="this.remove()">
         <div class="ccard-body">
           <div class="ccard-icon">
             <svg viewBox="0 0 24 24">${c.svg}</svg>
@@ -18,12 +22,39 @@ const CAT_CARDS = CATEGORIAS.map((c, i) => `
         </div>
       </a>`).join('');
 
-// Pills de "búsquedas populares" del buscador, también desde el config.
-const PILLS = CATEGORIAS.map((c) => `
+// Accesos rápidos del buscador: solo los más buscados; las 15 categorías van justo abajo.
+const POPULARES = ['restaurantes', 'hospedaje', 'balnearios', 'ecoturismo', 'salud'];
+const PILLS = POPULARES.map((slug) => CATEGORIAS.find((c) => c.slug === slug)).filter(Boolean).map((c) => `
       <button class="pill" role="listitem">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.svg}</svg>
         ${c.nombre}
       </button>`).join('');
+
+// Tarjetas de planes: salen de PLANS (misma fuente que /dashboard), nada escrito a mano aquí.
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const PLAN_CARDS = Object.entries(PLANS).map(([tier, p]) => {
+  const beneficios = p.benefits.map((b) => {
+    if (!b.startsWith('Ojo de Jaguar')) return `<li>${CHECK}<span>${b}</span></li>`;
+    const [titulo, ...resto] = b.split(':');
+    return `<li class="oj-feat">${ojoJaguarSVG(16, 'oj-' + tier)}<span><strong>${titulo}</strong>:${resto.join(':')}</span></li>`;
+  }).join('');
+  const precio = FOUNDERS.active
+    ? `<div class="plan-amt">$${fmtPrecio(precioFundador(tier))}<small>/mes</small></div>
+          <div class="plan-per">${FOUNDERS.mesesDescuento} meses, luego $${p.price}</div>`
+    : `<div class="plan-amt">$${p.price}<small>/mes</small></div>`;
+  return `
+      <div class="pcrd${tier === 'cuauhtli' ? ' star' : ''}" tabindex="0" data-tier="${tier}">
+        <div class="plan-top">
+          <div>
+            <div class="plan-name">${p.name}${tier === 'cuauhtli' ? ' <span class="plan-badge">Más popular</span>' : ''}</div>
+            <div class="plan-sub">${p.tagline}</div>
+          </div>
+          <div class="plan-price">${precio}</div>
+        </div>
+        <ul class="plan-feats">${beneficios}</ul>
+        <span class="plan-cta">Elegir ${p.name} →</span>
+      </div>`;
+}).join('');
 
 const STYLE = `
 .hero-owner{display:inline-block;margin-top:14px;font-size:14px;color:rgba(242,237,227,.85);text-decoration:none}
@@ -40,10 +71,8 @@ const STYLE = `
   background:linear-gradient(180deg,#F0D77A,#DCB24A);animation:ojPill 2.8s ease-in-out infinite;white-space:nowrap}
 .ojpill:hover{filter:brightness(1.06)}
 nav.dnav a,.hcta{white-space:nowrap}
-@media(max-width:1500px){nav.dnav{gap:var(--s6)}}
-@media(max-width:1200px){nav.dnav{display:none!important}.hbg{display:flex!important}}
-@media(max-width:1280px){nav.dnav{gap:var(--s5)}}
-@media(max-width:1280px) and (min-width:1201px){.ojpill{padding:7px 9px}.ojpill-t{display:none}.ojpill-eye{width:22px;height:22px}}
+@media(max-width:1200px){nav.dnav{gap:var(--s6)}}
+@media(max-width:960px){nav.dnav{display:none!important}.hbg{display:flex!important}}
 .ojpill-eye{display:inline-flex;width:20px;height:20px;animation:ojEye 2.6s ease-in-out infinite}.ojpill-eye svg{width:100%;height:100%}
 @keyframes ojPill{0%,100%{box-shadow:0 0 0 0 rgba(231,200,106,.55)}55%{box-shadow:0 0 0 9px rgba(231,200,106,0)}}
 @media(max-width:640px){.ojpill{padding:6px 10px 6px 7px;font-size:12.5px}.ojpill-t{display:none}.ojpill-eye{width:22px;height:22px}}
@@ -119,56 +148,7 @@ nav.dnav a,.hcta{white-space:nowrap}
 @media(max-width:820px){.gj{grid-template-columns:1fr}.gj-g{padding-bottom:44px}.gj-gx{position:static;margin-top:10px}.gj-j{padding-top:40px}.gj-vs{left:50%;top:-26px;transform:translateX(-50%)}.gj-viz,.gj-money{grid-template-columns:1fr}}
 @media(max-width:480px){.gj-it{flex-direction:column;gap:6px}.gj-tag{width:auto;padding:4px 10px;align-self:flex-start}.gj-j{padding:30px 18px 18px}}
 @media(prefers-reduced-motion:reduce){.gj,.gj-eye{animation:none}}
-.oj-demo{margin-top:28px;border:1px solid rgba(220,178,74,.35);border-radius:18px;padding:22px;background:rgba(242,237,227,.03);box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.oj-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.oj-biz{font-family:var(--display);font-size:24px}
-.oj-per{font-size:13px;opacity:.65}
-.oj-tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px dashed rgba(220,178,74,.6);color:#DCB24A}
-.oj-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.oj-kpi,.oj-card{background:rgba(242,237,227,.04);border:1px solid rgba(242,237,227,.1);border-radius:12px;padding:14px}
-.oj-v{font-family:var(--display);font-size:34px;line-height:1}
-.oj-v small{font-size:16px;opacity:.6}
-.oj-l{font-size:13px;opacity:.75;margin-top:6px}
-.oj-d{font-size:12px;margin-top:6px;opacity:.7}
-.oj-d.up{color:#7FC28B;opacity:1}
-.oj-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
-.oj-h{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#DCB24A;margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.oj-card p{font-size:14px;line-height:1.55;margin:0}
-.oj-bars{display:flex;align-items:flex-end;gap:6px;height:60px;margin-bottom:4px}
-.oj-bars span{flex:1;background:linear-gradient(180deg,#E7C86A,#DCB24A);border-radius:4px 4px 0 0}
-.oj-ax{display:flex;justify-content:space-between;font-size:11px;opacity:.55;margin-bottom:8px}
-.oj-geo{list-style:none;padding:0;margin:0;font-size:14px}
-.oj-geo li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(242,237,227,.08)}
-.oj-vent{position:relative;margin-top:14px;border-radius:20px;overflow:hidden;border:1px solid rgba(220,178,74,.55);
-  background:radial-gradient(600px 240px at 88% -20%,rgba(220,178,74,.26),transparent 68%),linear-gradient(160deg,#203A26 0%,#10190F 100%);
-  animation:ojVentGlow 3.4s ease-in-out infinite}
-@keyframes ojVentGlow{0%,100%{box-shadow:0 0 0 0 rgba(220,178,74,0),0 18px 50px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 5px rgba(220,178,74,.10),0 0 46px rgba(220,178,74,.28),0 18px 50px rgba(0,0,0,.35)}}
-.oj-vent-bar{height:4px;background:linear-gradient(90deg,transparent,#E7C86A,#DCB24A,#E7C86A,transparent);background-size:220% 100%;animation:ojVentShine 3.2s linear infinite}
-@keyframes ojVentShine{0%{background-position:-140% 0}100%{background-position:240% 0}}
-.oj-vent-head{display:flex;gap:14px;align-items:flex-start;padding:20px 22px 6px}
-.oj-vent-eye{flex-shrink:0;display:inline-flex;filter:drop-shadow(0 3px 12px rgba(220,178,74,.6));animation:ojEye 2.6s ease-in-out infinite}
 @keyframes ojEye{0%,100%{transform:scale(1);filter:drop-shadow(0 3px 10px rgba(220,178,74,.45))}50%{transform:scale(1.12);filter:drop-shadow(0 4px 18px rgba(231,200,106,.95))}}
-.oj-vent-pill{display:inline-block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:#1F1A12;
-  background:linear-gradient(180deg,#F0D77A,#DCB24A);padding:3px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(220,178,74,.4);margin-bottom:6px}
-.oj-vent-title{font-family:'Fraunces',var(--display);font-size:clamp(21px,5vw,27px);font-weight:700;letter-spacing:-.015em;line-height:1.1;
-  background:linear-gradient(90deg,#F6E7B0,#E7C86A,#F6E7B0);-webkit-background-clip:text;background-clip:text;color:transparent}
-.oj-vent-sub{font-size:13.5px;line-height:1.5;color:rgba(243,238,226,.72);margin-top:6px;max-width:560px}
-.oj-diag{list-style:none;margin:8px 0 0;padding:4px 14px 6px}
-.oj-diag li{display:flex;gap:14px;align-items:flex-start;padding:14px 8px;border-top:1px solid rgba(220,178,74,.14);font-size:14px;line-height:1.5;color:#F3EEE2}
-.oj-diag li strong{color:#F6E7B0}
-.oj-diag-tag{flex-shrink:0;width:92px;text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 0;border-radius:8px;border:1px solid}
-.oj-diag-tag.fb{color:#9DB8FF;border-color:rgba(120,150,255,.45);background:rgba(66,103,178,.18)}
-.oj-diag-tag.wa{color:#8FD3A0;border-color:rgba(111,184,128,.45);background:rgba(37,211,102,.12)}
-.oj-diag-tag.hi{color:#E7C86A;border-color:rgba(220,178,74,.5);background:rgba(220,178,74,.12)}
-.oj-diag-tag.co{color:#F0A890;border-color:rgba(230,140,110,.45);background:rgba(200,90,60,.14)}
-.oj-diag-do{display:block;margin-top:4px;color:#CFE9D5;font-weight:600}
-.oj-diag-imp{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;color:#1F1A12;background:linear-gradient(180deg,#9EDBAE,#6FB880);padding:2px 9px;border-radius:999px}
-.oj-vent-foot{display:flex;gap:8px;align-items:center;margin:0 22px 20px;padding:12px 14px;border-radius:12px;font-size:13.5px;
-  background:rgba(220,178,74,.10);border:1px dashed rgba(220,178,74,.45);color:#F3EEE2}
-.oj-vent-foot strong{color:#F6E7B0}
-.oj-vent-foot svg{flex-shrink:0;width:20px;height:20px;animation:ojEye 2.6s ease-in-out infinite}
-@media(max-width:560px){.oj-diag li{flex-direction:column;gap:8px}.oj-diag-tag{width:auto;padding:4px 10px}.oj-vent-head{padding:18px 16px 4px}}
-@media(prefers-reduced-motion:reduce){.oj-vent,.oj-vent-bar,.oj-vent-eye{animation:none}}
 .live-all{display:inline-block;margin-top:22px;color:#DCB24A;font-weight:600;text-decoration:none}
 
 /* ═══════════════════════════════════════════
@@ -340,18 +320,19 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .mnav{position:fixed;inset:0;top:var(--hh);background:var(--surf);z-index:99;
   padding:var(--s8) clamp(var(--s6),6vw,var(--s12));
   display:flex;flex-direction:column;
-  transform:translateX(110%);transition:transform .4s var(--ease);
+  transform:translateX(110%);visibility:hidden;overflow-y:auto;
+  transition:transform .4s var(--ease),visibility 0s .4s;
   border-top:1px solid rgba(27,20,9,.06)}
-.mnav.open{transform:translateX(0)}
+.mnav.open{transform:translateX(0);visibility:visible;transition:transform .4s var(--ease)}
 .mnav a{font-family:var(--display);font-size:var(--t-xl);font-weight:400;
   color:var(--ink);padding-block:var(--s3);
   border-bottom:1px solid rgba(27,20,9,.07);
   display:flex;justify-content:space-between;align-items:center;
   transition:color var(--dur)}
 .mnav a:hover{color:var(--verde)}
-.mnav-cta{margin-top:var(--s6);font-family:var(--body)!important;
-  font-size:var(--t-sm)!important;font-weight:700!important;
-  color:var(--verde)!important;border:none!important;padding-top:var(--s2)!important}
+.mnav .mnav-cta{margin-top:var(--s8);justify-content:center;font-family:var(--body);
+  font-size:var(--t-md);font-weight:700;color:#1F1A12;border:0;border-radius:var(--r-full);
+  padding:15px 24px;background:linear-gradient(180deg,#F0D77A,#DCB24A)}
 
 /* ─── HERO ─── */
 .hero{position:relative;min-height:100dvh;display:flex;
@@ -431,21 +412,6 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .sc-txt{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;
   color:rgba(242,237,227,.4);writing-mode:vertical-rl}
 
-/* ─── MARQUEE ─── */
-.marquee{background:var(--espresso);padding-block:13px;overflow:hidden;
-  border-top:1px solid rgba(220,178,74,.08);
-  border-bottom:1px solid rgba(255,255,255,.04)}
-.mq-track{display:flex;width:max-content;animation:mq-roll 36s linear infinite}
-.mq-track:hover{animation-play-state:paused}
-@keyframes mq-roll{to{transform:translateX(-50%)}}
-.mq-item{display:flex;align-items:center;gap:20px;padding-inline:20px;
-  white-space:nowrap}
-.mq-word{font-size:.7rem;font-weight:700;text-transform:uppercase;
-  letter-spacing:.14em;color:rgba(242,237,227,.38)}
-.mq-em{font-family:var(--display);font-size:.88rem;font-style:italic;
-  font-weight:400;color:rgba(242,237,227,.75);text-transform:none;letter-spacing:0}
-.mq-dot{width:3px;height:3px;background:var(--terra);border-radius:50%;opacity:.6;flex-shrink:0}
-
 /* ─── SEARCH ─── */
 .search-sec{background:var(--cafe-soft);padding-block:clamp(var(--s12),6vw,var(--s20))}
 .search-wrap{max-width:780px;margin-inline:auto;
@@ -461,7 +427,7 @@ nav.dnav a:hover::after{transform:scaleX(1)}
   transition:border-color var(--dur),box-shadow var(--dur)}
 .sbar:focus-within{border-color:var(--verde);
   box-shadow:0 2px 16px rgba(58,107,71,.1),0 0 0 4px rgba(58,107,71,.06)}
-.sbar input{flex:1;border:none;outline:none;background:transparent;
+.sbar input{flex:1;min-width:0;border:none;outline:none;background:transparent;
   font:inherit;font-size:var(--t-md);color:var(--ink)}
 .sbar input::placeholder{color:rgba(240,232,212,.34)}
 .sbtn{display:inline-flex;align-items:center;gap:var(--s2);
@@ -488,7 +454,7 @@ nav.dnav a:hover::after{transform:scaleX(1)}
   letter-spacing:-.02em;margin-bottom:var(--s3);color:var(--ink)}
 .sec-h em{font-style:italic;color:var(--verde)}
 .sec-p{font-size:var(--t-md);color:rgba(27,20,9,.5);max-width:52ch;
-  margin-bottom:clamp(var(--s8),4vw,var(--s14))}
+  margin-bottom:clamp(var(--s6),3vw,var(--s10))}
 
 /* ─── CATEGORIES (H-SCROLL) ─── */
 .cat-sec{background:var(--surf)}
@@ -501,8 +467,7 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 
 .cat-scroller-wrap{
   position:relative;
-  margin-inline:calc(clamp(var(--s6),5vw,var(--s16)) * -1);
-  padding-inline:clamp(var(--s6),5vw,var(--s16));
+  padding-left:calc(max(0px,(100vw - var(--max)) / 2) + clamp(var(--s6),5vw,var(--s16)));
 }
 .cat-scroller-wrap::after{
   content:'';position:absolute;top:0;right:0;bottom:0;
@@ -518,7 +483,7 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .ccard{flex:0 0 240px;height:340px;border-radius:var(--r-xl);overflow:hidden;
   position:relative;scroll-snap-align:start;cursor:pointer;
   background:var(--selva)}
-.ccard-bg{position:absolute;inset:0;background-size:cover;background-position:center;
+.ccard-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   transition:transform .65s var(--ease),filter .4s}
 .ccard:hover .ccard-bg{transform:scale(1.07)}
 .ccard::after{content:'';position:absolute;inset:0;
@@ -634,13 +599,9 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .b2b-power{margin:calc(-1 * var(--s4)) 0 var(--s6);padding:var(--s4) var(--s5);border-radius:14px;
   background:linear-gradient(135deg,rgba(220,178,74,.14),rgba(28,59,40,.28));
   border:1px solid rgba(220,178,74,.32);border-left:4px solid var(--oro);
-  font-size:var(--t-base);line-height:1.6;color:rgba(242,237,227,.92);max-width:56ch}
+  font-size:var(--t-md);line-height:1.6;color:rgba(242,237,227,.92);max-width:56ch}
 .b2b-power strong{color:#E6D08A;font-weight:700}
-.trust-row{display:flex;flex-wrap:wrap;gap:var(--s3);margin-bottom:var(--s10)}
-.tchip{display:inline-flex;align-items:center;gap:var(--s2);
-  padding:7px 14px;border:1px solid rgba(242,237,227,.12);border-radius:var(--r-full);
-  font-size:var(--t-2xs);font-weight:500;color:rgba(242,237,227,.72)}
-.tchip svg{width:12px;height:12px;flex-shrink:0;color:var(--oro)}
+.b2b-power a{white-space:nowrap;font-weight:600;color:var(--verde-lt)}
 .b2b-cta{display:inline-flex;align-items:center;gap:var(--s2);
   padding:13px 26px;background:var(--verde);color:#fff;
   font-size:var(--t-sm);font-weight:700;border-radius:var(--r-full);
@@ -662,43 +623,27 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .pcrd.star:hover{background:rgba(58,107,71,.26)}
 .plan-badge{font-size:.58rem;font-weight:700;text-transform:uppercase;
   letter-spacing:.12em;color:var(--verde-lt);background:rgba(130,201,148,.12);
-  padding:2px 8px;border-radius:var(--r-full);display:inline-block;margin-bottom:4px}
+  padding:3px 8px;border-radius:var(--r-full);display:inline-block;vertical-align:middle;
+  font-family:var(--body);font-style:normal;white-space:nowrap}
 .plan-name{font-family:var(--display);font-size:1.34rem;font-style:italic;
   font-weight:400;color:#F2EDE3;line-height:1.1;margin-bottom:3px}
-.plan-sub{font-size:var(--t-2xs);color:rgba(242,237,227,.5)}
+.plan-sub{font-size:var(--t-xs);line-height:1.4;color:rgba(242,237,227,.65)}
 .plan-price{text-align:right;flex-shrink:0}
 .plan-amt{font-family:'Fraunces',var(--display);font-size:1.7rem;font-weight:500;
-  color:#F2EDE3;white-space:nowrap;font-variant-numeric:lining-nums}
-.plan-per{font-size:var(--t-2xs);color:rgba(242,237,227,.3)}
-.b2b-libres{margin:var(--s4) 0 0;font-size:var(--t-sm);line-height:1.8;color:rgba(242,237,227,.72)}
+  color:#F2EDE3;white-space:nowrap;line-height:1.1;font-variant-numeric:lining-nums}
+.plan-per{font-size:var(--t-2xs);color:#E7C86A;margin-top:3px}
+.b2b-libres{margin:0 0 var(--s6);font-size:var(--t-sm);line-height:1.8;color:rgba(242,237,227,.72)}
 .libre-chip{display:inline-block;padding:1px 10px;margin:2px 2px;border-radius:999px;border:1px dashed rgba(220,178,74,.5);color:#E6D08A;font-size:var(--t-2xs);white-space:nowrap}
-.plan-was{font-size:var(--t-sm);color:rgba(242,237,227,.45);text-decoration:line-through}
-.plan-fund{margin-top:4px;font-size:var(--t-2xs);font-weight:700;color:#E7C86A;white-space:nowrap}
-.plan-rep{display:block;margin-top:10px;font-size:var(--t-2xs);line-height:1.5;color:rgba(242,237,227,.62);text-decoration:none}
-.plan-rep strong{color:#E6D08A}.plan-rep:hover{color:#F6F0E0}
-.plan-cta{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(242,237,227,.08);border:1px solid rgba(242,237,227,.22);color:#F6F0E0}
+.plan-cta{display:block;padding:11px 16px;border-radius:999px;font-size:14px;font-weight:700;text-align:center;background:rgba(242,237,227,.08);border:1px solid rgba(242,237,227,.22);color:#F6F0E0}
 .pcrd.star .plan-cta{background:linear-gradient(180deg,#E7C86A,#DCB24A);color:#25201A;border-color:transparent}
 .pcrd:hover .plan-cta{border-color:rgba(220,178,74,.6)}
-.plan-arrow{width:28px;height:28px;border-radius:50%;
-  border:1px solid rgba(242,237,227,.12);
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;
-  color:rgba(242,237,227,.4);transition:border-color .2s,color .2s,transform var(--dur) var(--ease)}
-.pcrd:hover .plan-arrow{border-color:rgba(242,237,227,.3);
-  color:rgba(242,237,227,.8);transform:translateX(3px)}
-.pcrd.star .plan-arrow{border-color:rgba(130,201,148,.3);color:var(--verde-lt)}
-.pcrd{align-items:flex-start}
-.pcrd .plan-price{margin-top:2px}
-/* Tarjeta de plan: cabecera + beneficios arriba a todo lo ancho; abajo, precio a la izquierda y CTA a la derecha */
-.pcrd{flex-wrap:wrap;align-items:flex-end;row-gap:var(--s4)}
-.pcrd>div:first-child{flex:1 1 100%;padding-bottom:var(--s4);border-bottom:1px solid rgba(242,237,227,.08)}
-.pcrd .plan-price{order:2;text-align:left;margin-top:0}
-.pcrd .plan-amt{font-size:2rem;line-height:1.05}
-.pcrd .plan-cta{order:3;margin:0 0 0 auto;align-self:center;white-space:nowrap}
-.pcrd .plan-rep{order:4;flex:1 1 100%;margin:0;padding:10px 14px;border-radius:12px;
-  background:rgba(220,178,74,.07);border:1px solid rgba(220,178,74,.2)}
+/* Tarjeta de plan: nombre y precio en el mismo renglón, beneficios y botón a todo lo ancho */
+.pcrd{flex-direction:column;align-items:stretch}
+.plan-top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s4)}
+.plan-amt small{font-family:var(--body);font-size:var(--t-2xs);font-weight:400;color:rgba(242,237,227,.6);margin-left:2px}
 .pcrd .plan-feats li{font-size:var(--t-sm);line-height:1.45}
-@media(max-width:380px){.pcrd .plan-cta{flex:1 1 100%;text-align:center;margin:0}}
-.plan-feats{list-style:none;margin:var(--s3) 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.pcrd .plan-feats li>svg{margin-top:5px}
+.plan-feats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .plan-feats li{display:flex;gap:7px;align-items:flex-start;
   font-size:var(--t-2xs);color:rgba(242,237,227,.62);line-height:1.35}
 .plan-feats svg{width:11px;height:11px;flex-shrink:0;margin-top:2px;color:var(--verde-lt)}
@@ -732,16 +677,13 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 }
 
 /* Banner Fundadores (gancho de lanzamiento) */
-.founders{display:flex;gap:var(--s4);align-items:flex-start;
+.founders{display:flex;gap:var(--s4);align-items:center;
   background:linear-gradient(135deg,rgba(200,150,60,.14),rgba(58,107,71,.14));
   border:1px solid rgba(200,150,60,.28);border-radius:var(--r-xl);
-  padding:var(--s5) var(--s6);margin-bottom:var(--s5)}
+  padding:var(--s4) var(--s5)}
 .founders-mark{flex-shrink:0;font-size:1.3rem;line-height:1.2}
-.founders-body{display:flex;flex-direction:column;gap:3px}
-.founders-title{font-size:var(--t-2xs);font-weight:700;text-transform:uppercase;
-  letter-spacing:.12em;color:var(--oro)}
-.founders-copy{font-size:var(--t-2xs);color:rgba(242,237,227,.72);line-height:1.45}
-.founders-copy strong{color:#F2EDE3;font-weight:600}
+.founders-copy{font-size:var(--t-sm);color:rgba(242,237,227,.78);line-height:1.5}
+.founders-copy strong{color:#E7C86A;font-weight:700}
 
 /* ─── Modal "Cómo funciona" ─── */
 .hiw-overlay{position:fixed;inset:0;z-index:600;display:none;align-items:center;justify-content:center;
@@ -855,13 +797,6 @@ footer{background:var(--espresso);padding-block:clamp(var(--s12),7vw,var(--s20))
   border-bottom:1px solid rgba(242,237,227,.07)}
 .ft-brand p{font-size:var(--t-sm);color:rgba(242,237,227,.38);
   margin-top:var(--s4);line-height:1.75;max-width:30ch}
-.ft-socials{display:flex;gap:var(--s3);margin-top:var(--s6)}
-.fsoc{width:36px;height:36px;border-radius:var(--r-full);
-  border:1px solid rgba(242,237,227,.1);
-  display:flex;align-items:center;justify-content:center;
-  color:rgba(242,237,227,.4);transition:border-color var(--dur),color var(--dur)}
-.fsoc:hover{border-color:rgba(242,237,227,.3);color:rgba(242,237,227,.85)}
-.fsoc svg{width:15px;height:15px}
 .ft-col h5{font-size:var(--t-2xs);font-weight:700;text-transform:uppercase;
   letter-spacing:.14em;color:var(--oro);margin-bottom:var(--s5)}
 .ft-col a{display:block;font-size:var(--t-sm);color:rgba(242,237,227,.45);
@@ -904,8 +839,8 @@ footer{background:var(--espresso);padding-block:clamp(var(--s12),7vw,var(--s20))
 [data-theme=dark] .afoot{border-top-color:rgba(40,30,16,.1)}
 [data-theme=dark] .search-hed{color:#F0E8D4}
 [data-theme=dark] .sec-h{color:#F0E8D4}
-[data-theme=dark] .sec-p{color:rgba(240,232,212,.45)}
-[data-theme=dark] .eyebrow{color:rgba(240,232,212,.35)}
+[data-theme=dark] .sec-p{color:rgba(240,232,212,.7)}
+[data-theme=dark] .eyebrow{color:rgba(240,232,212,.6)}
 [data-theme=dark] .cat-sec{background:#294634}
 [data-theme=dark] .cat-scroller-wrap::after{background:linear-gradient(to right,transparent,#294634)}
 [data-theme=dark] .feat-sec{background:#1F3623}
@@ -913,7 +848,7 @@ footer{background:var(--espresso);padding-block:clamp(var(--s12),7vw,var(--s20))
 [data-theme=dark] .logo-name{color:#F0E8D4}
 [data-theme=dark] nav.dnav a{color:#EBC66A}
 [data-theme=dark] .mnav{background:#294634}
-[data-theme=dark] .mnav a{color:#F0E8D4;border-bottom-color:rgba(242,237,227,.07)}
+[data-theme=dark] .mnav a:not(.mnav-cta){color:#F0E8D4;border-bottom-color:rgba(242,237,227,.07)}
 
 /* ─── SCROLL REVEAL ─── */
 .rv{opacity:0;transform:translateY(28px);
@@ -1006,7 +941,6 @@ footer{background:var(--espresso);padding-block:clamp(var(--s12),7vw,var(--s20))
   .nums-grid{grid-template-columns:repeat(2,1fr)}
   .b2b-inner{grid-template-columns:1fr}
   .ft-top{grid-template-columns:1fr 1fr}
-  .mq-track{animation-duration:110s!important}
 }
 @media(max-width:768px){
   nav.dnav,.hcta{display:none}
@@ -1025,7 +959,46 @@ footer{background:var(--espresso);padding-block:clamp(var(--s12),7vw,var(--s20))
   .btn-h-p,.btn-h-s{width:100%;justify-content:center}
   .nums-grid{grid-template-columns:repeat(2,1fr);gap:var(--s8)}
   .hero-stats{gap:var(--s6)}
-  .b2b-inner{padding-block:var(--s16)}
+  .b2b-inner{padding-block:var(--s12)}
+}
+.oj-full{display:none}
+@media(max-width:768px){
+  /* Celular: ligero y tranquilo. Sin grano animado ni latidos continuos. */
+  body::after{display:none}
+  .faq-item,.gj,.pcrd.star,.b2b-cta,.mali-pulse,.to-top .tt-ring,.plan-feats li.oj-feat svg,.hero-oj svg,.gj-eye{animation:none}
+  .rv{transform:none}
+  .hero-content{padding-top:calc(var(--hh) + var(--s10));padding-bottom:var(--s8)}
+  .hero-eyebrow{margin-bottom:var(--s5)}
+  .hero-h1,.hero-sub{margin-bottom:var(--s6)}
+  .hero-btns{margin-bottom:var(--s5);gap:var(--s3)}
+  .hero-owner{margin-top:0;margin-bottom:var(--s5);line-height:2}
+  .hero-stats{padding-top:var(--s5);gap:var(--s5) var(--s8)}
+  .hero-owner-sep{display:none}.hero-owner a[data-oj-open]{display:block}
+  .pcrd{padding:var(--s5)}
+  .pcrd:hover{transform:none}
+  .b2b-inner{gap:var(--s8)}
+  .b2b-text .sec-p{margin-bottom:var(--s6)}
+  .b2b-power{margin-top:0}
+  .art-grid{gap:var(--s3)}
+  .acard{display:flex;border-radius:var(--r-lg)}
+  .acard-img{flex:0 0 116px;aspect-ratio:auto}
+  .acard-body{flex:1;min-width:0;padding:var(--s4)}
+  .acard .aexc,.acard .aread{display:none}
+  .acard .atitle{margin-bottom:var(--s2)}
+  .acard .afoot{padding-top:0;border-top:0}
+  /* El ejemplo del Jaguar va resumido; completo en la ventana (#m-jaguar) */
+  #ojo-ejemplo .gj-mas,#ojo-ejemplo .gj-gc,#ojo-ejemplo .gj-gq{display:none}
+  .gj-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:20px 16px 40px}
+  .gj-g>:not(.gj-gk){grid-column:1/-1}
+  .gj-gk{margin:0;padding:10px}.gj-gk .n{font-size:22px}.gj-gk .l{font-size:11px;line-height:1.3}
+  .gj-gh,.gj-gno,.gj-gx{margin:0}
+  .oj-full{display:block;width:100%;margin-top:var(--s5);padding:13px 20px;border-radius:var(--r-full);
+    font-size:var(--t-sm);font-weight:700;color:#1F1A12;background:linear-gradient(180deg,#F0D77A,#DCB24A)}
+  #ojo-ejemplo .live-all{display:block;text-align:center}
+  .faq-list{margin-top:0}
+  .faq-item summary{padding:var(--s4) var(--s5)}
+  .ft-top{grid-template-columns:1fr 1fr}
+  .ft-brand{grid-column:1/-1}
 }
   `;
 
@@ -1059,9 +1032,7 @@ const MARKUP = `<!-- Progress bar -->
     <nav class="dnav" aria-label="Navegación principal">
       <a href="/directorio">Directorio</a>
       <a href="/mapa">Mapa</a>
-      <a href="#destacados">Destacados</a>
-      <a href="#negocios">Para negocios</a>
-      <a href="#articulos">Historias del pueblo</a>
+      <a href="/historias">Historias</a>
       <a href="#" data-modal="m-ingresar">Ingresar</a>
     </nav>
 
@@ -1084,18 +1055,16 @@ const MARKUP = `<!-- Progress bar -->
 <nav class="mnav" id="mnav" aria-label="Menú móvil">
   <a href="/directorio">Directorio <span>→</span></a>
   <a href="/mapa">Mapa <span>→</span></a>
-  <a href="#destacados">Destacados <span>→</span></a>
-  <a href="#negocios">Para negocios <span>→</span></a>
-  <a href="#articulos">Historias del pueblo <span>→</span></a>
-  <a href="#" data-modal="m-ingresar">Ingresar <span>→</span></a>
+  <a href="/historias">Historias del pueblo <span>→</span></a>
   <a href="#" data-oj-open>Ojo de Jaguar <span>→</span></a>
-  <a href="#negocios" class="mnav-cta">Registra tu negocio →</a>
+  <a href="#" data-modal="m-ingresar">Ingresar <span>→</span></a>
+  <a href="#negocios" class="mnav-cta">Registra tu negocio</a>
 </nav>
 
 <!-- ═══════════════════════ HERO ═══════════════════════ -->
 <section class="hero" id="hero" aria-label="Portada">
   <div class="hero-bg" id="hero-bg">
-    <img src="/img/hero/portada.webp"
+    <img src="/img/hero/portada.webp" srcset="/img/hero/portada-m.webp 1100w, /img/hero/portada.webp 1600w" sizes="(max-width:768px) 60vw, 100vw"
          alt="Vista panorámica de Malinalco, Pueblo Mágico del Estado de México"
          width="1920" height="1080" fetchpriority="high">
   </div>
@@ -1127,7 +1096,7 @@ const MARKUP = `<!-- Progress bar -->
         Historias del pueblo
       </a>
     </div>
-    <p class="hero-owner">¿Tienes un negocio en Malinalco? <a href="#negocios"><strong>Regístralo aquí →</strong></a> <span class="hero-owner-sep">·</span> <a href="#" data-oj-open><strong class="hero-oj">${ojoJaguarSVG(15, 'ojhero')} Mira lo que verías</strong></a></p>
+    <p class="hero-owner">¿Tienes un negocio? <a href="#negocios"><strong>Regístralo aquí →</strong></a> <span class="hero-owner-sep">·</span> <a href="#" data-oj-open><strong class="hero-oj">${ojoJaguarSVG(15, 'ojhero')} Mira lo que verías</strong></a></p>
 
     <div class="hero-stats" id="hstats" aria-live="polite">
       <div class="hstat">
@@ -1155,23 +1124,13 @@ const MARKUP = `<!-- Progress bar -->
   </div>
 </section>
 
-<!-- ═══════════════════════ MARQUEE ═══════════════════════ -->
-<div class="marquee" aria-hidden="true">
-  <div class="mq-track" id="mq-track">
-    <!-- First set -->
-    <div class="mq-item"><span class="mq-word">Gastronomía</span><span class="mq-dot"></span><span class="mq-em">Cocina Tradicional</span><span class="mq-dot"></span><span class="mq-word">Hospedaje</span><span class="mq-dot"></span><span class="mq-em">Hoteles Boutique</span><span class="mq-dot"></span><span class="mq-word">Cultura</span><span class="mq-dot"></span><span class="mq-em">Zona Arqueológica</span><span class="mq-dot"></span><span class="mq-word">Spa & Bienestar</span><span class="mq-dot"></span><span class="mq-em">Naturaleza Viva</span><span class="mq-dot"></span><span class="mq-word">Artesanías</span><span class="mq-dot"></span><span class="mq-em">Arte Local</span><span class="mq-dot"></span><span class="mq-word">Experiencias y tours</span><span class="mq-dot"></span><span class="mq-em">Rutas de Montaña</span><span class="mq-dot"></span></div>
-    <!-- Duplicate for seamless loop -->
-    <div class="mq-item"><span class="mq-word">Gastronomía</span><span class="mq-dot"></span><span class="mq-em">Cocina Tradicional</span><span class="mq-dot"></span><span class="mq-word">Hospedaje</span><span class="mq-dot"></span><span class="mq-em">Hoteles Boutique</span><span class="mq-dot"></span><span class="mq-word">Cultura</span><span class="mq-dot"></span><span class="mq-em">Zona Arqueológica</span><span class="mq-dot"></span><span class="mq-word">Spa & Bienestar</span><span class="mq-dot"></span><span class="mq-em">Naturaleza Viva</span><span class="mq-dot"></span><span class="mq-word">Artesanías</span><span class="mq-dot"></span><span class="mq-em">Arte Local</span><span class="mq-dot"></span><span class="mq-word">Experiencias y tours</span><span class="mq-dot"></span><span class="mq-em">Rutas de Montaña</span><span class="mq-dot"></span></div>
-  </div>
-</div>
-
 <!-- ═══════════════════════ SEARCH ═══════════════════════ -->
 <div class="search-sec">
   <div class="search-wrap">
     <h2 class="search-hed rv">¿Qué quieres <em>descubrir</em> hoy?</h2>
     <div class="sbar">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(27,20,9,.35)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input type="search" placeholder="Restaurantes, hoteles, spas, rutas…" aria-label="Buscar en Malinalco">
+      <input type="search" placeholder="¿Qué buscas?" aria-label="Buscar en Malinalco">
       <button class="sbtn">Buscar</button>
     </div>
     <div class="pills" role="list" aria-label="Búsquedas populares">${PILLS}
@@ -1215,13 +1174,13 @@ const MARKUP = `<!-- Progress bar -->
   <div class="inner">
     <p class="eyebrow rv">Lo mejor de Malinalco</p>
     <h2 class="sec-h rv rv-d1">Lugares <em>que amamos</em>, elegidos por locales</h2>
-    <p class="sec-p rv rv-d2">Escogidos a mano por quienes conocen el pueblo de adentro: el restaurante que no se anuncia, el hotel que enamora, la ruta que pocos conocen.</p>
+    <p class="sec-p rv rv-d2">Lo que le recomendamos a un amigo que viene por primera vez.</p>
 
     <div class="feat-grid">
 
       <!-- BIG CARD -->
       <a href="/historias/zona-arqueologica-malinalco" class="pcard pcard-big rv">
-        <img src="/img/destacados/big-zona-arqueologica.webp" alt="Cerro de los Ídolos — zona arqueológica de Malinalco" width="600" height="800" loading="lazy">
+        <img src="/img/landing/big-zona-arqueologica.webp" alt="Cerro de los Ídolos — zona arqueológica de Malinalco" width="600" height="800" loading="lazy">
         <div class="pcard-ov">
           <span class="ptag">
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -1240,7 +1199,7 @@ const MARKUP = `<!-- Progress bar -->
 
         <a href="/historias/posadas-navidenas-malinalco" class="pcard-sm rv rv-d1" style="text-decoration:none;color:inherit">
           <div class="pcard-sm-img">
-            <img src="/img/articulos/posadas-navidenas-malinalco.webp" alt="Posadas y Navidad en Malinalco — del 16 al 24 de diciembre" width="260" height="200" loading="lazy">
+            <img src="/img/landing/posadas-navidenas-malinalco.webp" alt="Posadas y Navidad en Malinalco — del 16 al 24 de diciembre" width="260" height="200" loading="lazy">
           </div>
           <div class="pcard-sm-body">
             <div class="pcard-sm-cat">Evento · Diciembre</div>
@@ -1251,7 +1210,7 @@ const MARKUP = `<!-- Progress bar -->
 
         <div class="pcard-sm rv rv-d1">
           <div class="pcard-sm-img">
-            <img src="/img/destacados/01-mercado-artesanal.webp" alt="Mercado Artesanal de Malinalco" width="260" height="200" loading="lazy">
+            <img src="/img/landing/01-mercado-artesanal.webp" alt="Mercado Artesanal de Malinalco" width="260" height="200" loading="lazy">
           </div>
           <div class="pcard-sm-body">
             <div class="pcard-sm-cat">Artesanías</div>
@@ -1262,7 +1221,7 @@ const MARKUP = `<!-- Progress bar -->
 
         <div class="pcard-sm rv rv-d2">
           <div class="pcard-sm-img">
-            <img src="/img/destacados/02-parroquia.webp" alt="Parroquia del Divino Salvador — Malinalco" width="260" height="200" loading="lazy">
+            <img src="/img/landing/02-parroquia.webp" alt="Parroquia del Divino Salvador — Malinalco" width="260" height="200" loading="lazy">
           </div>
           <div class="pcard-sm-body">
             <div class="pcard-sm-cat">Cultura</div>
@@ -1273,7 +1232,7 @@ const MARKUP = `<!-- Progress bar -->
 
         <div class="pcard-sm rv rv-d3">
           <div class="pcard-sm-img">
-            <img src="/img/destacados/03-museo-bichos.webp" alt="Museo Vivo Los Bichos — Malinalco" width="260" height="200" loading="lazy">
+            <img src="/img/landing/03-museo-bichos.webp" alt="Museo Vivo Los Bichos — Malinalco" width="260" height="200" loading="lazy">
           </div>
           <div class="pcard-sm-body">
             <div class="pcard-sm-cat">Museo Vivo</div>
@@ -1284,7 +1243,7 @@ const MARKUP = `<!-- Progress bar -->
 
         <div class="pcard-sm rv rv-d4">
           <div class="pcard-sm-img">
-            <img src="/img/destacados/04-criadero-truchas.webp" alt="Criadero de Truchas — Malinalco" width="260" height="200" loading="lazy">
+            <img src="/img/landing/04-criadero-truchas.webp" alt="Criadero de Truchas — Malinalco" width="260" height="200" loading="lazy">
           </div>
           <div class="pcard-sm-body">
             <div class="pcard-sm-cat">Naturaleza</div>
@@ -1295,7 +1254,7 @@ const MARKUP = `<!-- Progress bar -->
 
         <div class="pcard-sm rv rv-d4">
           <div class="pcard-sm-img">
-            <img src="/img/destacados/05-museo-schneider.webp" alt="Museo Universitario Dr. Luis Mario Schneider — Malinalco" width="260" height="200" loading="lazy">
+            <img src="/img/landing/05-museo-schneider.webp" alt="Museo Universitario Dr. Luis Mario Schneider — Malinalco" width="260" height="200" loading="lazy">
           </div>
           <div class="pcard-sm-body">
             <div class="pcard-sm-cat">Cultura</div>
@@ -1318,36 +1277,11 @@ const MARKUP = `<!-- Progress bar -->
     <div class="b2b-text">
       <p class="eyebrow rv">Para dueños de negocio</p>
       <h2 class="sec-h rv rv-d1">¿Tienes un negocio en <em class="mali-pulse" style="color:var(--verde-lt)">Malinalco</em>?</h2>
-      <p class="sec-p rv rv-d2">
-        Cada fin de semana, miles de turistas buscan en <em style="color:var(--verde-lt);font-style:normal;font-weight:600">Malinalco</em> dónde comer, dónde hospedarse y qué hacer. Anúnciate en <span style="white-space:nowrap;font-weight:600;color:rgba(242,237,227,.85)">enmalinalco.com</span> y te encontrarán a ti primero — con una ventaja que <strong style="color:rgba(242,237,227,.9)">nadie más en el pueblo te puede dar</strong>.
-      </p>
+      <p class="sec-p rv rv-d2">Aparece justo cuando el visitante decide dónde comer, dormir y qué hacer, y recibe sus mensajes directo en tu WhatsApp.</p>
 
       <p class="b2b-power rv rv-d2">
-        ${ojoJaguarSVG(20, 'ojp1')} Y con <strong>Ojo de Jaguar</strong>, tu consultor con IA: <strong>Google cuenta las vistas; nosotros te decimos qué hacer para vender más.</strong> Sabes de dónde viene cada cliente —qué historia o evento lo trajo—, a qué hora y de qué estados te buscan, cuánto valen tus contactos en pesos y tu lugar en el ranking del pueblo. Y cada mes luces tu <strong>distinción</strong>, lista para presumir. <strong style="color:var(--verde-lt)">Esto no lo tiene nadie más en Malinalco.</strong>
+        ${ojoJaguarSVG(20, 'ojp1')} <strong>Google cuenta las vistas; Ojo de Jaguar te dice qué hacer para vender más.</strong> Tu consultor con IA, incluido en tu plan. Nadie más en el pueblo lo tiene. <a href="#" data-oj-open>Ver un ejemplo →</a>
       </p>
-
-      <div class="trust-row rv rv-d2">
-        <span class="tchip">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          Te encuentran los turistas
-        </span>
-        <span class="tchip">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          De dónde viene cada cliente
-        </span>
-        <span class="tchip">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          Tu valor en pesos y tu ranking
-        </span>
-        <span class="tchip">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          Tu distinción para compartir
-        </span>
-        <span class="tchip">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          ${ojoJaguarSVG(24, 'ojp2')} Ojo de Jaguar: tu consultor con IA
-        </span>
-      </div>
 
       <p class="b2b-libres" id="b2b-libres" hidden></p>
 
@@ -1362,84 +1296,12 @@ const MARKUP = `<!-- Progress bar -->
 
       <div class="founders">
         <span class="founders-mark">🌵</span>
-        <div class="founders-body">
-          <span class="founders-title">Programa Fundadores</span>
-          <span class="founders-copy">Un lugar reservado para los primeros <strong>50 negocios</strong> que creen en el proyecto. Accede a una <strong>tarifa preferente</strong> —30% menos durante tus primeros 3 meses, en el plan que elijas— y asegura tu presencia en el directorio del pueblo desde el primer día. Sin permanencia.</span>
-        </div>
+        <p class="founders-copy"><strong>Fundadores: ${FOUNDERS.descuento}% menos tus primeros ${FOUNDERS.mesesDescuento} meses</strong>, en el plan que elijas. Solo para los primeros 50 negocios.</p>
       </div>
-
-      <div class="pcrd" tabindex="0" data-tier="malinalli">
-        <div>
-          <div class="plan-name">Malinalli</div>
-          <div class="plan-sub">Tu lugar donde el visitante decide</div>
-          <ul class="plan-feats">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Te encuentran los miles de turistas que cada fin de semana buscan dónde ir en Malinalco</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>WhatsApp directo para cerrar en el momento, sin intermediarios</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Apareces en el buscador y en tu categoría del directorio</li>
-            <li class="oj-feat">${ojoJaguarSVG(16, 'ojp3')} <span><strong>Ojo de Jaguar Esencial</strong>: salud de tu ficha, tasa de contacto y el Pulso de Malinalco — inteligencia que nadie más en el pueblo tiene</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Hasta 3 fotos, contacto, mapa y horarios</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Tu distinción del pueblo, lista para presumir en Instagram, Facebook o tu local</li>
-          </ul>
-        </div>
-        <div class="plan-price">
-          <div class="plan-was">$99</div>
-          <div class="plan-amt">$69.30</div>
-          <div class="plan-per">/mes MXN · 3 meses</div>
-          <div class="plan-fund">Precio Fundadores −30%</div>
-        </div>
-        <a class="plan-rep" href="#ojo-ejemplo" onclick="event.stopPropagation()">Reporte Ojo de Jaguar <strong>Esencial</strong>: salud, tasa de contacto y Pulso · <u>ver ejemplo</u></a>
-        <span class="plan-cta">Elegir Malinalli →</span>
-      </div>
-
-      <div class="pcrd star" tabindex="0" data-tier="cuauhtli">
-        <div>
-          <div class="plan-badge">⭐ Más popular</div>
-          <div class="plan-name">Cuāuhtli</div>
-          <div class="plan-sub">Que te elijan primero</div>
-          <ul class="plan-feats">
-            <li class="oj-feat">${ojoJaguarSVG(16, 'ojp4')} <span><strong>Ojo de Jaguar con IA</strong>: tu consultor que te dice qué hacer esta semana para vender más — tu valor en pesos, a qué hora y de dónde te buscan, tu ranking, alertas y metas. Nadie más en el pueblo lo tiene.</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Apareces primero en tu categoría, antes que tu competencia</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Te promovemos: 1 mención al mes en las redes de En Malinalco (tráfico que te atribuimos)</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Insignia "Recomendado" que genera confianza al visitante</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Comparativa contra tu categoría del pueblo</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Hasta 10 fotos y todas tus redes conectadas</li>
-          </ul>
-        </div>
-        <div class="plan-price">
-          <div class="plan-was">$249</div>
-          <div class="plan-amt">$174.30</div>
-          <div class="plan-per">/mes MXN · 3 meses</div>
-          <div class="plan-fund">Precio Fundadores −30%</div>
-        </div>
-        <a class="plan-rep" href="#ojo-ejemplo" onclick="event.stopPropagation()">Reporte Ojo de Jaguar <strong>Pro</strong>: + consultor IA, ROI, ranking, horas y origen · <u>ver ejemplo</u></a>
-        <span class="plan-cta">Elegir Cuāuhtli →</span>
-      </div>
-
-      <div class="pcrd" tabindex="0" data-tier="ocelotl">
-        <div>
-          <div class="plan-name">Ocēlōtl</div>
-          <div class="plan-sub">El referente del pueblo, con consultor incluido</div>
-          <ul class="plan-feats">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Primer lugar en tu categoría y la portada del pueblo — el primer negocio que ve quien llega a Malinalco</li>
-            <li class="oj-feat">${ojoJaguarSVG(16, 'ojp5')} <span><strong>Ojo de Jaguar Total</strong>: de dónde viene cada cliente (qué historia o evento lo trajo), a qué hora te buscan, de qué estados, y tu reporte completo exportable</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Contamos tu historia: un artículo editorial propio que te trae clientes (SEO del pueblo)</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Tu consultor dedicado, en persona: te acompañamos uno a uno, con reporte mensual a tu correo</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Atención prioritaria: lo que necesites, resuelto primero y el mismo día</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Hasta 30 fotos y galería ampliada</li>
-          </ul>
-        </div>
-        <div class="plan-price">
-          <div class="plan-was">$449</div>
-          <div class="plan-amt">$314.30</div>
-          <div class="plan-per">/mes MXN · 3 meses</div>
-          <div class="plan-fund">Precio Fundadores −30%</div>
-        </div>
-        <a class="plan-rep" href="#ojo-ejemplo" onclick="event.stopPropagation()">Reporte Ojo de Jaguar <strong>Total</strong>: + atribución y PDF exportable · <u>ver ejemplo</u></a>
-        <span class="plan-cta">Elegir Ocēlōtl →</span>
-      </div>
+${PLAN_CARDS}
 
       <p style="font-size:var(--t-sm);color:rgba(242,237,227,.6);text-align:center;margin-top:var(--s3);letter-spacing:.01em">
-        Sin contratos de permanencia · Cancela cuando quieras
+        Precios en MXN · Sin permanencia, cancela cuando quieras
       </p>
     </div>
 
@@ -1594,15 +1456,15 @@ const MARKUP = `<!-- Progress bar -->
 <!-- ═══════════════════════ ARTÍCULOS ═══════════════════════ -->
 <section class="sec art-sec" id="articulos">
   <div class="inner">
-    <p class="eyebrow rv">Blog editorial</p>
+    <p class="eyebrow rv">Antes de venir</p>
     <h2 class="sec-h rv rv-d1">Historias <em>del pueblo</em></h2>
-    <p class="sec-p rv rv-d2">Rutas, gastronomía, festividades y los secretos que hacen único a Malinalco.</p>
+    <p class="sec-p rv rv-d2">Guías escritas desde el pueblo para que aproveches tu visita.</p>
 
     <div class="art-grid">
 
       <a href="/historias/10-restaurantes-malinalco" class="acard rv" aria-label="Leer: 10 restaurantes en Malinalco">
         <div class="acard-img">
-          <img src="/img/articulos/10-restaurantes-malinalco.webp" alt="Ruta gastronómica en Malinalco" width="600" height="338" loading="lazy">
+          <img src="/img/landing/10-restaurantes-malinalco.webp" alt="Ruta gastronómica en Malinalco" width="600" height="338" loading="lazy">
         </div>
         <div class="acard-body">
           <div class="atag">Gastronomía</div>
@@ -1617,7 +1479,7 @@ const MARKUP = `<!-- Progress bar -->
 
       <a href="/historias/malinalco-pueblo-magico-historia" class="acard rv rv-d1" aria-label="Leer: Por qué Malinalco es Pueblo Mágico">
         <div class="acard-img">
-          <img src="/img/articulos/malinalco-pueblo-magico-historia.webp" alt="Malinalco, Pueblo Mágico" width="600" height="338" loading="lazy">
+          <img src="/img/landing/malinalco-pueblo-magico-historia.webp" alt="Malinalco, Pueblo Mágico" width="600" height="338" loading="lazy">
         </div>
         <div class="acard-body">
           <div class="atag">Historia</div>
@@ -1632,7 +1494,7 @@ const MARKUP = `<!-- Progress bar -->
 
       <a href="/historias/casa-de-las-aguilas" class="acard rv rv-d2" aria-label="Leer: La Casa de las Águilas">
         <div class="acard-img">
-          <img src="/img/articulos/casa-de-las-aguilas.webp" alt="Zona arqueológica de Malinalco" width="600" height="338" loading="lazy">
+          <img src="/img/landing/casa-de-las-aguilas.webp" alt="Zona arqueológica de Malinalco" width="600" height="338" loading="lazy">
         </div>
         <div class="acard-body">
           <div class="atag">Mali Prehispánico</div>
@@ -1647,7 +1509,7 @@ const MARKUP = `<!-- Progress bar -->
 
       <a href="/historias/48-horas-malinalco" class="acard rv rv-d3" aria-label="Leer: 48 horas en Malinalco">
         <div class="acard-img">
-          <img src="/img/articulos/48-horas-malinalco.webp" alt="Fin de semana perfecto en Malinalco" width="600" height="338" loading="lazy">
+          <img src="/img/landing/48-horas-malinalco.webp" alt="Fin de semana perfecto en Malinalco" width="600" height="338" loading="lazy">
         </div>
         <div class="acard-body">
           <div class="atag">Tu Finde en Mali</div>
@@ -1673,7 +1535,7 @@ const MARKUP = `<!-- Progress bar -->
   <div class="inner">
     <p class="eyebrow rv">Ojo de Jaguar · así se ve tu reporte</p>
     <h2 class="sec-h rv rv-d1">No solo apareces. <em>Sabes qué hacer</em> para vender más.</h2>
-    <p class="sec-p rv rv-d2">Cada mes tu panel te dice cuánta gente te vio, cuántos te escribieron, cuánto vale eso en pesos y qué hacer la próxima semana. Nadie más en el pueblo lo tiene.</p>
+    <p class="sec-p rv rv-d2">Cuánta gente te vio, cuánta te escribió, cuánto vale en pesos y qué hacer la próxima semana.</p>
 
     <div class="gj rv">
       <div class="gj-g">
@@ -1696,7 +1558,7 @@ const MARKUP = `<!-- Progress bar -->
           <div class="gj-bx"><div class="n">$4,140</div><div class="l">en ventas posibles este mes · <strong>16× lo que pagas</strong></div></div>
           <div class="gj-bx r"><div class="n">$1,710</div><div class="l">se quedaron en la mesa: te vieron y no te escribieron</div></div>
         </div>
-        <div class="gj-viz">
+        <div class="gj-viz gj-mas">
           <div class="gj-card">
             <div class="gj-h">Tendencia · tus días de mayor demanda</div>
             <div class="gj-tend" aria-hidden="true"><i style="height:14%"></i><i style="height:22%"></i><i style="height:18%"></i><i class="pk" style="height:72%"><b>Sáb 8 nov<small>24 vistas</small></b></i><i style="height:20%"></i><i style="height:16%"></i><i style="height:28%"></i><i style="height:12%"></i><i style="height:24%"></i><i class="pk" style="height:100%"><b>Sáb 15 nov<small>33 vistas</small></b></i><i style="height:30%"></i><i style="height:18%"></i><i style="height:14%"></i><i style="height:26%"></i><i style="height:20%"></i><i class="pk" style="height:64%"><b>Sáb 22 nov<small>21 vistas</small></b></i><i style="height:22%"></i><i style="height:16%"></i><i style="height:30%"></i><i style="height:18%"></i><i style="height:12%"></i><i style="height:26%"></i><i style="height:20%"></i><i style="height:34%"></i><i style="height:16%"></i><i style="height:22%"></i><i style="height:18%"></i><i style="height:28%"></i><i style="height:24%"></i><i style="height:20%"></i></div>
@@ -1712,12 +1574,13 @@ const MARKUP = `<!-- Progress bar -->
         <div class="gj-it"><span class="gj-tag fb">Facebook</span><div><strong>Tu fuga está aquí:</strong> te trae 4% de tus visitas; en Tiendas del pueblo, 22%.<span class="gj-do">→ Fija tu enlace y publica los jueves 7 pm · <em>+12 visitas por semana</em></span>
           <div class="gj-post"><span class="gj-post-h">Tu publicación, ya escrita</span>📍 Papelería La Bugambilia en Malinalco: útiles, copias y regalos. Escríbenos directo 👇 enmalinalco.com/negocio/papeleria-labugambilia<button type="button" class="gj-copy" data-post="📍 Papelería La Bugambilia en Malinalco: útiles, copias y regalos. Escríbenos directo 👇 enmalinalco.com/negocio/papeleria-labugambilia" onclick="var b=this,t=b.dataset.post,ok=function(){b.textContent='✓ Copiada: pégala en tus redes';setTimeout(function(){b.textContent='Copiar mi publicación'},2600)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,function(){})}else{var x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(x)}">Copiar mi publicación</button></div>
         </div></div>
-        <div class="gj-it"><span class="gj-tag wa">WhatsApp</span><div><strong>Te ven pero no te escriben:</strong> tu pico es el sábado de 4 a 6 pm y tu ficha dice “cerrado”.<span class="gj-do">→ Extiende el sábado · <em>≈ $900 al mes</em></span></div></div>
-        <div class="gj-it"><span class="gj-tag hi">Historias</span><div><strong>Ya sabemos qué te trae clientes:</strong> “Regreso a clases en Malinalco” te mandó 41 visitas y 6 mensajes.<span class="gj-do">→ Aparece en la guía de Navidad antes del 15</span></div></div>
+        <div class="gj-it gj-mas"><span class="gj-tag wa">WhatsApp</span><div><strong>Te ven pero no te escriben:</strong> tu pico es el sábado de 4 a 6 pm y tu ficha dice “cerrado”.<span class="gj-do">→ Extiende el sábado · <em>≈ $900 al mes</em></span></div></div>
+        <div class="gj-it gj-mas"><span class="gj-tag hi">Historias</span><div><strong>Ya sabemos qué te trae clientes:</strong> “Regreso a clases en Malinalco” te mandó 41 visitas y 6 mensajes.<span class="gj-do">→ Aparece en la guía de Navidad antes del 15</span></div></div>
         <div class="gj-fin"><span class="gj-ok">✓ ¡Funcionó!</span><span>A los 8 días, Facebook pasó de <strong>4% a 15%</strong> de tus visitas. El Jaguar mide cada consejo que te da.</span></div>
       </div>
     </div>
 
+    <button type="button" class="oj-full" data-oj-open>Ver el reporte completo</button>
     <a href="#negocios" class="live-all">Quiero mi reporte → ver planes</a>
   </div>
 </section>
@@ -1727,7 +1590,7 @@ const MARKUP = `<!-- Progress bar -->
   <div class="inner">
     <p class="eyebrow rv">Preguntas frecuentes</p>
     <h2 class="sec-h rv rv-d1">Lo que <em>más nos preguntan</em></h2>
-    <p class="sec-p rv rv-d2">Todo sobre visitar Malinalco y anunciar tu negocio en el directorio del pueblo.</p>
+    <p class="sec-p rv rv-d2">Para quien nos visita y para quien tiene un negocio aquí.</p>
 
     <div class="faq-list rv rv-d2">
 
@@ -1749,14 +1612,7 @@ const MARKUP = `<!-- Progress bar -->
         <summary>¿Cuánto cuesta anunciar mi negocio?
           <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </summary>
-        <div class="faq-a">Cada plan es una inversión mensual en la visibilidad de tu negocio: Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449. Como reconocimiento a quienes creen en el proyecto desde el inicio, los primeros 50 negocios acceden al Programa Fundadores: una tarifa preferente con 30% menos durante sus primeros 3 meses, en el plan que elijan, sin permanencia.</div>
-      </details>
-
-      <details class="faq-item">
-        <summary>¿Qué incluye cada plan?
-          <svg class="faq-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-        </summary>
-        <div class="faq-a">Malinalli te hace encontrar por los turistas en el directorio del Pueblo Mágico, con WhatsApp directo, tu Ojo de Jaguar Esencial (salud de ficha, tasa de contacto y el Pulso de Malinalco) y tu distinción para compartir. Cuāuhtli desbloquea tu consultor con IA —qué hacer cada semana, tu valor en pesos, a qué hora y de dónde te buscan, tu ranking, alertas y metas—, prioridad para aparecer primero en tu categoría y una mención al mes en nuestras redes. Ocēlōtl es el referente del pueblo: portada y primer lugar, tu historia contada en un artículo editorial propio, ${ojoJaguarSVG(16, 'ojp7')} <strong>Ojo de Jaguar Total</strong> (de dónde viene cada cliente y qué historia lo trajo, mapa de horas y reporte exportable), un consultor dedicado en persona y atención prioritaria. Las fotos crecen con cada plan (3 · 10 · 30). Puedes verlos a detalle en <a href="#negocios">Para negocios</a>.</div>
+        <div class="faq-a">Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449 al mes. Los primeros 50 negocios pagan 30% menos durante sus primeros 3 meses (Programa Fundadores), en el plan que elijan. Sin permanencia: cancelas cuando quieras.</div>
       </details>
 
       <details class="faq-item">
@@ -1835,17 +1691,6 @@ const MARKUP = `<!-- Progress bar -->
           <span class="logo-name" style="color:#F2EDE3">en<em>malinalco</em></span>
         </a>
         <p>Malinalco contado por su gente. Lo que comemos, lo que celebramos y los rincones que solo conocemos los de aquí.</p>
-        <div class="ft-socials" hidden>
-          <a href="#" class="fsoc" aria-label="Instagram">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          </a>
-          <a href="#" class="fsoc" aria-label="Facebook">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-          </a>
-          <a href="#" class="fsoc" aria-label="WhatsApp">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-          </a>
-        </div>
         <div class="ft-contact">
           <a href="mailto:soporte@enmalinalco.com">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
@@ -1863,10 +1708,10 @@ const MARKUP = `<!-- Progress bar -->
       </div>
 
       <div class="ft-col">
-        <h5>Contenido</h5>
-        <a href="#articulos">Historias del pueblo</a>
-        <a href="#articulos">Historia</a>
-        <a href="#articulos">Eventos</a>
+        <h5>Explora</h5>
+        <a href="/historias">Historias del pueblo</a>
+        <a href="/mapa">Mapa</a>
+        <a href="#faq">Preguntas frecuentes</a>
         <a href="#" data-modal="m-contacto">Contacto</a>
       </div>
 
@@ -1904,8 +1749,7 @@ const faqSchema = {
   mainEntity: [
     { q: "¿Qué es enmalinalco.com?", a: "enmalinalco.com es la guía y el directorio de Malinalco, hechos por quienes vivimos aquí. Reúne restaurantes, hospedaje, artesanías, cultura y ecoturismo, junto con rutas, historias y recomendaciones locales, para que encuentres todo lo que vale la pena en un solo lugar." },
     { q: "¿Cómo registro mi negocio en el directorio?", a: "En 4 pasos: 1) en Para negocios elige tu plan y escribe tu correo; 2) abre el enlace y arma tu ficha con la guía (unos 10 minutos); 3) activa tu plan con pago seguro, si eres de los primeros 50 ya con el 30% Fundadores; 4) en cuanto se confirma el pago, tu ficha queda visible al instante." },
-    { q: "¿Cuánto cuesta anunciar mi negocio?", a: "Cada plan es una inversión mensual en la visibilidad de tu negocio: Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449. Como reconocimiento a quienes creen en el proyecto desde el inicio, los primeros 50 negocios acceden al Programa Fundadores: una tarifa preferente con 30% menos durante sus primeros 3 meses, en el plan que elijan, sin permanencia." },
-    { q: "¿Qué incluye cada plan?", a: "Malinalli te hace encontrar por los turistas en el directorio del Pueblo Mágico, con WhatsApp directo, tu Ojo de Jaguar Esencial (salud de ficha, tasa de contacto y el Pulso de Malinalco) y tu distinción para compartir. Cuāuhtli desbloquea tu consultor con IA —qué hacer cada semana, tu valor en pesos, a qué hora y de dónde te buscan, tu ranking, alertas y metas—, prioridad para aparecer primero en tu categoría y una mención al mes en nuestras redes. Ocēlōtl es el referente del pueblo: portada y primer lugar, tu historia contada en un artículo editorial propio, Ojo de Jaguar Total (de dónde viene cada cliente y qué historia lo trajo, mapa de horas y reporte exportable), un consultor dedicado en persona y atención prioritaria. Las fotos crecen con cada plan (3 · 10 · 30)." },
+    { q: "¿Cuánto cuesta anunciar mi negocio?", a: "Malinalli $99, Cuāuhtli $249 y Ocēlōtl $449 al mes. Los primeros 50 negocios pagan 30% menos durante sus primeros 3 meses (Programa Fundadores), en el plan que elijan. Sin permanencia: cancelas cuando quieras." },
     { q: "¿Qué se puede hacer en Malinalco?", a: "En Malinalco puedes subir a la zona arqueológica, con su templo azteca tallado en roca viva; recorrer el mercado artesanal; visitar la Parroquia del Divino Salvador y el Museo Mario Schneider; conocer el criadero de truchas y probar la gastronomía local. Es un Pueblo Mágico para caminar con calma, entre calles empedradas y montañas." },
     { q: "¿Cómo llego a Malinalco desde CDMX o Toluca?", a: "Desde la Ciudad de México son entre 2 y 2.5 horas en auto, normalmente por la ruta hacia Chalma. Desde Toluca es más rápido, alrededor de 1.5 horas. También hay transporte foráneo que conecta con el pueblo, aunque lo más cómodo es llegar en coche para moverte por la zona." },
     { q: "¿Qué hacer en un fin de semana en Malinalco?", a: "Un plan ideal de dos días: el sábado por la mañana sube a la zona arqueológica, baja a desayunar al centro y recorre el mercado y la parroquia; por la tarde, un museo y un café tranquilo. El domingo, naturaleza: el criadero de truchas, un paseo entre montañas o una visita a Chalma, y comida local antes de volver. Todo a ritmo de pueblo, sin prisas." },
@@ -2124,9 +1968,9 @@ export default function Home() {
               const libres = CATEGORIAS.filter((c) => !porCat[c.slug]);
               const box = document.getElementById('b2b-libres');
               if (box && libres.length) {
-                box.innerHTML = '<strong>Categorías aún libres (próximamente en el directorio):</strong> ' +
-                  libres.map((c) => '<span class="libre-chip">' + c.nombre + '</span>').join(' ') +
-                  '<br><span style="opacity:.75">Si tu negocio es de alguna, entras como el primero y el único que ve el turista.</span>';
+                const muestra = libres.slice(0, 4).map((c) => '<span class="libre-chip">' + c.nombre + '</span>').join(' ');
+                const mas = libres.length > 4 ? ' y ' + (libres.length - 4) + ' más' : '';
+                box.innerHTML = '<strong>Sé el primero de tu categoría.</strong> Aún libres: ' + muestra + mas + '.';
                 box.hidden = false;
               }
               cards.forEach((a, i) => {
