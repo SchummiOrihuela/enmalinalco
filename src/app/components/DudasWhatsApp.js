@@ -34,7 +34,7 @@ const DUDAS = [
             </li>
           ))}
         </ul>
-        <p className="dw-anual"><strong>¿Prefieres pagar el año?</strong> Pagas 10 meses y recibes 12: ${fmtPrecio(PLANS.malinalli.priceAnual)}, ${fmtPrecio(PLANS.cuauhtli.priceAnual)} o ${fmtPrecio(PLANS.ocelotl.priceAnual)}. No se suma con Fundadores.</p>
+        <p className="dw-anual"><strong>¿Prefieres pagar el año?</strong> Pagas 10 meses y recibes 12: ${fmtPrecio(PLANS.malinalli.priceAnual)}, ${fmtPrecio(PLANS.cuauhtli.priceAnual)} o ${fmtPrecio(PLANS.ocelotl.priceAnual)}.</p>
       </>
     ),
   },

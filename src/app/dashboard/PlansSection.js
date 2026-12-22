@@ -118,6 +118,11 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
               }}>Sin plan activo</strong>. Tu ficha se publica en cuanto activas uno.</>}
       </p>
       {sub && <MiSuscripcion businessId={businessId} sub={sub} />}
+      {isActive && sub === null && !errorSub && (
+        <p style={{ fontSize: '14px', margin: '-10px 0 20px', color: 'var(--ink)', opacity: 0.75 }}>
+          No tienes ningún cobro automático en línea, así que no hay nada que cancelar.
+        </p>
+      )}
       {errorSub && (
         <p style={{ fontSize: '14px', margin: '-10px 0 20px', color: 'var(--terra)' }}>
           No pudimos cargar tu suscripción. Recarga la página; si necesitas cancelar y sigue igual, escríbenos a {CORREO_SOPORTE}.
@@ -140,9 +145,9 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
       </div>
       <p style={{ fontSize: '13px', lineHeight: 1.5, margin: '0 0 18px', color: 'var(--ink)', opacity: 0.75 }}>
         {periodo === 'anual'
-          ? 'Pagas 10 meses y recibes 12, en un solo cobro. No se suma con Fundadores.'
-          : 'Pagas mes a mes, sin plazo forzoso.'}{' '}
-        Cancelas cuando quieras desde aquí.
+          ? 'Pagas 10 meses y recibes 12, en un solo cobro.'
+          : 'Pagas mes a mes, sin plazo forzoso.'}
+        {sub && !sub.terminaEl && ' Cancelas cuando quieras con el botón de arriba.'}
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', alignItems: 'stretch' }}>

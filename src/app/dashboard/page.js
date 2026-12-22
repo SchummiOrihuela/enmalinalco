@@ -262,6 +262,11 @@ export default async function DashboardPage({ searchParams }) {
         <div className="dash-topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           {business && <TierNav plan={business.plan} isActive={business.is_active} />}
           {business && <PreviewSpace slug={business.slug} />}
+          {business?.is_active && (
+            <a href="#planes" style={{ fontSize: '13px', fontWeight: 600, color: 'rgba(242,237,227,0.75)', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+              Mi suscripción
+            </a>
+          )}
           <a
             href="/"
             target="_blank"

@@ -227,3 +227,5 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   avisar 5 días naturales antes de renovar y permitir cancelar). El aviso previo lo manda Stripe: Settings → Billing → "Send emails about
   upcoming renewals", con 7 días o más.
 - Los textos de cancelación viven en: landing (`.b2b-baja`, `#hiw`, FAQ visible + JSON-LD, términos), `DudasWhatsApp.js` y `MiSuscripcion.js`.
+- "No se suma con Fundadores" se dice SOLO en la FAQ (y el aviso del checkout), no junto a los planes. En el panel, "Cancelas cuando quieras" y el
+  botón salen solo si hay suscripción en Stripe; sin ella (negocio activo sin cobro en línea) se dice que no hay nada que cancelar. "Mi suscripción" en la barra → `#planes`.
