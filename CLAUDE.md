@@ -113,7 +113,7 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - `/llms.txt` (`src/app/llms.txt/route.js`) se genera desde `ARTICULOS` + `CATEGORIAS`.
 - `robots.js` permite explícitamente bots de IA (GPTBot, PerplexityBot, ClaudeBot, Google-Extended…).
 - Entidad única en `src/lib/entidad.js` (Organization + Person autor + WebSite) → JSON-LD en `layout.js`
-  y autor de cada historia. `SAME_AS` vacío: llenar con IG/FB/Google Business confirmados.
+  y autor de cada historia. `SAME_AS` = Instagram oficial (dic 2026); agregar FB/Google Business solo cuando estén confirmados.
 - Historias: caja "En corto" (campo opcional `resumen`, fallback `excerpt`) y `fechaActualizadoISO`
   → `dateModified` + "Actualizado" visible.
 
