@@ -7,9 +7,10 @@ export const SITE_URL = 'https://enmalinalco.com'
 export const ORG_ID = `${SITE_URL}/#organization`
 export const AUTOR_ID = `${SITE_URL}/#autor`
 
-// Perfiles oficiales de la marca. Agrega aquí Instagram/Facebook/Google
-// Business en cuanto estén confirmados: refuerzan la entidad ante las IAs.
-export const SAME_AS = []
+// Perfiles oficiales de la marca: refuerzan la entidad ante Google y las IAs.
+// Instagram confirmado por Schummi (dic 2026). Agrega Facebook/Google Business
+// solo cuando estén confirmados.
+export const SAME_AS = ['https://www.instagram.com/enmalinalco/']
 
 export const organizationLd = {
   '@type': 'Organization',
