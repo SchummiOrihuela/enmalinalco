@@ -7,7 +7,7 @@ del grupo o el de una categoría del directorio que esté en `cats`.
 Grupos (Schummi, 28-dic-2026: "lo que más solicita el turista"): Albercas y Palapas, Hospedaje, Restaurantes y bares,
 Experiencias, Cultura y eventos, Mezcal, Salud. Son de esta ventana: las categorías del directorio no cambian.
 
-## Cómo refrescar los datos
+## Cómo refrescar los datos (cada lunes; solo se tocan los datos de `src/lib/demanda.js`)
 Google Search Console (`sc-domain:enmalinalco.com`, vía Composio), 4 semanas completas de **domingo a sábado**:
 
 1. `total` y `dias`: dimensiones `[]` y `["date"]`, filtrando `page` con `includingRegex`:

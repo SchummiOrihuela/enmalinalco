@@ -258,6 +258,6 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 ## Demanda por giro (dic 2026)
 - 7 grupos por lo que más busca el turista (`GRUPOS`), cada uno SOLO con sus datos, sin total del pueblo; no son las categorías del directorio. Sin dato se dice; nunca pagar por datos.
 - Sección `#demanda` (arriba de los planes) + ventana `DemandaGiro.js` con búsquedas REALES de Google/Bing. Datos fijos en `src/lib/demanda.js`,
-  se refrescan a mano cada mes: receta y reglas en `docs/demanda-por-giro.md`. Enlace directo para ventas: `/?giro=<slug>`.
+  se refrescan cada lunes con una tarea programada de Claude (Schummi, 29-dic-2026): receta y reglas en `docs/demanda-por-giro.md`. Enlace directo para ventas: `/?giro=<slug>`.
 - La portada (`MARKUP`) va en un componente `memo`: `Home` ahora tiene estado y sin eso React repintaría el HTML que el script modifica.
 - Paso `demanda` del embudo (detalle = giro). `embudo_resumen` lo lista al final y sin detalle; para verlo por giro, consultar la tabla.

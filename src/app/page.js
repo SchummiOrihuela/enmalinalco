@@ -16,6 +16,9 @@ const DemandaGiro = dynamic(() => import("@/app/components/DemandaGiro"), { ssr:
 
 // Lo que más busca quien viene a Malinalco; cada grupo abre la ventana de demanda.
 const DEMANDA_CHIPS = GRUPOS.map((g) => `<button type="button" data-demanda="${g.slug}" aria-haspopup="dialog">${g.nombre}</button>`).join('');
+// Una búsqueda real de muestra; sale de demanda.js para que se refresque con los números.
+const TECLEO = GRUPOS[0].tecleos[1];
+const fechaTecleo = ([f, h]) => new Date(`${f}T00:00:00Z`).toLocaleDateString('es-MX', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '') + `, ${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`;
 
 // Fotos del inicio: versiones ligeras (≤720 px) en /img/landing, con el mismo nombre de archivo.
 const fotoLanding = (ruta) => '/img/landing/' + ruta.split('/').pop();
@@ -1344,8 +1347,8 @@ const MARKUP = `<!-- Progress bar -->
     <h2 class="sec-h">¿Quieres ver cuántas veces te pudieron haber <em>buscado</em>?</h2>
     <p class="dem-p">¿Y los clientes que te estás perdiendo? Toca tu giro y mira lo que la gente teclea de verdad en Google.</p>
     <button type="button" class="dem-bus" data-demanda="balnearios" aria-haspopup="dialog">
-      <span class="dem-caja"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>balnearios malinalco precios</span>
-      <span class="dem-pie"><b>Búsqueda real</b> en Google · domingo 27 dic, 1 pm</span>
+      <span class="dem-caja"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>${TECLEO[2]}</span>
+      <span class="dem-pie"><b>Búsqueda real</b> en Google · ${fechaTecleo(TECLEO)}</span>
     </button>
     <div class="dem-chips">${DEMANDA_CHIPS}</div>
   </div>
