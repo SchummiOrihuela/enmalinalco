@@ -32,7 +32,7 @@ export function eventoVigente(evento, hoy = hoyEnMalinalco()) {
 const BARRIOS = 'barrios-de-malinalco'
 const CALENDARIO = [
   { dia: '01-20', nombre: 'Fiesta de San Sebastián', detalle: 'El barrio celebra a su santo patrono.', slug: BARRIOS },
-  { dia: '02-10', nombre: 'Fiesta de San Guillermo', detalle: 'El barrio celebra a su santo patrono.' }, // aún sin historia: sale sin enlace
+  { dia: '02-10', nombre: 'Fiesta de San Guillermo', detalle: 'Portada de flores y toritos de fuego.', slug: 'fiesta-san-guillermo-malinalco' },
   { dia: '06-24', nombre: 'Fiesta de San Juan', detalle: 'El barrio más céntrico celebra a San Juan Bautista.', slug: BARRIOS },
   { dia: '06-29', nombre: 'Fiesta de San Pedro', detalle: 'Con San Juan, abre la temporada festiva del pueblo.', slug: BARRIOS },
   { dia: '08-06', nombre: 'Fiesta del Divino Salvador', detalle: 'Los ocho barrios se unen en una procesión.', slug: BARRIOS },
