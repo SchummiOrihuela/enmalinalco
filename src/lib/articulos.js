@@ -1437,8 +1437,8 @@ export const ARTICULOS = [
     fechaDisplay: '30 de diciembre de 2026',
     autor: 'Equipo En Malinalco',
     lectura: '3 min',
-    imagen: '/img/articulos/malinalco-pueblo-magico-historia.webp',
-    imagenAlt: 'Calle de Malinalco con fachadas de colores y montañas al fondo',
+    imagen: '/img/articulos/fiesta-san-guillermo-malinalco.webp',
+    imagenAlt: 'Capilla de San Guillermo en Malinalco: torre blanca con campana y palmeras en el atrio',
     cuerpo: [
       { t: 'p', html: 'No es la fiesta más famosa de Malinalco, y ahí está su gracia. San Guillermo es de las que organiza el barrio para el barrio: flores en la capilla, vecinos en la calle y, al caer la noche, <strong>toritos de fuego</strong>.' },
       { t: 'callout', titulo: 'Lo básico', items: [
@@ -1458,7 +1458,7 @@ export const ARTICULOS = [
       { t: 'p', html: 'Antes de la fiesta, los vecinos arman una portada para la entrada de la capilla con <strong>flores, semillas, fruta, aserrín o madera</strong>. Vale la pena llegar con luz para verla de cerca.' },
       { t: 'h2', id: 'capilla', text: 'Una capilla distinta a las demás' },
       { t: 'ul', items: [
-        'Su <strong>torre está separada</strong> del cuerpo de la capilla, en el lado norte.',
+        'Su <strong>torre blanca</strong>, con campana y rematada en cúpula, está en el lado norte.',
         'El techo es de dos aguas, de vigas y teja.',
         'El arco del atrio lleva el <strong>escudo de los agustinos</strong> tallado en piedra.',
         'Entre las lápidas del atrio hay una de 1898.',
