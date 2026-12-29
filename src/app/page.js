@@ -9,13 +9,13 @@ import { createClient } from "@/lib/supabaseBrowser";
 import { ojoJaguarSVG } from "@/app/components/OjoJaguar";
 import { PLANS, FOUNDERS, DIAS_GRACIA, precioFundador, fmtPrecio } from "@/lib/plans";
 import { espacioEvento, aplicarEventos } from "@/lib/eventosLanding";
-import { GIROS } from "@/lib/demanda";
+import { GRUPOS, grupoDe } from "@/lib/demanda";
 
 // La ventana de demanda se descarga hasta que alguien la abre.
 const DemandaGiro = dynamic(() => import("@/app/components/DemandaGiro"), { ssr: false });
 
-// Giros del directorio, en su mismo orden; cada uno abre la ventana de demanda.
-const DEMANDA_CHIPS = CATEGORIAS.map((c) => `<button type="button" data-demanda="${c.slug}" aria-haspopup="dialog">${GIROS[c.slug]?.nombre || c.nombre}</button>`).join('');
+// Lo que más busca quien viene a Malinalco; cada grupo abre la ventana de demanda.
+const DEMANDA_CHIPS = GRUPOS.map((g) => `<button type="button" data-demanda="${g.slug}" aria-haspopup="dialog">${g.nombre}</button>`).join('');
 
 // Fotos del inicio: versiones ligeras (≤720 px) en /img/landing, con el mismo nombre de archivo.
 const fotoLanding = (ruta) => '/img/landing/' + ruta.split('/').pop();
@@ -632,7 +632,6 @@ nav.dnav a:hover::after{transform:scaleX(1)}
 .dem-chips button{min-height:44px;padding:0 18px;border-radius:var(--r-full);border:1px solid rgba(220,178,74,.5);
   font-size:var(--t-sm);font-weight:600;color:#F2EDE3;cursor:pointer;transition:background var(--dur),color var(--dur)}
 .dem-chips button:hover{background:#DCB24A;color:#1F1A12}
-.dem-todo{min-height:44px;margin-top:var(--s4);font-size:var(--t-sm);font-weight:600;color:#DCB24A;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 @media(max-width:768px){.dem-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--s6));padding-inline:var(--s6)}.dem-chips button{flex:none}}
 
 /* ─── B2B + PRICING ─── */
@@ -1343,13 +1342,12 @@ const MARKUP = `<!-- Progress bar -->
   <div class="dem-in">
     <p class="eyebrow">Para dueños de negocio</p>
     <h2 class="sec-h">¿Quieres ver cuántas veces te pudieron haber <em>buscado</em>?</h2>
-    <p class="dem-p">¿Y los clientes que te estás perdiendo? Toca tu giro y mira lo que la gente teclea de verdad en Google y Bing.</p>
+    <p class="dem-p">¿Y los clientes que te estás perdiendo? Toca tu giro y mira lo que la gente teclea de verdad en Google.</p>
     <button type="button" class="dem-bus" data-demanda="balnearios" aria-haspopup="dialog">
       <span class="dem-caja"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>balnearios malinalco precios</span>
       <span class="dem-pie"><b>Búsqueda real</b> en Google · domingo 27 dic, 1 pm</span>
     </button>
     <div class="dem-chips">${DEMANDA_CHIPS}</div>
-    <button type="button" class="dem-todo" data-demanda="pueblo" aria-haspopup="dialog">Ver todo lo que buscan de Malinalco</button>
   </div>
 </section>
 
@@ -2317,7 +2315,7 @@ export default function Home() {
   const [demanda, setDemanda] = useState(null);
   useEffect(() => {
     const pedido = new URLSearchParams(window.location.search).get('giro');
-    const directo = (pedido === 'pueblo' || CATEGORIAS.some((c) => c.slug === pedido))
+    const directo = pedido && grupoDe(pedido)
       && setTimeout(() => setDemanda(pedido), 0);
     const onClick = (e) => {
       const b = e.target.closest?.('[data-demanda]');

@@ -1,16 +1,16 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { CATEGORIAS, slugDeCategoria } from '@/lib/categorias'
-import { GIROS, PUEBLO, PERIODO } from '@/lib/demanda'
+import { slugDeCategoria } from '@/lib/categorias'
+import { GRUPOS, MINIMO, PERIODO, grupoDe } from '@/lib/demanda'
 import { PLANS } from '@/lib/plans'
 import { WHATSAPP_REGISTRO, CORREO_SOPORTE } from '@/lib/contacto'
 import { registrarPaso } from '@/lib/embudo'
 import { createClient } from '@/lib/supabaseBrowser'
 import { applyVisible } from '@/lib/visibility'
 
-// Ventana "lo que la gente busca y tú te pierdes", por giro del directorio.
-// Los números son reales y salen de src/lib/demanda.js. Lo ÚNICO estimado son los
-// posibles clientes, y siempre con su supuesto a la vista.
+// Ventana "lo que la gente busca y tú te pierdes", por grupo de lo que más busca el turista.
+// Los números son reales, salen de src/lib/demanda.js y son SOLO del grupo elegido. Lo ÚNICO
+// estimado son los posibles clientes, siempre con su supuesto (1%) a la vista.
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
@@ -18,6 +18,7 @@ const utc = (iso) => new Date(`${iso}T00:00:00Z`)
 const mas = (iso, n) => { const d = utc(iso); d.setUTCDate(d.getUTCDate() + n); return d }
 const corta = (d) => `${d.getUTCDate()} ${MESES[d.getUTCMonth()]}`
 const conDia = (d) => `${DIAS[d.getUTCDay()]} ${corta(d)}`
+const CORTE = `Del ${corta(utc(PERIODO.desde))} al ${corta(utc(PERIODO.hasta))}`
 const hora = (h) => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`
 const num = (n) => n.toLocaleString('es-MX')
 const suma = (a) => a.reduce((x, y) => x + y, 0)
@@ -34,21 +35,14 @@ const RITMOS = {
   hora: { boton: 'Hora', series: (d) => d.horas.map((n, h) => ({ n, t: `de ${hora(h)} a ${hora((h + 1) % 24)}` })), ejes: () => ['12 am', '6 am', '12 pm', '6 pm', '11 pm'] },
 }
 
-// Cuántas de cada búsqueda terminan en cliente: lo elige el dueño, no nosotros.
-const SUPUESTOS = [100, 50, 20]
-
 export default function DemandaGiro({ inicial, onCerrar }) {
-  const [slug, setSlug] = useState(inicial)
-  const [ritmo, setRitmo] = useState('dia')
-  const [supuesto, setSupuesto] = useState(50)
+  const [slug, setSlug] = useState(() => grupoDe(inicial).slug)
   const [visibles, setVisibles] = useState(null)
   const cerrarRef = useRef(null)
   const caja = useRef(null)
 
-  const cat = CATEGORIAS.find((c) => c.slug === slug)
-  const giro = GIROS[slug]
-  const d = giro || PUEBLO
-  const nombre = giro?.nombre || cat?.nombre || 'Todo Malinalco'
+  const g = grupoDe(slug)
+  const medido = g.total >= MINIMO
 
   useEffect(() => {
     const antes = document.activeElement
@@ -87,8 +81,8 @@ export default function DemandaGiro({ inicial, onCerrar }) {
     return () => { vivo = false }
   }, [])
 
-  const enGiro = cat && visibles ? visibles[slug] || 0 : null
-  const mensaje = `Hola, vi las búsquedas de ${cat ? nombre : 'Malinalco'} en enmalinalco.com y quiero que mi negocio aparezca ahí.`
+  const negocios = visibles && suma(g.cats.map((c) => visibles[c] || 0))
+  const mensaje = `Hola, vi las búsquedas de ${g.nombre} en enmalinalco.com y quiero que mi negocio aparezca ahí.`
   const contacto = WHATSAPP_REGISTRO
     ? `https://wa.me/${WHATSAPP_REGISTRO}?text=${encodeURIComponent(mensaje)}`
     : `mailto:${CORREO_SOPORTE}?subject=${encodeURIComponent('Quiero registrar mi negocio')}&body=${encodeURIComponent(mensaje)}`
@@ -99,64 +93,39 @@ export default function DemandaGiro({ inicial, onCerrar }) {
       <button ref={cerrarRef} type="button" className="dg-x" aria-label="Cerrar" onClick={onCerrar}>✕</button>
       <div className="dg-box">
         <h2 id="dg-t">Esto tecleó la gente. <em>¿Te encontró a ti?</em></h2>
-        <div className="dg-chips" role="group" aria-label="Elige tu giro">
-          {[{ slug: 'pueblo', nombre: 'Todo Malinalco' }, ...CATEGORIAS].map((c) => (
-            <button key={c.slug} type="button" className="dg-chip" aria-pressed={slug === c.slug} onClick={() => setSlug(c.slug)}>
-              {GIROS[c.slug]?.nombre || c.nombre}
-            </button>
+        <div className="dg-chips" role="group" aria-label="Elige qué buscan">
+          {GRUPOS.map((x) => (
+            <button key={x.slug} type="button" className="dg-chip" aria-pressed={slug === x.slug} onClick={() => setSlug(x.slug)}>{x.nombre}</button>
           ))}
         </div>
 
-        {cat && !giro && (
-          <p className="dg-aviso">De <strong>{nombre}</strong> todavía medimos pocas búsquedas y no te vamos a inventar un número. Esto es lo que busca la gente que viene a Malinalco, y que puede pasar por tu negocio.</p>
-        )}
-
         <div className="dg-dos">
           <div>
-            <Buscador key={slug} d={d} />
-            <div className="dg-total">
-              <Contador key={slug} n={d.total} />
-              <p>veces salió enmalinalco.com en Google cuando alguien buscó {giro ? <strong>{nombre}</strong> : 'algo de Malinalco'}.
-                <span>Del {corta(utc(PERIODO.desde))} al {corta(utc(PERIODO.hasta))}{d.bing ? `. En Bing, otras ${num(d.bing)}` : ''}.</span></p>
-            </div>
+            <Buscador key={slug} g={g} />
+            {g.total ? (
+              <div className="dg-total">
+                <Contador key={slug} n={g.total} />
+                <p>veces {g.ajeno || <>salió enmalinalco.com en Google por <strong>{g.nombre}</strong>.</>}
+                  <span>{CORTE}. {g.propio ? `La nuestra de ${g.nombre} salió ${num(g.propio)}.` : ''}</span></p>
+              </div>
+            ) : (
+              <div className="dg-total dg-sin">
+                <b>Sin cifra todavía</b>
+                <p>Google sí completa estas frases, pero aún no podemos medir cuántas veces se buscan. No te vamos a inventar un número.</p>
+              </div>
+            )}
           </div>
-          <Frases d={d} titulo={giro ? 'Así lo escriben en Google' : '¿Qué piensan hacer en Malinalco?'} />
+          {g.frases ? <Frases g={g} /> : <Sugeridas g={g} />}
         </div>
 
-        <section className="dg-card">
-          <div className="dg-fila">
-            <h3>{giro ? '¿Cuándo te buscan?' : '¿Cuándo buscan?'}</h3>
-            <div className="dg-seg" role="group" aria-label="Ver por">
-              {Object.entries(RITMOS).map(([k, r]) => (
-                <button key={k} type="button" aria-pressed={ritmo === k} onClick={() => setRitmo(k)}>{r.boton}</button>
-              ))}
-            </div>
-          </div>
-          <Barras key={slug + ritmo} d={d} ritmo={ritmo} />
-        </section>
+        <Golpe g={g} medido={medido} negocios={negocios} />
 
-        <section className="dg-card dg-pierdes">
-          <h3>¿Y los clientes que te estás perdiendo?</h3>
-          {giro && (
-            <>
-              <div className="dg-calc">
-                <div className="dg-seg" role="group" aria-label="Supón que te escribe">
-                  {SUPUESTOS.map((s) => <button key={s} type="button" aria-pressed={supuesto === s} onClick={() => setSupuesto(s)}>1 de cada {s}</button>)}
-                </div>
-                <p>Si te escribiera <strong>1 de cada {supuesto}</strong>, serían <b aria-live="polite">≈ {num(Math.floor(giro.total / supuesto))}</b> posibles clientes en 4 semanas, directo a tu WhatsApp.</p>
-              </div>
-              <p className="dg-chico">Es una estimación, no una promesa: tú eliges el supuesto.</p>
-            </>
-          )}
-          {enGiro !== null && (
-            <p className="dg-hoy">{enGiro === 0
-              ? <>Hoy en el directorio hay <strong>0 negocios</strong> de {nombre}. Quien busca, no encuentra a quién escribirle. <strong>Sé el primero.</strong></>
-              : <>Hoy en el directorio {enGiro === 1 ? <>hay <strong>1 negocio</strong></> : <>hay <strong>{enGiro} negocios</strong></>} de {nombre}. Los mensajes les llegan a ellos.</>}</p>
-          )}
-        </section>
+        {medido && <Ritmo key={slug} g={g} />}
+        {g.frases && <Sugeridas g={g} />}
+        <Donde g={g} />
 
         <section className="dg-card">
-          <h3>Esto es del pueblo. Con tu plan, lo ves de <em>tu</em> negocio</h3>
+          <h3>Con tu plan, esto mismo lo ves de <em>tu</em> negocio</h3>
           <ul className="dg-planes">
             {[
               ['malinalli', 'Cuántos te vieron, cuántos te escribieron y tus mejores días.'],
@@ -173,20 +142,88 @@ export default function DemandaGiro({ inicial, onCerrar }) {
           </a>
         </div>
         <p className="dg-chico dg-fuente">
-          Fuente: Google Search Console{d.bing ? ' y Bing Webmaster Tools' : ''}, datos de enmalinalco.com. Son apariciones en resultados, no personas: alguien puede buscar varias veces. {d.nota ? `${d.nota} ` : ''}
-          Google oculta las frases poco comunes. Las horas son del {corta(utc(PERIODO.horasDesde))} al {corta(utc(PERIODO.horasHasta))}, hora de Malinalco.
+          Fuente: Google Search Console{g.bing === undefined ? '' : ', Bing Webmaster Tools'} y Google Analytics. Son apariciones en resultados, no personas: alguien puede buscar varias veces. {g.nota ? `${g.nota} ` : ''}
+          Google oculta las frases poco comunes. {g.horas ? `Las horas son del ${corta(utc(PERIODO.horasDesde))} al ${corta(utc(PERIODO.horasHasta))}, hora de Malinalco.` : ''}
         </p>
       </div>
     </div>
   )
 }
 
-// Caja de búsqueda que "teclea" búsquedas reales, con el día y la hora en que se hicieron.
-function Buscador({ d }) {
-  const lista = [
-    ...d.tecleos.map(([f, h, t]) => ({ t, donde: 'Google', cuando: `${conDia(utc(f))}, ${hora(h)}` })),
-    ...(d.tecleosBing || []).map((t) => ({ t, donde: 'Bing' })),
+// El golpe: el momento más fuerte del grupo y lo que valía captar el 1%.
+function Golpe({ g, medido, negocios }) {
+  const uno = Math.floor((g.total || 0) / 100)
+  const [f, h, n] = g.pico || []
+  const semana = medido && !g.pico && RITMOS.semana.series(g).reduce((a, b) => (b.n > a.n ? b : a))
+  return (
+    <section className="dg-golpe" aria-live="polite">
+      {g.pico && <p>El <strong>{conDia(utc(f))}, de {hora(h)} a {hora(h + 4)}</strong>, buscaron {g.nombre} y salimos <strong>{veces(n)}</strong>.</p>}
+      {semana && <p>Los <strong>{semana.t}</strong> es cuando más buscan dónde dormir: <strong>{num(semana.n)} de {num(g.total)}</strong>.</p>}
+      {medido && <p className="dg-uno">Con sólo el 1% de esas {num(g.total)} veces, hubieras tenido <b>{uno}</b> {uno === 1 ? 'posible cliente nuevo' : 'posibles clientes nuevos'} en 4 semanas.</p>}
+      {!medido && <p className="dg-uno">“{g.google[0]}”, “{g.google[1]}”, “{g.google[2]}”: eso ya lo buscan en Google.</p>}
+      {negocios !== null && (
+        <p className="dg-no">{negocios === 0
+          ? <><em>Y no te encontraron.</em> Hoy hay 0 negocios de {g.nombre} en el directorio.</>
+          : <><em>¿Te encontró a ti?</em> Hoy {negocios === 1 ? 'hay 1 negocio' : `hay ${negocios} negocios`} de {g.nombre} en el directorio. Si no eres tú, no.</>}</p>
+      )}
+      {medido && <p className="dg-chico">El 1% es un supuesto, no una promesa.</p>}
+    </section>
+  )
+}
+
+function Ritmo({ g }) {
+  const [ritmo, setRitmo] = useState(g.horas ? 'hora' : 'semana')
+  return (
+    <section className="dg-card">
+      <div className="dg-fila">
+        <h3>¿Cuándo buscan {g.nombre}?</h3>
+        <div className="dg-seg" role="group" aria-label="Ver por">
+          {Object.entries(RITMOS).filter(([k]) => k !== 'hora' || g.horas).map(([k, r]) => (
+            <button key={k} type="button" aria-pressed={ritmo === k} onClick={() => setRitmo(k)}>{r.boton}</button>
+          ))}
+        </div>
+      </div>
+      <Barras key={ritmo} d={g} ritmo={ritmo} />
+    </section>
+  )
+}
+
+// Frases que Google completa solo. No traen cantidad: nunca ponerles número.
+function Sugeridas({ g }) {
+  return (
+    <section className="dg-card">
+      <h3>{g.frases ? 'Y esto también lo completa Google solo' : 'Esto lo completa Google solo'}</h3>
+      <ul className="dg-sug">{g.google.map((t) => <li key={t}>{t}</li>)}</ul>
+      <p className="dg-chico">Google sugiere lo que la gente suele buscar, pero no dice cuántas veces. Consultado el {corta(utc(PERIODO.sugeridas))}.</p>
+    </section>
+  )
+}
+
+function Donde({ g }) {
+  const filas = [
+    ['Google', g.propio || g.total, 'veces salimos'],
+    ['Bing', g.bing, 'veces salimos'],
+    ['ChatGPT', g.chatgpt, 'visitas nos mandó'],
+    ['Gemini', 0, 'visitas nos mandó'],
+    ['Claude', 0, 'visitas nos mandó'],
   ]
+  return (
+    <section className="dg-card">
+      <h3>¿Dónde salió enmalinalco.com por {g.nombre}?</h3>
+      <ul className="dg-donde">
+        {filas.map(([t, n, q]) => <li key={t}><span>{t}</span><b>{n === undefined ? '–' : num(n)}</b><small>{n === undefined ? 'sin medir' : q}</small></li>)}
+      </ul>
+      <p className="dg-chico">Google y Bing: {CORTE.toLowerCase()}. ChatGPT, Gemini y Claude no publican qué les preguntan; sólo vemos las visitas que mandan, desde el {corta(utc(PERIODO.iaDesde))}.</p>
+    </section>
+  )
+}
+
+// Caja de búsqueda que "teclea" búsquedas reales, con el día y la hora en que se hicieron.
+// Sin búsquedas medidas, teclea las que Google sugiere y lo dice.
+function Buscador({ g }) {
+  const lista = g.tecleos
+    ? g.tecleos.map(([f, h, t]) => ({ t, que: 'Búsqueda real', cuando: ` en Google · ${conDia(utc(f))}, ${hora(h)}` }))
+    : g.google.map((t) => ({ t, que: 'Google lo completa solo', cuando: '' }))
   const [i, setI] = useState(0)
   const [k, setK] = useState(0)
   const b = lista[i]
@@ -208,8 +245,8 @@ function Buscador({ d }) {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
         <span>{texto}<i /></span>
       </div>
-      <p aria-hidden="true"><b>Búsqueda real</b> en {b.donde}{b.cuando ? ` · ${b.cuando}` : ''}</p>
-      <ul className="dg-sr">{lista.map((x) => <li key={x.t}>{x.t} ({x.donde}{x.cuando ? `, ${x.cuando}` : ''})</li>)}</ul>
+      <p aria-hidden="true"><b>{b.que}</b>{b.cuando}</p>
+      <ul className="dg-sr">{lista.map((x) => <li key={x.t}>{x.t}{x.cuando}</li>)}</ul>
     </div>
   )
 }
@@ -231,11 +268,11 @@ function Contador({ n }) {
   return <b className="dg-n"><span aria-hidden="true">{num(v)}</span><span className="dg-sr">{num(n)}</span></b>
 }
 
-function Frases({ d, titulo }) {
+function Frases({ g: d }) {
   const max = Math.max(...d.frases.map(([, n]) => n))
   return (
     <section className="dg-card dg-frases">
-      <h3>{titulo}</h3>
+      <h3>Así lo escriben en Google</h3>
       <ul>
         {d.frases.map(([t, n]) => (
           <li key={t}><span>{t}</span><b>{num(n)}</b><i style={{ width: `${Math.max(2, (n / max) * 100)}%` }} /></li>
@@ -286,7 +323,6 @@ const CSS = `
 .dg-chips{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;scrollbar-width:thin;scrollbar-color:rgba(220,178,74,.4) transparent}
 .dg-chip{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid rgba(243,238,226,.25);background:none;font-size:14px;font-weight:600}
 .dg-chip[aria-pressed=true]{background:#DCB24A;border-color:#DCB24A;color:#1F1A12}
-.dg-aviso{font-size:14px;line-height:1.55;color:rgba(243,238,226,.85)}
 .dg-dos{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}.dg-dos>*{min-width:0}
 .dg-input{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 18px;border-radius:999px;background:#fff;color:#202124;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.25}
 .dg-input svg{flex:none}.dg-input i{display:inline-block;width:2px;height:1.1em;margin-left:1px;vertical-align:-.15em;background:#4285F4;animation:dgCur 1s steps(2) infinite}
@@ -313,11 +349,20 @@ const CSS = `
 @keyframes dgSube{from{transform:scaleY(0)}to{transform:none}}
 .dg-eje{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:rgba(243,238,226,.7)}.dg-eje7 span{flex:1;text-align:center}
 .dg-sem{margin-top:10px!important;font-size:14px;color:rgba(243,238,226,.85)}
-.dg-pierdes{border-color:rgba(222,106,62,.55);background:rgba(222,106,62,.1)}
-.dg-calc{display:flex;align-items:center;gap:18px;margin-top:12px}.dg-calc .dg-seg{flex:none}
-.dg-calc p{font-size:15.5px;line-height:1.5}.dg-calc p b{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:34px;line-height:1;color:#F3B499;white-space:nowrap}
-.dg-chico{font-size:12.5px;line-height:1.55;color:rgba(243,238,226,.7)}.dg-calc+.dg-chico{margin-top:6px}
-.dg-hoy{margin-top:12px!important;font-size:15px;line-height:1.5}
+.dg-golpe{display:grid;gap:12px;padding:24px;border-radius:16px;background:#B9481F;color:#fff}
+.dg-golpe p{font-size:17px;line-height:1.5}.dg-golpe strong{font-weight:800}
+.dg-golpe .dg-uno{font-family:'Fraunces',Georgia,serif;font-size:clamp(23px,3.6vw,32px);line-height:1.25}
+.dg-uno b{font-size:1.75em;font-weight:600;line-height:.9;color:#FFE08A}
+.dg-no em{font-style:normal;font-weight:800}
+.dg-golpe .dg-chico{font-size:13px;color:#fff}
+.dg-sin b{display:block;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(30px,6vw,40px);line-height:1.1;color:#F0D77A}
+.dg-sug{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px!important}
+.dg-sug li{padding:8px 14px;border-radius:999px;background:#fff;color:#202124;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.3}
+.dg-donde{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:14px 0 12px!important}
+.dg-donde li{display:grid;gap:2px;font-size:14px;font-weight:600}
+.dg-donde b{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:28px;line-height:1.1;color:#F0D77A}
+.dg-donde small{font-size:12px;font-weight:400;color:rgba(243,238,226,.7)}
+.dg-chico{font-size:12.5px;line-height:1.55;color:rgba(243,238,226,.7)}
 .dg-planes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px!important}
 .dg-planes li{font-size:14px;line-height:1.5;color:rgba(243,238,226,.85)}
 .dg-planes li span{display:block;margin-bottom:4px;font-weight:700;color:#F3EEE2}
@@ -326,13 +371,15 @@ const CSS = `
 .dg-pie a{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:700;text-align:center;text-decoration:none}
 .dg-go{background:#DCB24A;color:#1F1A12}.dg-wa{border:1px solid rgba(111,220,148,.6);color:#8FE3AB}
 .dg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:721px){.dg-chips{flex-wrap:wrap;overflow:visible}}
 @media(max-width:720px){
   .dg{padding:0;background:#13211A}.dg-box{padding:22px 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0}
   .dg-chips{margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
   .dg-dos,.dg-planes{grid-template-columns:minmax(0,1fr)}.dg-planes{gap:12px}
   .dg-planes li span{margin-bottom:0}
   .dg-seg{display:flex;width:100%}.dg-seg button{flex:1;padding:0 6px}
-  .dg-calc{display:grid;gap:12px}.dg-pie{grid-template-columns:1fr}
+  .dg-donde{grid-template-columns:repeat(6,1fr)}.dg-donde li{grid-column:span 2}.dg-donde li:nth-child(-n+2){grid-column:span 3}
+  .dg-golpe{padding:20px 18px}.dg-pie{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.dg-box,.dg-barras i,.dg-input i{animation:none}}
 `
