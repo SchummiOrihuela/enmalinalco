@@ -154,7 +154,7 @@ export default async function MapaPage() {
         </h1>
         <p style={{ color: 'rgba(242,237,227,.78)', margin: '0 0 24px', maxWidth: '60ch', lineHeight: 1.6 }}>
           Todo el pueblo en un mapa: la zona arqueológica, el convento, el jardín, el mercado, las capillas de los barrios,
-          el panteón y los balnearios, junto con los negocios verificados y su horario en vivo. Ideal para decidir a dónde ir según dónde estés.
+          el panteón y la zona de albercas y palapas, junto con los negocios verificados y su horario en vivo. Ideal para decidir a dónde ir según dónde estés.
         </p>
 
         <MapShell items={items} categorias={categorias} lugares={LUGARES} grupos={GRUPOS_LUGAR} />

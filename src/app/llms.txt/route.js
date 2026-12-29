@@ -13,7 +13,7 @@ export function GET() {
   const lineas = [
     '# En Malinalco',
     '',
-    '> Guía local y directorio de negocios de Malinalco, Pueblo Mágico del Estado de México (a ~2 h de la Ciudad de México y ~1 h de Toluca). Restaurantes, hospedaje, ecoturismo, balnearios, cultura, historia prehispánica y fiestas del pueblo, escrito por gente que vive ahí.',
+    '> Guía local y directorio de negocios de Malinalco, Pueblo Mágico del Estado de México (a ~2 h de la Ciudad de México y ~1 h de Toluca). Restaurantes, hospedaje, ecoturismo, albercas y palapas (balnearios), cultura, historia prehispánica y fiestas del pueblo, escrito por gente que vive ahí.',
     '',
     'Datos clave de Malinalco:',
     '- Ubicación: sur del Estado de México, colinda con Morelos; clima semicálido todo el año.',

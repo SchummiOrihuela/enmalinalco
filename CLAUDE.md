@@ -102,6 +102,9 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - Oportunidad SEO aún sin trabajar: `zona-arqueologica` (676 impr, pos 8, CTR 1.3% en nov).
 - **NO hay aguas termales en Malinalco** (confirmado por Schummi, 22-dic-2026): nunca prometerlas. Ese día se corrigió el título de
   `balnearios-malinalco` y de `/categoria/balnearios`; medir su CTR desde esa fecha.
+- **Balnearios se llama "Albercas y Palapas" (28-dic-2026, pedido de Schummi: balnearios casi no hay):** nombre visible en todo el sitio. Las URLs
+  `/categoria/balnearios` y `/historias/balnearios-malinalco` NO cambian, y la palabra "balnearios" se queda a propósito en los títulos de Google,
+  la descripción, la FAQ y el buscador, porque así lo teclea la gente. "Balneario X" solo como nombre propio. Medir su CTR desde esta fecha.
 - **Refuerzo de 6 historias (22-dic-2026, títulos SIN tocar salvo Balnearios):** cómo llegar, balnearios, zona arqueológica, Chalma, mejor época y
   10 restaurantes. Línea base 24-nov→21-dic (impr / CTR / pos): 1087/0.6%/7.3 · 908/1.9%/6.1 · 637/1.6%/7.2 · 595/0.7%/7.9 ·
   352/0.6%/5.8 · 348/0.6%/10.1. Horario y tarifa de la zona arqueológica: fuente INAH (10–17 h, $85/$155), repetidos en 5 historias
@@ -132,7 +135,7 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   (BusinessForm) y al mostrar (ficha, directorio). Solo actúa si el texto es >60% mayúsculas.
 - **15 categorías** en `src/lib/categorias.js` (nuevas: Bares y mezcal, Bodas y eventos, Mercado y alimentos;
   renombradas con `alias`: Ecoturismo→Experiencias y tours, Ropa y Accesorios→Ropa y Calzado,
-  Veterinarias→Mascotas). Los **slugs no cambian** al renombrar: usa SIEMPRE `slugDeCategoria(nombre)`,
+  Veterinarias→Mascotas, Balnearios→Albercas y Palapas). Los **slugs no cambian** al renombrar: usa SIEMPRE `slugDeCategoria(nombre)`,
   nunca `toSlug(b.category)`.
 - Columna **`businesses.giro`** (texto ≤40, opcional): "Carnicería · Mercado y alimentos". Alimenta el buscador.
 - Buscador: coincidencia exacta de sinónimo antes que la parcial ("barbería" no debe caer en "bar").

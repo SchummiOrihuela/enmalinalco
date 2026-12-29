@@ -118,7 +118,7 @@ export const LUGARES = [
   },
   {
     id: 'balnearios',
-    nombre: 'Zona de albercas y balnearios',
+    nombre: 'Zona de albercas y palapas',
     tipo: 'Naturaleza',
     grupo: 'naturaleza',
     lat: 18.9586, lng: -99.5022,
