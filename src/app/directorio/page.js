@@ -18,7 +18,7 @@ export const revalidate = 0
 export const metadata = {
   title: 'Directorio de Malinalco — Busca negocios, servicios y lugares',
   description:
-    'Busca y filtra todo el directorio de Malinalco: restaurantes, hospedaje, balnearios, ecoturismo, servicios y más. Encuentra lo que necesitas en el Pueblo Mágico.',
+    'Busca y filtra todo el directorio de Malinalco: restaurantes, hospedaje, albercas y palapas, ecoturismo, servicios y más. Encuentra lo que necesitas en el Pueblo Mágico.',
   alternates: { canonical: '/directorio' },
   openGraph: {
     type: 'website',
@@ -137,7 +137,7 @@ export default async function DirectorioPage({ searchParams }) {
           Directorio de Malinalco
         </h1>
         <p style={{ color: 'rgba(242,237,227,.78)', margin: '0 0 24px', maxWidth: '58ch', lineHeight: 1.6 }}>
-          Busca y filtra todo lo que hay en el pueblo: restaurantes, hospedaje, balnearios, ecoturismo, servicios y más.
+          Busca y filtra todo lo que hay en el pueblo: restaurantes, hospedaje, albercas y palapas, ecoturismo, servicios y más.
         </p>
 
         <DirectoryBrowser initialQuery={typeof qInicial === 'string' ? qInicial : ''} businesses={items} categorias={categorias} />

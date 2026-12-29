@@ -3,7 +3,8 @@
 // el título y la descripción de cada página de categoría.
 //
 // Reglas:
-// - `slug` debe ser igual a toSlug(nombre) (ver src/lib/slug.js).
+// - `slug` es la URL pública y NO cambia aunque se renombre la categoría: el nombre
+//   anterior se agrega en `alias` (p. ej. Balnearios → Albercas y Palapas).
 // - En la base de datos, business.category debe guardarse EXACTO como `nombre`,
 //   para que la página /categoria/[slug] filtre correctamente.
 // - `sinonimos` son para el buscador: el cliente escribe "hospital" y llega a Salud.
@@ -94,14 +95,15 @@ export const CATEGORIAS = [
   },
   {
     slug: 'balnearios',
-    nombre: 'Balnearios',
-    hint: 'Agua y albercas',
+    nombre: 'Albercas y Palapas',
+    alias: ['Balnearios'],
+    hint: 'Un día de agua',
     descripcion:
-      'Balnearios, albercas y parques acuáticos para refrescarte en familia.',
-    seoTitle: 'Balnearios en Malinalco — Albercas y Palapas',
+      'Albercas, palapas con alberca y balnearios de Malinalco para refrescarte en familia.',
+    seoTitle: 'Albercas y Palapas en Malinalco — Balnearios',
     seoDescription:
-      'Los mejores balnearios de Malinalco: albercas, palapas con alberca y parques acuáticos para refrescarte en familia. Ubicación, horarios y cómo llegar.',
-    sinonimos: ['balneario', 'alberca', 'albercas', 'acuatico', 'acuático', 'agua', 'piscina', 'chapoteadero', 'parque acuático', 'nadar', 'aguas termales'],
+      'Albercas y palapas en Malinalco para un día de agua en familia. ¿Buscas balnearios? Aquí están las opciones del pueblo: ubicación, horarios y cómo llegar.',
+    sinonimos: ['balneario', 'balnearios', 'palapa', 'palapas', 'alberca', 'albercas', 'acuatico', 'acuático', 'agua', 'piscina', 'chapoteadero', 'parque acuático', 'nadar', 'aguas termales'],
     color: '#152A33',
     foto: '/img/categorias/balnearios.webp',
     svg: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
