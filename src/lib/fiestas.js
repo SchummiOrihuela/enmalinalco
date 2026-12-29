@@ -27,15 +27,15 @@ export function eventoVigente(evento, hoy = hoyEnMalinalco()) {
   return dias(hoy, inicio) <= DIAS_ANTES
 }
 
-// Calendario para "Próximamente". Solo fechas fijas que ya están publicadas en nuestras historias.
+// Calendario para "Próximamente". Solo fiestas de fecha fija. Fuera a propósito, por fechas en duda
+// entre fuentes (29-dic-2026): Santa María (15-mar o 15-ago) y Santa Mónica (27-ago o 4-may).
 const BARRIOS = 'barrios-de-malinalco'
 const CALENDARIO = [
   { dia: '01-20', nombre: 'Fiesta de San Sebastián', detalle: 'El barrio celebra a su santo patrono.', slug: BARRIOS },
-  { dia: '03-15', nombre: 'Fiesta de Santa María', detalle: 'El barrio celebra a su santa patrona.', slug: BARRIOS },
+  { dia: '02-10', nombre: 'Fiesta de San Guillermo', detalle: 'El barrio celebra a su santo patrono.' }, // aún sin historia: sale sin enlace
   { dia: '06-24', nombre: 'Fiesta de San Juan', detalle: 'El barrio más céntrico celebra a San Juan Bautista.', slug: BARRIOS },
   { dia: '06-29', nombre: 'Fiesta de San Pedro', detalle: 'Con San Juan, abre la temporada festiva del pueblo.', slug: BARRIOS },
   { dia: '08-06', nombre: 'Fiesta del Divino Salvador', detalle: 'Los ocho barrios se unen en una procesión.', slug: BARRIOS },
-  { dia: '08-27', nombre: 'Fiesta de Santa Mónica', detalle: 'El barrio celebra a su santa patrona.', slug: BARRIOS },
   { dia: '10-31', nombre: 'Día de Muertos', detalle: 'Ofrendas, veladoras y el panteón iluminado.', slug: 'dia-de-muertos-malinalco' },
   { dia: '11-11', nombre: 'Fiesta de San Martín', detalle: 'La celebra el barrio más grande y tradicional.', slug: BARRIOS },
   { dia: '11-30', nombre: 'Fiesta de San Andrés', detalle: 'El barrio celebra a su santo patrono.', slug: BARRIOS },

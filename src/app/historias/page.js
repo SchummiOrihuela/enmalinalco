@@ -36,15 +36,22 @@ function Proximamente({ g }) {
       <p className="hx-sec-p">Estamos preparando las próximas historias. Mientras tanto, esto es lo que sigue en el pueblo:</p>
       <hr className="hx-sec-hr" />
       <ul className="hx-prox">
-        {proximasFiestas(3).map((f) => (
-          <li key={f.nombre}>
-            <Link href={`/historias/${f.slug}`} className="hx-prox-a">
+        {proximasFiestas(3).map((f) => {
+          const datos = (
+            <>
               <span className="hx-prox-f">{f.fecha}</span>
               <span className="hx-prox-n">{f.nombre}</span>
               <span className="hx-prox-d">{f.detalle}</span>
-            </Link>
-          </li>
-        ))}
+            </>
+          )
+          return (
+            <li key={f.nombre}>
+              {f.slug
+                ? <Link href={`/historias/${f.slug}`} className="hx-prox-a">{datos}</Link>
+                : <div className="hx-prox-a">{datos}</div>}
+            </li>
+          )
+        })}
       </ul>
     </section>
   )
@@ -92,7 +99,7 @@ export default function HistoriasIndex() {
         .hx-foot{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#8A6D2F;font-weight:600}
         .hx-prox{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
         .hx-prox-a{display:flex;flex-direction:column;gap:4px;height:100%;padding:20px 22px;border-radius:18px;text-decoration:none;background:rgba(242,237,227,.05);border:1px solid rgba(220,178,74,.3);transition:border-color .2s ease,background .2s ease}
-        .hx-prox-a:hover{background:rgba(220,178,74,.1);border-color:rgba(220,178,74,.6)}
+        a.hx-prox-a:hover{background:rgba(220,178,74,.1);border-color:rgba(220,178,74,.6)}
         .hx-prox-f{color:#EBC66A;font-size:13px;font-weight:700}
         .hx-prox-n{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:600;color:#F6F0E0;line-height:1.2}
         .hx-prox-d{font-size:14.5px;line-height:1.5;color:rgba(242,237,227,.72)}
