@@ -703,6 +703,143 @@ export const ARTICULOS = [
   },
 
   // ─────────────────────────── TU FINDE EN MALI ───────────────────────────
+  // ─────────────────────── PUENTE DE FEBRERO ───────────────────────
+  // La URL no lleva año a propósito: cada diciembre se actualizan fechas, textos y `evento.hasta`.
+  // Clima: las tres ciudades salen de la MISMA fuente (WeatherAPI). De noche Malinalco y CDMX andan
+  // igual; no prometer noches más cálidas que en CDMX.
+  {
+    slug: 'puente-febrero-malinalco',
+    seoTitle: 'Puente de febrero 2027 en Malinalco: qué hacer y clima',
+    seoDescription: 'Puente del 30 de enero al 1 de febrero de 2027 en Malinalco: plan de 3 días, clima, dónde comer, qué cierra el lunes y dónde dormir en pareja, familia o grupo.',
+    categoria: 'Tu Finde en Mali',
+    grupo: 'finde',
+    evento: { hasta: '2027-02-01' },
+    titulo: 'Puente de febrero en Malinalco: tres días de sol, buena mesa y pueblo',
+    subtitulo:
+      'Del sábado 30 de enero al lunes 1 de febrero de 2027. Un plan claro para venir en pareja, en familia o con amigos, y lo que conviene apartar desde ahora.',
+    excerpt:
+      'Plan de 3 días para el puente de febrero 2027 en Malinalco: clima, comida, actividades, qué cierra el lunes y dónde dormir en pareja, familia o grupo.',
+    resumen:
+      'El puente de febrero de 2027 va del sábado 30 de enero al lunes 1 de febrero. En Malinalco son días secos, con unos 24 a 26 °C de día y 9 a 10 °C de noche. Sube a la zona arqueológica sábado o domingo, porque el lunes cierra. Está a 2 o 2.5 horas de CDMX, más 20 a 30 minutos por el puente. Aparta primero el hospedaje, luego el temazcal y las cenas.',
+    fechaISO: '2026-12-30',
+    fechaDisplay: '30 de diciembre de 2026',
+    autor: 'Equipo En Malinalco',
+    lectura: '7 min',
+    imagen: '/img/hero/portada-m.webp',
+    imagenAlt: 'Calle empedrada de Malinalco con luz de la tarde y la torre de la parroquia al fondo',
+    cuerpo: [
+      { t: 'p', html: 'El primer puente del año cae justo cuando Malinalco está seco y soleado: buen clima para subir al cerro, comer sin prisa y caminar el pueblo. Tres días alcanzan para todo eso. Aquí va el plan completo, con lo que casi nadie avisa: <strong>qué cierra el lunes</strong>.' },
+      { t: 'callout', titulo: 'Las fechas', items: [
+        '<strong>Viernes 29 de enero:</strong> sin clases en educación básica, por Consejo Técnico (<a href="https://vanguardia.com.mx/informacion/sep-confirma-primer-megapuente-de-2027-estudiantes-tendran-cuatro-dias-sin-clases-BG25674984" target="_blank" rel="noopener nofollow">calendario de la SEP</a>).',
+        '<strong>Sábado 30 y domingo 31 de enero:</strong> fin de semana.',
+        '<strong>Lunes 1 de febrero:</strong> descanso obligatorio por el Día de la Constitución.',
+        '<strong>Martes 2 de febrero:</strong> regreso a clases y Día de la Candelaria.',
+      ] },
+      ctaReserva('puente_febrero', {
+        titulo: 'Aparta primero dónde dormir',
+        html: 'En <strong>Cantera y Calma</strong> reservas directo con el anfitrión: una habitación para dos y tres espacios completos con cocina, para hasta cuatro personas cada uno. Revisa si tus fechas siguen libres.',
+      }),
+
+      { t: 'h2', id: 'clima', text: 'Qué clima hace en el puente de febrero' },
+      { t: 'p', html: 'De día se anda en manga corta y casi no llueve. De noche sí refresca. Así se compara el promedio de enero y febrero, con la misma fuente para los tres lugares:' },
+      { t: 'tabla', cab: ['Lugar', 'De día', 'De noche'], filas: [
+        ['Malinalco', '24–26°', '9–10°'],
+        ['CDMX', '21–24°', '9–10°'],
+        ['Toluca', '18–20°', '6–7°'],
+      ], nota: 'Promedios de máxima y mínima en °C, de enero a febrero. Fuente: WeatherAPI (<a href="https://www.weatherapi.com/history/february/q/malinalco-3200552" target="_blank" rel="noopener nofollow">Malinalco</a>, <a href="https://www.weatherapi.com/history/february/q/mexico-city-9003945" target="_blank" rel="noopener nofollow">CDMX</a>, <a href="https://www.weatherapi.com/history/february/q/toluca-3200683" target="_blank" rel="noopener nofollow">Toluca</a>). Otras fuentes dan noches más frías. No es pronóstico: revisa el del día.' },
+      { t: 'p', html: 'En corto: <strong>días más cálidos que en Toluca</strong> y algo más que en la ciudad, con noches parecidas a las de CDMX. Hay madrugadas que bajan más que el promedio, así que trae chamarra. Si quieres alberca, el mejor rato es de 12 a 4 de la tarde.' },
+
+      { t: 'h2', id: 'plan', text: 'El plan de 3 días' },
+      { t: 'h3', text: 'Sábado 30: el cerro y la buena mesa' },
+      { t: 'ul', items: [
+        '<strong>10:00 am · Zona arqueológica.</strong> Llega cuando abre. Son unos 400 escalones; calcula de hora y media a dos horas. Aquí están <a href="/historias/zona-arqueologica-malinalco">horarios y tarifas</a>.',
+        '<strong>1:00 pm · Comida.</strong> Entre 1:30 y 3:30 es la hora más llena: siéntate antes o reserva.',
+        '<strong>4:30 pm · Centro.</strong> Jardín principal, artesanías y el <a href="/historias/convento-agustino-malinalco">convento agustino</a> con sus murales del siglo XVI.',
+        '<strong>8:00 pm · Cena.</strong> La noche fuerte del puente. Que ya esté reservada.',
+      ] },
+      { t: 'h3', text: 'Domingo 31: trucha, mezcal y descanso' },
+      { t: 'ul', items: [
+        '<strong>9:00 am · Desayuno con calma.</strong> Después de las 9:30 los lugares más buscados se llenan.',
+        '<strong>12:00 pm · Trucha.</strong> En el criadero la pescas y te la preparan al momento. Se cobra por kilo, unos $180 a $220, y se paga en efectivo.',
+        '<strong>4:00 pm · Mezcal o temazcal.</strong> Un palenque para ver cómo se destila, o vapor y plantas para soltar el cuerpo. El mismo día, mejor uno de los dos.',
+        '<strong>Al anochecer:</strong> cena ligera y caminata por el centro.',
+      ] },
+      { t: 'h3', text: 'Lunes 1: pueblo sin prisa y regreso' },
+      { t: 'ul', items: [
+        '<strong>Desayuno en el mercado.</strong> Las fondas abren temprano.',
+        '<strong>Caminar <a href="/historias/barrios-de-malinalco">los barrios</a></strong> y comprar pan o artesanía para llevar.',
+        '<strong>Salir antes de la comida</strong> si quieres adelantarte al regreso del puente.',
+      ] },
+      { t: 'callout', titulo: 'Ojo con el lunes', items: [
+        'La <strong>zona arqueológica cierra los lunes</strong>: abre de martes a domingo, de 10 am a 5 pm (<a href="https://www.inah.gob.mx/zonas/135-zona-arqueologica-malinalco" target="_blank" rel="noopener nofollow">INAH</a>).',
+        'El <strong>domingo la entrada es gratis</strong> para mexicanos y por eso va más gente. Si prefieres calma, sube el sábado.',
+        'El Museo Luis Mario Schneider también abre de martes a domingo.',
+        'Restaurantes, criadero y palenque: confirma con cada uno si abre ese lunes. Es puente, pero no todos cambian su horario.',
+      ] },
+
+      { t: 'h2', id: 'comer', text: 'Dónde comer en el puente' },
+      { t: 'p', html: 'Medio viaje es la mesa. Lo típico es la <strong>trucha</strong>, empapelada con hierbas o al mojo de ajo, con mezcal de la región. Pero el pueblo da para mucho más:' },
+      { t: 'ul', items: [
+        '<strong>Cena especial:</strong> Maíz Criollo (menú de tres tiempos, $250 a $300 por persona) o Los Placeres.',
+        '<strong>Trucha y cocina tradicional:</strong> Las Palomas o Caudillos.',
+        '<strong>Con niños:</strong> El Pochote, con pizzas al horno de leña y hamburguesas.',
+        '<strong>Mesa grande y cuenta tranquila:</strong> Pancho Villa, con cortes y mariscos.',
+        '<strong>Tragos y botana:</strong> Casa Diablitos o Terraza Xolo.',
+        '<strong>Desayuno:</strong> Casa Valentina por el café; Casa Colibrí por la vista (abre de viernes a domingo).',
+        '<strong>Rico y barato:</strong> las fondas del mercado municipal.',
+      ] },
+      { t: 'p', html: 'Todos los detalles están en <a href="/historias/10-restaurantes-malinalco">los 10 restaurantes que un local recomienda</a> y en <a href="/historias/donde-desayunar-malinalco">dónde desayunar</a>. Los precios son de referencia y pueden cambiar.' },
+
+      { t: 'h2', id: 'segun-con-quien', text: 'Según con quién vengas' },
+      { t: 'h3', text: 'En pareja' },
+      { t: 'p', html: 'Zona arqueológica temprano, <a href="/historias/temazcal-malinalco">temazcal</a> por la tarde y cena de autor. En puentes el temazcal se agota: apártalo al menos una semana antes. Más ideas en la <a href="/historias/escapada-romantica-malinalco">escapada romántica</a>.' },
+      { t: 'h3', text: 'En familia' },
+      { t: 'p', html: 'La combinación que no falla es criadero de truchas, <a href="/historias/balnearios-malinalco">alberca con palapa</a> a mediodía y el Museo Vivo Los Bichos. La zona arqueológica se disfruta más desde los 6 u 8 años, por los escalones. Mira la guía de <a href="/historias/malinalco-con-familia">Malinalco con familia</a>.' },
+      { t: 'h3', text: 'Con amigos o en grupo' },
+      { t: 'p', html: 'Trucha y mezcal el mismo día, con alguien que no tome para manejar. Reserva mesa si son más de seis y elige hospedaje con cocina: desayunar en casa ahorra tiempo y dinero. Si quieren moverse, hay senderos y miradores en <a href="/categoria/ecoturismo">Experiencias y tours</a>.' },
+
+      { t: 'h2', id: 'dormir', text: 'Dónde dormir' },
+      { t: 'p', html: 'Es lo primero que se acaba en un puente. Busca que tenga estacionamiento, porque las calles del centro son angostas, y confirma cuántas personas incluye el precio. En <a href="/negocio/cantera-y-calma">Cantera y Calma</a>, por ejemplo:' },
+      { t: 'tabla', cab: ['Espacio', 'Personas', 'Por noche'], filas: [
+        ['Habitación Magia', 'Hasta 2', 'Desde $700'],
+        ['Casa Marne 13, 2 recámaras', 'Hasta 4', 'Desde $1,400'],
+        ['Departamento Calma', 'Hasta 4', 'Desde $1,450'],
+        ['Departamento Cantera', 'Hasta 4', 'Desde $1,500'],
+      ], nota: 'Precios base publicados en canteraycalma.com, consultados en diciembre de 2026. Cambian según la fecha: confirma el del puente. ¿Son más de cuatro? Pregunta por combinar espacios. ¿Vienes con mascota? Avísalo antes, porque no todos la aceptan.' },
+      { t: 'p', html: '¿Prefieres comparar? Lee la <a href="/historias/donde-hospedarte-malinalco">guía para elegir hospedaje y zona</a>.' },
+
+      { t: 'h2', id: 'llegar', text: 'Cómo llegar y cuándo regresar' },
+      { t: 'ul', items: [
+        '<strong>Desde CDMX:</strong> 2 a 2.5 horas. <strong>Desde Toluca:</strong> 1 a 1.5 horas. <strong>Desde Cuernavaca:</strong> cerca de 1 hora 45.',
+        '<strong>Por ser puente:</strong> suma de 20 a 30 minutos, o más si sales el sábado a media mañana.',
+        '<strong>Llega con luz:</strong> los últimos 20 minutos son de bajada con curvas.',
+        '<strong>Si puedes, llega el viernes:</strong> amaneces en el pueblo y subes al cerro antes que los grupos.',
+        '<strong>Chalma queda a unos 11 km</strong>, pero alrededor de la Candelaria recibe muchos peregrinos. Si vas, que sea temprano.',
+      ] },
+      { t: 'p', html: 'Casetas, autobuses, tren y estacionamiento están en <a href="/historias/como-llegar-malinalco">cómo llegar a Malinalco</a>.' },
+
+      { t: 'callout', titulo: 'Qué apartar y qué empacar', items: [
+        '<strong>Desde ahora:</strong> hospedaje.',
+        '<strong>Dos semanas antes:</strong> temazcal y la cena del sábado.',
+        '<strong>Unos días antes:</strong> llama al criadero y pregunta qué abre el lunes.',
+        '<strong>En la maleta:</strong> tenis con buen agarre, gorra, bloqueador, traje de baño, chamarra y efectivo.',
+      ] },
+      ctaReserva('puente_febrero', {
+        titulo: '¿Ya tienes tus fechas?',
+        html: 'Reserva directo en <strong>Cantera y Calma</strong>, sin comisión de plataformas y con trato del anfitrión. Di cuántos son y qué días vienen, y confirma ahí el precio del puente.',
+      }),
+    ],
+    faq: [
+      { q: '¿Cuándo es el puente de febrero de 2027?', a: 'Del sábado 30 de enero al lunes 1 de febrero de 2027. El lunes es descanso obligatorio por el Día de la Constitución. En educación básica tampoco hay clases el viernes 29 de enero, por Consejo Técnico Escolar.' },
+      { q: '¿Hace frío en Malinalco en el puente de febrero?', a: 'De día no: el promedio es de 24 a 26 °C y casi no llueve. De noche refresca, con 9 a 10 °C en promedio y madrugadas que pueden bajar más. Trae chamarra.' },
+      { q: '¿Hace mejor clima en Malinalco que en Toluca o CDMX?', a: 'De día es claramente más cálido que Toluca, unos 6 °C de diferencia en promedio, y algo más cálido que CDMX, unos 2 o 3 °C. De noche es parecido a CDMX.' },
+      { q: '¿Abre la zona arqueológica el lunes 1 de febrero?', a: 'El INAH la abre de martes a domingo, de 10 am a 5 pm, y cierra los lunes. Visítala el sábado o el domingo. El domingo la entrada es gratis para mexicanos y hay más gente.' },
+      { q: '¿Con cuánta anticipación reservo hospedaje para el puente?', a: 'Lo ideal es de 3 a 4 semanas antes, es decir, desde los primeros días de enero. Si son un grupo grande, aún antes, porque hay menos opciones.' },
+      { q: '¿Qué hacer en Malinalco en el puente si voy con niños?', a: 'Pescar trucha en el criadero, una alberca con palapa a mediodía, el Museo Vivo Los Bichos y el mercado. La zona arqueológica se disfruta más desde los 6 u 8 años, por sus escalones.' },
+    ],
+    relacionados: ['donde-hospedarte-malinalco', '10-restaurantes-malinalco', 'zona-arqueologica-malinalco'],
+  },
+
   {
     slug: '48-horas-malinalco',
     seoTitle: 'Qué hacer en Malinalco en 48 horas: itinerario de finde',
@@ -825,7 +962,7 @@ export const ARTICULOS = [
       { q: '¿Cuánto cuesta un fin de semana en Malinalco?', a: 'Para una pareja, entre $6,000 y $10,000 MXN todo incluido: hospedaje (2 noches), comidas, actividades y gasolina.' },
       { q: '¿Hay estacionamiento en Malinalco?', a: 'Sí, estacionamientos en el centro a precio accesible. En fin de semana conviene llegar antes de las 10 am. Las calles son empedradas y estrechas; lo ideal es estacionar y moverse a pie.' },
     ],
-    relacionados: ['como-llegar-malinalco', 'que-hacer-malinalco', '3-dias-malinalco'],
+    relacionados: ['puente-febrero-malinalco', 'como-llegar-malinalco', 'que-hacer-malinalco', '3-dias-malinalco'],
   },
 
   {
@@ -888,7 +1025,7 @@ export const ARTICULOS = [
       { q: '¿Malinalco queda lejos de la CDMX?', a: 'No. Está a 70 km desde Santa Fe y ~80 km desde Perisur, alrededor de 1 h 20–40 min. La ruta principal no requiere autopista de cuota.' },
       { q: '¿A qué edad pueden ir los niños a la Zona Arqueológica?', a: 'Pueden entrar desde pequeños, pero la experiencia es más significativa a partir de los 6–8 años. Hay escalones y subidas; el calzado cómodo es esencial.' },
     ],
-    relacionados: ['48-horas-malinalco', 'escapada-romantica-malinalco', 'fin-de-semana-malinalco-cdmx'],
+    relacionados: ['puente-febrero-malinalco', '48-horas-malinalco', 'escapada-romantica-malinalco', 'fin-de-semana-malinalco-cdmx'],
   },
 
   {
@@ -950,7 +1087,7 @@ export const ARTICULOS = [
       { q: '¿Hay temazcal en Malinalco?', a: 'Sí, el Centro Holístico Ollinyotl ofrece temazcal en pareja. Se agota con frecuencia: reserva al menos una semana antes en puentes y 2–3 días en fines de semana normales.' },
       { q: '¿Cuánto cuesta una escapada romántica a Malinalco?', a: 'El presupuesto promedio para una pareja en un fin de semana es de $4,500–$7,000 MXN todo incluido, según el hospedaje, las cenas y si agregan spa.' },
     ],
-    relacionados: ['malinalco-con-familia', '48-horas-malinalco', 'pesca-trucha-mezcal-malinalco'],
+    relacionados: ['puente-febrero-malinalco', 'malinalco-con-familia', '48-horas-malinalco', 'pesca-trucha-mezcal-malinalco'],
   },
 
   {
@@ -1008,7 +1145,7 @@ export const ARTICULOS = [
       { q: '¿Hay estacionamiento?', a: 'Sí, estacionamiento accesible en el centro. En fin de semana conviene llegar antes de las 10 am. Las calles estrechas hacen preferible estacionar y caminar.' },
       { q: '¿Se puede hacer sin auto?', a: 'Es posible pero incómodo: hay autobuses desde Toluca, pero para una excursión a Chalma y moverse con comodidad, el auto es lo más práctico.' },
     ],
-    relacionados: ['48-horas-malinalco', 'ruta-5-dias-malinalco', 'fin-de-semana-malinalco-cdmx'],
+    relacionados: ['puente-febrero-malinalco', '48-horas-malinalco', 'ruta-5-dias-malinalco', 'fin-de-semana-malinalco-cdmx'],
   },
 
   {
@@ -1603,7 +1740,7 @@ export const ARTICULOS = [
         '<strong>CDMX → Malinalco:</strong> 2 a 2.5 horas.',
         '<strong>Toluca → Malinalco:</strong> 1 a 1.5 horas.',
         '<strong>Cuernavaca → Malinalco:</strong> ~1 hora 45 minutos.',
-        'Suma 20–30 minutos extra en puentes, Semana Santa y temporada alta.',
+        'Suma 20–30 minutos extra en puentes, Semana Santa y temporada alta. ¿Vienes al <a href="/historias/puente-febrero-malinalco">puente de febrero</a>? Aquí el plan.',
       ] },
       { t: 'h2', id: 'transporte-publico', text: 'En transporte público' },
       { t: 'p', html: 'Se puede llegar sin coche, pero con más paciencia. Estas son las tres formas:' },
@@ -1700,6 +1837,7 @@ export const ARTICULOS = [
       { t: 'callout', titulo: 'Cómo armar tu visita', items: [
         '<strong>Solo un día:</strong> zona arqueológica + convento + comida + mercado.',
         '<strong>Fin de semana:</strong> suma alberca o senderismo, cena de autor y un atardecer. Sigue la <a href="/historias/48-horas-malinalco">guía de 48 horas</a>.',
+        '<strong>Tres días:</strong> el plan del <a href="/historias/puente-febrero-malinalco">puente de febrero</a> reparte cerro, trucha y pueblo, y avisa qué cierra el lunes.',
         '<strong>Con niños:</strong> alberca, mercado y paseo por el centro. Ideas en <a href="/historias/malinalco-con-familia">Malinalco con familia</a>.',
         '<strong>En pareja:</strong> cena, mezcal y temazcal. Mira la <a href="/historias/escapada-romantica-malinalco">escapada romántica</a>.',
       ] },
@@ -1908,7 +2046,7 @@ export const ARTICULOS = [
         '<strong>Lo más mágico (y lluvioso):</strong> julio y agosto, con mañanas despejadas.',
       ] },
       { t: 'h2', id: 'multitudes', text: 'Cuándo se llena el pueblo' },
-      { t: 'p', html: 'Más que el clima, lo que cambia tu experiencia son las multitudes. Malinalco se llena en <strong>Semana Santa, los puentes largos, las vacaciones de verano (agosto) y diciembre</strong>. Son fechas con mucho ambiente, pero también con restaurantes llenos y estacionamiento complicado. Si buscas tranquilidad, elige un fin de semana normal fuera de temporada alta, o visita entre semana.' },
+      { t: 'p', html: 'Más que el clima, lo que cambia tu experiencia son las multitudes. Malinalco se llena en <strong>Semana Santa, los puentes largos, las vacaciones de verano (agosto) y diciembre</strong>. Son fechas con mucho ambiente, pero también con restaurantes llenos y estacionamiento complicado. El que sigue es el <a href="/historias/puente-febrero-malinalco">puente de febrero</a>. Si buscas tranquilidad, elige un fin de semana normal fuera de temporada alta, o visita entre semana.' },
       { t: 'h2', id: 'festividades', text: 'Visitar en fechas especiales' },
       { t: 'p', html: 'Si quieres coincidir con una celebración, vale la pena planear alrededor del <a href="/historias/festival-cultural-malinalco">Festival Cultural</a>, el <a href="/historias/dia-de-muertos-malinalco">Día de Muertos</a> o las <a href="/historias/posadas-navidenas-malinalco">posadas de diciembre</a>: el pueblo cobra otra vida, aunque conviene reservar hospedaje con mucha anticipación.' },
       CTA_NEGOCIO,
@@ -1922,7 +2060,7 @@ export const ARTICULOS = [
       { q: '¿Cuándo se llena Malinalco de turistas?', a: 'En Semana Santa, los puentes largos, las vacaciones de verano (agosto) y diciembre. Si prefieres tranquilidad, elige un fin de semana normal fuera de temporada alta o visita entre semana.' },
       { q: '¿Se puede visitar Malinalco en temporada de lluvias?', a: 'Sí, y para muchos es la época más bonita: el paisaje se pone verde y las lluvias suelen ser vespertinas. Planea las actividades al aire libre por la mañana y lleva impermeable por si acaso.' },
     ],
-    relacionados: ['que-hacer-malinalco', 'balnearios-malinalco', 'posadas-navidenas-malinalco'],
+    relacionados: ['puente-febrero-malinalco', 'que-hacer-malinalco', 'balnearios-malinalco', 'posadas-navidenas-malinalco'],
   },
 
   {
