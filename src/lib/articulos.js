@@ -1336,8 +1336,8 @@ export const ARTICULOS = [
     fechaDisplay: '30 de diciembre de 2026',
     autor: 'Equipo En Malinalco',
     lectura: '5 min',
-    imagen: '/img/articulos/virgen-guadalupe-malinalco.webp',
-    imagenAlt: 'Procesión con danzantes por una calle de Malinalco',
+    imagen: '/img/articulos/calendario-fiestas-malinalco.webp',
+    imagenAlt: 'Altar de iglesia cubierto de flores, con santos a los lados',
     cuerpo: [
       { t: 'p', html: 'En Malinalco casi cada barrio tiene su santo, su capilla y su día de fiesta. Aquí están las fechas de 2027 en un solo lugar. <strong>El día del santo es fijo; el programa no:</strong> la feria, el baile o el jaripeo pueden moverse al fin de semana, y los carteles suelen salir pocos días antes.' },
 
