@@ -251,3 +251,9 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - `/login` usa los verdes de la ventana "Ingresar" de la portada (pedido de Schummi): `TEMA` en `login/page.js` pisa las variables de
   `globals.css` solo ahí. Si cambian los de la portada (`[data-theme=dark]` en `page.js`), cambiar también `TEMA`.
 - Tailwind quita los números de `<ol>`: las listas de pasos dibujan su propio número.
+
+## Demanda por giro (dic 2026)
+- Sección `#demanda` (arriba de los planes) + ventana `DemandaGiro.js` con búsquedas REALES de Google/Bing. Datos fijos en `src/lib/demanda.js`,
+  se refrescan a mano cada mes: receta y reglas en `docs/demanda-por-giro.md`. Enlace directo para ventas: `/?giro=<slug>`.
+- La portada (`MARKUP`) va en un componente `memo`: `Home` ahora tiene estado y sin eso React repintaría el HTML que el script modifica.
+- Paso `demanda` del embudo (detalle = giro). `embudo_resumen` lo lista al final y sin detalle; para verlo por giro, consultar la tabla.

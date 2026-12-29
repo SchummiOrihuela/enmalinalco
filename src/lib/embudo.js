@@ -5,6 +5,7 @@
 // dueño abre el enlace del correo en OTRO navegador, cuenta como visitante nuevo.
 // Por eso se compara cuántos llegan a cada paso, no el recorrido de una persona.
 export const PASOS = [
+  'demanda',        // abrió la ventana de demanda (detalle = giro)
   'interes',        // tocó "Registra tu negocio" / "Para negocios"
   'plan',           // tocó "Elegir plan" (detalle = plan)
   'login',          // abrió /login
