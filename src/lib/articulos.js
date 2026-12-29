@@ -333,6 +333,8 @@ export const ARTICULOS = [
       'La magia de Malinalco no la creó la Secretaría de Turismo en 2010. Solo reconoció lo que ya existía desde hacía 3,500 años.',
     excerpt:
       'Por qué Malinalco es Pueblo Mágico: 3,500 años de historia, 7 razones que lo hacen único y cómo se compara con Tepoztlán y Valle de Bravo.',
+    fechaActualizadoISO: '2026-12-29',
+    fechaActualizadoDisplay: '29 de diciembre de 2026',
     fechaISO: '2026-04-27',
     fechaDisplay: '27 de abril de 2026',
     autor: 'Equipo En Malinalco',
@@ -342,7 +344,7 @@ export const ARTICULOS = [
     cuerpo: [
       { t: 'p', html: 'Malinalco recibió el nombramiento de Pueblo Mágico en 2010 y lo ha mantenido sin interrupción por más de 14 años. Pero el reconocimiento oficial solo formalizó lo que ya era evidente: la magia del pueblo no la creó un programa de turismo.' },
       { t: 'h2', id: 'que-es', text: '¿Qué es un Pueblo Mágico?' },
-      { t: 'p', html: 'El programa nació en 2001. Para calificar, un lugar debe demostrar arquitectura preservada, hechos históricos significativos, tradiciones vivas, gastronomía regional auténtica, leyendas locales y ubicación estratégica. México tiene más de 130 Pueblos Mágicos; Malinalco está a 80–90 km de la CDMX, a hora y media.' },
+      { t: 'p', html: 'El programa nació en 2001. Para calificar, un lugar debe demostrar arquitectura preservada, hechos históricos significativos, tradiciones vivas, gastronomía regional auténtica, leyendas locales y ubicación estratégica. México tiene más de 130 Pueblos Mágicos; Malinalco está a unos 99 km de la CDMX, de 2 a 2.5 horas en coche.' },
       { t: 'h2', id: 'historia', text: '3,500 años de historia continua' },
       { t: 'ul', items: [
         '<strong>~1500 a.C.:</strong> evidencia de asentamientos humanos en el valle subtropical.',
@@ -371,7 +373,7 @@ export const ARTICULOS = [
         '<strong>vs Metepec:</strong> Metepec es artesanía urbana; Malinalco preserva historia prehispánica y colonial en estado puro.',
       ] },
       { t: 'h2', id: 'ahora', text: 'Por qué vale la pena visitarlo ahora' },
-      { t: 'p', html: 'Existe una ventana temporal. Los Pueblos Mágicos más famosos vivieron un equilibrio entre autenticidad y turismo antes de perderlo. Malinalco sigue dentro de esa ventana: aún puedes desayunar entre locales y llegar casi solo al templo antes de las 10 am. Este equilibrio, a 80 km de la CDMX, es extraordinario y temporal. Empieza a planear en <a href="/categoria/cultura">Cultura</a> y <a href="/categoria/hospedaje">Hospedaje</a>.' },
+      { t: 'p', html: 'Existe una ventana temporal. Los Pueblos Mágicos más famosos vivieron un equilibrio entre autenticidad y turismo antes de perderlo. Malinalco sigue dentro de esa ventana: aún puedes desayunar entre locales y llegar casi solo al templo antes de las 10 am. Este equilibrio, a poco más de dos horas de la CDMX, es extraordinario y temporal. Empieza a planear en <a href="/categoria/cultura">Cultura</a> y <a href="/categoria/hospedaje">Hospedaje</a>.' },
     ],
     faq: [
       { q: '¿Cuándo fue nombrado Malinalco Pueblo Mágico?', a: 'En 2010, junto con otros cuatro municipios. Ha mantenido su designación de forma continua, con renovación anual.' },
@@ -851,6 +853,8 @@ export const ARTICULOS = [
       'Malinalco condensa en dos días lo que otros destinos ofrecen en semanas: arqueología, mezcal, gastronomía de autor y naturaleza, sin tener que elegir.',
     excerpt:
       'Itinerario de 48 horas en Malinalco hora por hora: zona arqueológica, mezcal, museos, truchas y cena de autor. Un fin de semana completo sin perder el tiempo.',
+    fechaActualizadoISO: '2026-12-29',
+    fechaActualizadoDisplay: '29 de diciembre de 2026',
     fechaISO: '2026-06-05',
     fechaDisplay: '5 de junio de 2026',
     autor: 'Equipo En Malinalco',
@@ -879,7 +883,7 @@ export const ARTICULOS = [
       ] },
       CTA_EXPERIENCIA,
       { t: 'callout', titulo: 'Logística', items: [
-        'Cómo llegar: 80 km desde Santa Fe por la ruta Toluca–Tenancingo–Malinalco. Hay autobús desde Terminal Poniente.',
+        'Cómo llegar: unos 99 km desde CDMX, de 2 a 2.5 h, por la ruta Toluca–Tenancingo–Malinalco. Hay autobús desde Terminal Poniente.',
         'Mejor temporada: octubre–noviembre y febrero–mayo, buen clima sin lluvias ni multitudes.',
         'No necesitas auto para moverte dentro del pueblo: casi todo es caminable.',
       ] },
@@ -902,9 +906,11 @@ export const ARTICULOS = [
     grupo: 'finde',
     titulo: 'Fin de semana en Malinalco desde CDMX: el itinerario express',
     subtitulo:
-      '70 km desde Santa Fe, sin autopista de cuota. Viernes llegas, domingo ya extrañas el pueblo.',
+      'A 2 o 2.5 horas de la ciudad. Viernes llegas, domingo ya extrañas el pueblo.',
     excerpt:
-      'Fin de semana en Malinalco desde CDMX: la ruta sin cuota, el itinerario hora por hora de viernes a domingo y cuánto cuesta todo el viaje.',
+      'Fin de semana en Malinalco desde CDMX: la ruta, las casetas, el itinerario hora por hora de viernes a domingo y cuánto cuesta todo el viaje.',
+    fechaActualizadoISO: '2026-12-29',
+    fechaActualizadoDisplay: '29 de diciembre de 2026',
     fechaISO: '2026-05-28',
     fechaDisplay: '28 de mayo de 2026',
     autor: 'Equipo En Malinalco',
@@ -912,20 +918,20 @@ export const ARTICULOS = [
     imagen: '/img/articulos/fin-de-semana-malinalco-cdmx.webp',
     imagenAlt: 'Carretera hacia Malinalco entre montañas',
     cuerpo: [
-      { t: 'p', html: 'La carretera a Malinalco pasa por Lerma y Tenango del Valle —un recorrido por el Estado de México que ya vale la pena por el paisaje—. No hay peaje en la ruta principal y la señalización es clara desde que sales de la ciudad.' },
+      { t: 'p', html: 'La ruta más usada a Malinalco toma la autopista México–Toluca y sigue por Tenango del Valle y Tenancingo: un recorrido por el Estado de México que ya vale la pena por el paisaje. Son unos 99 km y de 2 a 2.5 horas, con casetas en el primer tramo.' },
       { t: 'h2', id: 'ruta', text: 'La ruta desde CDMX' },
       { t: 'ul', items: [
-        '<strong>Santa Fe / Interlomas:</strong> ~70 km · 1 h 20 min · sin cuota.',
-        '<strong>Perisur / Coyoacán:</strong> ~80 km · 1 h 35 min · sin cuota.',
-        '<strong>Polanco / Lomas:</strong> ~85 km · 1 h 40 min · sin cuota.',
-        '<strong>Toluca / Metepec:</strong> ~52 km · 55 min · lo más cercano.',
+        '<strong>Desde CDMX:</strong> unos 99 km · 2 a 2.5 horas. Si sales por Santa Fe, ya vas del lado de la autopista.',
+        '<strong>Desde Toluca:</strong> unos 70 km · 1 a 1.5 horas.',
+        '<strong>Casetas:</strong> alrededor de $197 por sentido en la México–Toluca. Más detalle en <a href="/historias/como-llegar-malinalco">cómo llegar</a>.',
+        '<strong>En puente o temporada alta:</strong> suma de 20 a 30 minutos.',
       ] },
-      { t: 'p', html: '<strong>Tip clave:</strong> salir de CDMX entre 7:00 y 7:30 pm el viernes es el punto dulce: el Periférico y la México–Toluca ya están despejados y llegas hacia las 9–9:30 pm con el pueblo iluminado y los restaurantes abiertos.' },
+      { t: 'p', html: '<strong>Tip clave:</strong> si sales de CDMX hacia las 7:00 pm del viernes, llegas entre 9:00 y 9:30 pm. Los últimos 20 minutos son de curvas y ya vas de noche: maneja con calma. Pregunta antes a qué hora cierra la cocina donde quieras cenar.' },
       { t: 'h2', id: 'viernes', text: 'Viernes noche: llegada' },
       { t: 'ul', items: [
-        '<strong>7:30 pm:</strong> salida de CDMX, tráfico ya despejado.',
-        '<strong>9:00 pm:</strong> llegada y check-in; las calles empedradas iluminadas ya se sienten distintas.',
-        '<strong>9:30 pm · Cena:</strong> El Pochote (hamburguesas y pizzas) o Casa Diablitos (mixología y botanas).',
+        '<strong>7:00 pm:</strong> salida de CDMX.',
+        '<strong>9:00–9:30 pm:</strong> llegada y check-in; las calles empedradas iluminadas ya se sienten distintas.',
+        '<strong>9:45 pm · Cena:</strong> El Pochote (hamburguesas y pizzas) o Casa Diablitos (mixología y botanas).',
       ] },
       { t: 'h2', id: 'sabado', text: 'Sábado: el día que lo justifica todo' },
       { t: 'ul', items: [
@@ -941,7 +947,7 @@ export const ARTICULOS = [
       { t: 'ul', items: [
         '<strong>9:00 am · Desayuno tardío:</strong> Casa Valentina, café de especialidad en terraza.',
         '<strong>10:30 am:</strong> última vuelta al mercado artesanal.',
-        '<strong>11:00 am:</strong> check-out. Salir entre 11 y 12 evita el tráfico de regreso; en 1 h 30 estás en la ciudad.',
+        '<strong>11:00 am:</strong> check-out. Salir entre 11 y 12 evita el tráfico de regreso; en 2 a 2.5 horas estás en la ciudad.',
       ] },
       CTA_EXPERIENCIA,
       { t: 'h2', id: 'costo', text: '¿Cuánto cuesta el fin de semana?' },
@@ -951,15 +957,16 @@ export const ARTICULOS = [
         '<strong>Zona arqueológica:</strong> ~$170 (2 personas); gratis domingos.',
         '<strong>Criadero de truchas:</strong> ~$300–$500.',
         '<strong>Mezcal La Cascada:</strong> ~$200–$400.',
-        '<strong>Gasolina ida y vuelta:</strong> ~$300–$400, sin cuota.',
+        '<strong>Gasolina ida y vuelta:</strong> ~$400–$500, estimado para un auto mediano.',
+        '<strong>Casetas ida y vuelta:</strong> ~$394 por la México–Toluca. Confirma la tarifa antes de salir.',
       ] },
       { t: 'p', html: '<strong>Total estimado para una pareja:</strong> $6,000–$10,000 MXN el fin de semana completo, según el restaurante de la cena y si agregan spa.' },
     ],
     faq: [
-      { q: '¿A qué distancia está Malinalco de la CDMX?', a: 'A 70 km desde Santa Fe y ~80 km desde Perisur o Coyoacán. El recorrido toma entre 1 h 20 min y 1 h 40 min en condiciones normales, sin autopista de cuota en la ruta principal.' },
-      { q: '¿Se necesita autopista de cuota?', a: 'No. La ruta principal pasa por Lerma y Tenango del Valle sin peaje. El único costo es la gasolina, ~$300–$400 MXN ida y vuelta.' },
-      { q: '¿A qué hora conviene salir de CDMX el viernes?', a: 'Después de las 7:00–7:30 pm, para evitar el tráfico del Periférico y la México–Toluca. Llegarás hacia las 9–9:30 pm con los restaurantes aún abiertos.' },
-      { q: '¿Cuánto cuesta un fin de semana en Malinalco?', a: 'Para una pareja, entre $6,000 y $10,000 MXN todo incluido: hospedaje (2 noches), comidas, actividades y gasolina.' },
+      { q: '¿A qué distancia está Malinalco de la CDMX?', a: 'A unos 99 km. En coche toma entre 2 y 2.5 horas, según el tráfico de salida; en puentes suma de 20 a 30 minutos.' },
+      { q: '¿Se necesita autopista de cuota?', a: 'La ruta más usada sí la toma: la México–Toluca cuesta alrededor de $197 por sentido. También puedes ir por la carretera libre vía Chalma, que es más lenta.' },
+      { q: '¿A qué hora conviene salir de CDMX el viernes?', a: 'Hacia las 7:00 pm, para llegar entre 9:00 y 9:30 pm. Si prefieres hacer de día la bajada con curvas, sal después de comer o el sábado antes de las 9 am.' },
+      { q: '¿Cuánto cuesta un fin de semana en Malinalco?', a: 'Para una pareja, entre $6,000 y $10,000 MXN todo incluido: hospedaje (2 noches), comidas, actividades y traslado.' },
       { q: '¿Hay estacionamiento en Malinalco?', a: 'Sí, estacionamientos en el centro a precio accesible. En fin de semana conviene llegar antes de las 10 am. Las calles son empedradas y estrechas; lo ideal es estacionar y moverse a pie.' },
     ],
     relacionados: ['puente-febrero-malinalco', 'como-llegar-malinalco', 'que-hacer-malinalco', '3-dias-malinalco'],
@@ -971,9 +978,11 @@ export const ARTICULOS = [
     grupo: 'finde',
     titulo: 'Malinalco con familia: la guía que ningún turista tiene',
     subtitulo:
-      'Zona arqueológica, museo de bichos vivos, truchas y albercas. Todo a 5 km del centro, todo a 70 km de la CDMX.',
+      'Zona arqueológica, museo de bichos vivos, truchas y albercas. Todo a 5 km del centro, y a 2 o 2.5 horas de la CDMX.',
     excerpt:
       'Qué hacer en Malinalco con niños: las 4 actividades estrella, un itinerario de viernes a domingo y dónde comer en familia sin complicaciones.',
+    fechaActualizadoISO: '2026-12-29',
+    fechaActualizadoDisplay: '29 de diciembre de 2026',
     fechaISO: '2026-05-29',
     fechaDisplay: '29 de mayo de 2026',
     autor: 'Equipo En Malinalco',
@@ -990,7 +999,7 @@ export const ARTICULOS = [
         '<strong>Mercado Artesanal:</strong> el souvenir que los niños eligen ellos mismos. Artesanos trabajando en vivo, precios justos.',
       ] },
       { t: 'callout', titulo: 'Datos rápidos', items: [
-        'Desde CDMX: ~70–80 km · 1 h 30, sin cuota.',
+        'Desde CDMX: unos 99 km · 2 a 2.5 h, con casetas. Mira <a href="/historias/como-llegar-malinalco">cómo llegar</a>.',
         'Presupuesto: ~$1,800–$2,800 por persona (hospedaje + comidas + actividades, 2 noches).',
         'Edad ideal: 5 años en adelante (la zona arqueológica tiene escaleras).',
         'No olvides: traje de baño y efectivo (varios sitios solo aceptan efectivo).',
@@ -998,7 +1007,7 @@ export const ARTICULOS = [
       { t: 'h2', id: 'itinerario', text: 'Itinerario: viernes noche a domingo' },
       { t: 'h3', text: 'Viernes noche' },
       { t: 'ul', items: [
-        '<strong>8:00 pm:</strong> salida de CDMX después de las 7 para evitar tráfico.',
+        '<strong>7:00 pm:</strong> salida de CDMX. Son de 2 a 2.5 horas.',
         '<strong>9:30 pm · Cena ligera:</strong> El Pochote o Terraza Xolo.',
       ] },
       { t: 'h3', text: 'Sábado — el día grande' },
@@ -1022,7 +1031,7 @@ export const ARTICULOS = [
       { q: '¿Qué hacer en Malinalco con niños?', a: 'Las cuatro estrella: Zona Arqueológica (gratis domingos para mexicanos), Museo Vivo Los Bichos, Criadero de Truchas con albercas y el Mercado Artesanal. Todo en un radio de 5 km del centro.' },
       { q: '¿Cuánto cuesta la Zona Arqueológica de Malinalco?', a: 'Alrededor de $85 MXN por adulto; domingos gratis para mexicanos. Abre de martes a domingo de 10 am a 5 pm. Conviene llegar cuando abre para evitar el calor y los grupos.' },
       { q: '¿Hay albercas en Malinalco?', a: 'Sí, el Criadero de Truchas cuenta con albercas, una de las actividades más disfrutadas por familias con niños. Se combina perfecto con la pesca en el mismo lugar.' },
-      { q: '¿Malinalco queda lejos de la CDMX?', a: 'No. Está a 70 km desde Santa Fe y ~80 km desde Perisur, alrededor de 1 h 20–40 min. La ruta principal no requiere autopista de cuota.' },
+      { q: '¿Malinalco queda lejos de la CDMX?', a: 'Está a unos 99 km, entre 2 y 2.5 horas en coche. La ruta más usada pasa por la autopista México–Toluca, con casetas de alrededor de $197 por sentido.' },
       { q: '¿A qué edad pueden ir los niños a la Zona Arqueológica?', a: 'Pueden entrar desde pequeños, pero la experiencia es más significativa a partir de los 6–8 años. Hay escalones y subidas; el calzado cómodo es esencial.' },
     ],
     relacionados: ['puente-febrero-malinalco', '48-horas-malinalco', 'escapada-romantica-malinalco', 'fin-de-semana-malinalco-cdmx'],
@@ -1034,9 +1043,11 @@ export const ARTICULOS = [
     grupo: 'finde',
     titulo: 'Escapada romántica a Malinalco: el destino que los dos merecen',
     subtitulo:
-      'Cenas de autor, temazcal en pareja, mezcal artesanal y el único templo monolítico de América. Todo a 70 km de la CDMX.',
+      'Cenas de autor, temazcal en pareja, mezcal artesanal y el único templo monolítico de América. Todo a 2 o 2.5 horas de la CDMX.',
     excerpt:
       'Guía para una escapada romántica a Malinalco: las 4 experiencias estrella, un itinerario de fin de semana y dónde cenar en pareja en el Pueblo Mágico.',
+    fechaActualizadoISO: '2026-12-29',
+    fechaActualizadoDisplay: '29 de diciembre de 2026',
     fechaISO: '2026-05-30',
     fechaDisplay: '30 de mayo de 2026',
     autor: 'Equipo En Malinalco',
@@ -1044,7 +1055,7 @@ export const ARTICULOS = [
     imagen: '/img/articulos/escapada-romantica-malinalco.webp',
     imagenAlt: 'Atardecer romántico sobre Malinalco',
     cuerpo: [
-      { t: 'p', html: 'Lo que hace que un fin de semana romántico funcione de verdad en Malinalco no es el lujo: es la autenticidad del destino. Un pueblo con gastronomía de nivel, temazcal en pareja, calles empedradas para caminar sin rumbo y una zona arqueológica única, a 70 km de la ciudad y sin masificación.' },
+      { t: 'p', html: 'Lo que hace que un fin de semana romántico funcione de verdad en Malinalco no es el lujo: es la autenticidad del destino. Un pueblo con gastronomía de nivel, temazcal en pareja, calles empedradas para caminar sin rumbo y una zona arqueológica única, a 2 o 2.5 horas de la ciudad y sin masificación.' },
       { t: 'h2', id: 'experiencias', text: 'Las 4 experiencias estrella' },
       { t: 'ul', items: [
         '<strong>Temazcal en pareja — Ollinyotl:</strong> la experiencia más solicitada. Temazcal, masajes y yoga; sesión al atardecer. Reserva con anticipación. Más en <a href="/categoria/belleza-y-bienestar">Belleza y Bienestar</a>.',
@@ -1053,7 +1064,7 @@ export const ARTICULOS = [
         '<strong>Mezcal artesanal — La Cascada:</strong> el broche perfecto, con recorrido de producción incluido.',
       ] },
       { t: 'callout', titulo: 'Datos rápidos', items: [
-        'Desde CDMX: ~70–80 km · 1 h 30, sin cuota. Salir viernes 7 pm+.',
+        'Desde CDMX: unos 99 km · 2 a 2.5 h, con casetas. Sal el viernes hacia las 7 pm. Mira <a href="/historias/como-llegar-malinalco">cómo llegar</a>.',
         'Presupuesto pareja: $4,500–$7,000 total (2 noches, cenas, spa y actividades).',
         'Mejor temporada: todo el año (nov–mar seco; abr–oct verde exuberante).',
         'Reserva temazcal y Maíz Criollo con anticipación: se llenan rápido.',
@@ -1081,7 +1092,7 @@ export const ARTICULOS = [
       CTA_EXPERIENCIA,
     ],
     faq: [
-      { q: '¿Por qué Malinalco es bueno para una escapada romántica?', a: 'Combina lo que pocos destinos tienen juntos: autenticidad, gastronomía de nivel, spa con temazcal en pareja, zona arqueológica única en América y calles empedradas para caminar. Todo a 70 km de la CDMX sin masificación.' },
+      { q: '¿Por qué Malinalco es bueno para una escapada romántica?', a: 'Combina lo que pocos destinos tienen juntos: autenticidad, gastronomía de nivel, spa con temazcal en pareja, zona arqueológica única en América y calles empedradas para caminar. Todo a 2 o 2.5 horas de la CDMX, sin masificación.' },
       { q: '¿Qué es el Centro Holístico Ollinyotl?', a: 'El spa más especial de Malinalco: temazcal, masajes terapéuticos, yoga y terapias alternativas. El temazcal en pareja al atardecer es lo más solicitado; conviene reservar con anticipación.' },
       { q: '¿Cuál es el mejor restaurante romántico en Malinalco?', a: 'Maíz Criollo es el favorito para cenas románticas. Para aperitivos o postres, Casa Valentina tiene la mejor terraza, y Los Placeres es ideal para comidas largas.' },
       { q: '¿Hay temazcal en Malinalco?', a: 'Sí, el Centro Holístico Ollinyotl ofrece temazcal en pareja. Se agota con frecuencia: reserva al menos una semana antes en puentes y 2–3 días en fines de semana normales.' },
@@ -1099,6 +1110,8 @@ export const ARTICULOS = [
       'Tres días son el tiempo ideal para descubrir Malinalco a fondo: historia prehispánica, destilados artesanales y uno de los santuarios más importantes de México.',
     excerpt:
       'Itinerario de 3 días en Malinalco: zona arqueológica, mezcal y truchas, museo y una excursión al Santuario de Chalma. Qué hacer, ver y comer día por día.',
+    fechaActualizadoISO: '2026-12-29',
+    fechaActualizadoDisplay: '29 de diciembre de 2026',
     fechaISO: '2026-06-10',
     fechaDisplay: '10 de junio de 2026',
     autor: 'Equipo En Malinalco',
@@ -1108,7 +1121,7 @@ export const ARTICULOS = [
     cuerpo: [
       { t: 'p', html: 'Tres días permiten ver Malinalco sin correr y sumar una joya cercana: el Santuario del Señor de Chalma, a 15 minutos. Este es el itinerario para aprovecharlos. ¿Dónde quedarte? Compara en <a href="/categoria/hospedaje">Hospedaje</a>.' },
       { t: 'callout', titulo: 'Datos rápidos', items: [
-        'Distancia desde CDMX: ~80 km · 1 h 30.',
+        'Desde CDMX: unos 99 km · 2 a 2.5 h, con casetas. Mira <a href="/historias/como-llegar-malinalco">cómo llegar</a>.',
         'Presupuesto: $2,500–$3,500 por persona (hospedaje, comidas, actividades).',
         'Ideal para: puentes largos o vacaciones.',
         'Lleva: calzado cómodo y efectivo.',
