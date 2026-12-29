@@ -413,9 +413,9 @@ export const ARTICULOS = [
       { t: 'h2', id: 'los-8', text: 'Los 8 barrios, uno por uno' },
       { t: 'ul', items: [
         '<strong>San Juan</strong> · San Juan Bautista · 24 de junio. El más central, al pie del Cerro de los Ídolos.',
-        '<strong>Santa Mónica</strong> · 27 de agosto. Mira hacia la Parroquia del Divino Salvador: madre e hijo frente a frente.',
+        '<strong>Santa Mónica</strong> · 27 de agosto (otras fuentes dan el 4 de mayo). Mira hacia la Parroquia del Divino Salvador: madre e hijo frente a frente.',
         '<strong>San Martín</strong> · 11 de noviembre. El más grande y tradicional; su cúpula muestra siete serpientes que aluden al maíz.',
-        '<strong>Santa María</strong> · 15 de marzo. Su fachada tiene a cuatro heroínas bíblicas, iconografía inusual.',
+        '<strong>Santa María</strong> · 15 de marzo (hay quien da el 15 de agosto). Su fachada tiene a cuatro heroínas bíblicas, iconografía inusual.',
         '<strong>San Andrés</strong> · 30 de noviembre. El más residencial y tranquilo, de orientación clásica este-oeste.',
         '<strong>San Sebastián</strong> · 20 de enero. De los primeros asentamientos; capilla del siglo XVI con techo de dos aguas.',
         '<strong>Jesús María</strong> · 8 de diciembre. Antes Santa María Xoquiac; su capilla del XVIII tiene pelícanos, símbolo del sacrificio.',
@@ -429,7 +429,7 @@ export const ARTICULOS = [
         'Las capillas suelen abrir por la mañana, sobre todo fines de semana y fiestas patronales.',
         'Platica con los locales: cada barrio tiene vecinos que conocen cada detalle.',
       ] },
-      { t: 'p', html: 'El 6 de agosto, la fiesta del Divino Salvador une a los ocho barrios en una procesión por todo el pueblo. Ver a los ocho converger en la plaza es la mejor forma de entender la esencia de Malinalco. Para más patrimonio, visita <a href="/categoria/cultura">Cultura</a>.' },
+      { t: 'p', html: 'El 6 de agosto, la fiesta del Divino Salvador une a los ocho barrios en una procesión por todo el pueblo. Ver a los ocho converger en la plaza es la mejor forma de entender la esencia de Malinalco. Al sur del pueblo está también la capilla de San Guillermo, con <a href="/historias/fiesta-san-guillermo-malinalco">fiesta propia el 10 de febrero</a>. Todas las fechas están en el <a href="/historias/calendario-fiestas-malinalco">calendario de fiestas</a>. Para más patrimonio, visita <a href="/categoria/cultura">Cultura</a>.' },
     ],
     faq: [
       { q: '¿Cuántos barrios tiene Malinalco?', a: 'Ocho barrios históricos: San Juan, Santa Mónica, San Martín, Santa María, San Andrés, San Sebastián, Jesús María y San Pedro. Cada uno con su capilla del siglo XVI o XVII y su fiesta patronal.' },
@@ -805,7 +805,7 @@ export const ARTICULOS = [
         ['Casa Marne 13, 2 recámaras', 'Hasta 4', 'Desde $1,400'],
         ['Departamento Calma', 'Hasta 4', 'Desde $1,450'],
         ['Departamento Cantera', 'Hasta 4', 'Desde $1,500'],
-      ], nota: 'Precios base publicados en canteraycalma.com, consultados en diciembre de 2026. Cambian según la fecha: confirma el del puente. ¿Son más de cuatro? Pregunta por combinar espacios. ¿Vienes con mascota? Avísalo antes, porque no todos la aceptan.' },
+      ], nota: 'Precios base publicados en canteraycalma.com, consultados en diciembre de 2026. Aplican también para el puente, según disponibilidad. ¿Son más de cuatro? Pregunta por combinar espacios. ¿Vienes con mascota? Avísalo antes, porque no todos la aceptan.' },
       { t: 'p', html: '¿Prefieres comparar? Lee la <a href="/historias/donde-hospedarte-malinalco">guía para elegir hospedaje y zona</a>.' },
 
       { t: 'h2', id: 'llegar', text: 'Cómo llegar y cuándo regresar' },
@@ -826,7 +826,7 @@ export const ARTICULOS = [
       ] },
       ctaReserva('puente_febrero', {
         titulo: '¿Ya tienes tus fechas?',
-        html: 'Reserva directo en <strong>Cantera y Calma</strong>, sin comisión de plataformas y con trato del anfitrión. Di cuántos son y qué días vienen, y confirma ahí el precio del puente.',
+        html: 'Reserva directo en <strong>Cantera y Calma</strong>, sin comisión de plataformas y con trato del anfitrión. Di cuántos son y qué días vienen.',
       }),
     ],
     faq: [
@@ -1289,7 +1289,7 @@ export const ARTICULOS = [
       ] },
       CTA_EXPERIENCIA,
       { t: 'p', html: 'La carrera termina cerca de las 21:40. Si vienes de la CDMX, Toluca o Cuernavaca, lo más sensato es quedarte a dormir en el pueblo y no manejar de noche: aprovecha para subir al día siguiente a la <a href="/categoria/cultura">zona arqueológica</a> o recorrer el <a href="/categoria/ecoturismo">ecoturismo</a> de montaña.' },
-      ctaReserva('trail_nocturno', { titulo: '¿Corres el trail nocturno?', html: 'La carrera cierra de noche y manejar de regreso no es buena idea. Quédate a dormir en el pueblo: reserva directo con el anfitrión en <strong>Cantera y Calma</strong>, a unos 10 minutos del Campamento Huixtla —casas y estancias boutique con alberca, atención personal y el mejor precio, sin comisiones de intermediarios.' }),
+      ctaReserva('trail_nocturno', { titulo: '¿Corres el trail nocturno?', html: 'La carrera cierra de noche y manejar de regreso no es buena idea. Quédate a dormir en el pueblo: reserva directo con el anfitrión en <strong>Cantera y Calma</strong>, a unos 10 minutos del Campamento Huixtla —departamentos, casa completa y habitación para dos, atención personal y el mejor precio, sin comisiones de intermediarios.' }),
     ],
     faq: [
       { q: '¿Cuándo es el trail nocturno de Malinalco 2026?', a: 'El sábado 19 de diciembre de 2026. El arranque oficial del 10K es a las 19:00 h, con entrega de paquetes de 13:00 a 17:30 y ceremonia de bendición prehispánica a las 18:30, todo en Campamento Huixtla.' },
@@ -1299,6 +1299,176 @@ export const ARTICULOS = [
       { q: '¿Hay cupo limitado?', a: 'Sí, solo 200 corredores por el entorno natural, categoría única libre para mayores de 18. Al ser la primera edición es muy probable que se agote antes de la fecha límite.' },
     ],
     relacionados: ['subida-cerro-idolos', 'posadas-navidenas-malinalco', 'virgen-guadalupe-malinalco', 'mejor-epoca-visitar-malinalco'],
+  },
+
+  // ─────────────────────── CALENDARIO DE FIESTAS ───────────────────────
+  // Página viva: se revisa cada mes. La URL no lleva año; cada diciembre se cambian fechas, títulos y
+  // `evento.hasta`. Las fechas de barrio también viven en lib/fiestas.js: cambiarlas juntas.
+  {
+    slug: 'calendario-fiestas-malinalco',
+    evento: { hasta: '2027-12-31' },
+    seoTitle: 'Fiestas de Malinalco 2027: calendario mes a mes',
+    seoDescription: 'Calendario de fiestas de Malinalco 2027: San Sebastián, San Guillermo, Semana Santa, Divino Salvador, Día de Muertos, puentes y posadas, con el día en que caen.',
+    categoria: 'Fiestas y Festivales',
+    categoriaDirSlug: 'cultura',
+    grupo: 'fiestas',
+    titulo: 'Calendario de fiestas de Malinalco 2027, mes a mes',
+    subtitulo:
+      'Fiestas de barrio, puentes, peregrinaciones y temporadas grandes, con el día de la semana en que caen. Para que elijas cuándo venir.',
+    excerpt:
+      'Todas las fiestas de Malinalco en 2027 con su fecha: barrios, Semana Santa, Divino Salvador, Día de Muertos, puentes y posadas. Y cuáles faltan por confirmar.',
+    resumen:
+      'Las fiestas grandes de Malinalco en 2027 son el Divino Salvador (viernes 6 de agosto), el Día de Muertos (31 de octubre al 2 de noviembre), la Virgen de Guadalupe (domingo 12 de diciembre) y las posadas (16 al 24 de diciembre). El año abre con dos fiestas de barrio: San Sebastián (miércoles 20 de enero) y San Guillermo (miércoles 10 de febrero). Semana Santa va del 21 al 28 de marzo.',
+    fechaISO: '2026-12-30',
+    fechaDisplay: '30 de diciembre de 2026',
+    autor: 'Equipo En Malinalco',
+    lectura: '5 min',
+    imagen: '/img/articulos/virgen-guadalupe-malinalco.webp',
+    imagenAlt: 'Procesión con danzantes por una calle de Malinalco',
+    cuerpo: [
+      { t: 'p', html: 'En Malinalco casi cada barrio tiene su santo, su capilla y su día de fiesta. Aquí están las fechas de 2027 en un solo lugar. <strong>El día del santo es fijo; el programa no:</strong> la feria, el baile o el jaripeo pueden moverse al fin de semana, y los carteles suelen salir pocos días antes.' },
+
+      { t: 'h2', id: 'enero-marzo', text: 'De enero a marzo' },
+      { t: 'tabla', cab: ['Fecha', 'Qué se celebra'], filas: [
+        ['Mié 20 ene', 'San Sebastián, fiesta de barrio'],
+        ['30 ene – 1 feb', 'Puente de la Constitución'],
+        ['Mar 2 feb', 'Día de la Candelaria'],
+        ['Mié 10 feb', 'San Guillermo, con sus toritos de fuego'],
+        ['Vie 12 feb', 'Primer viernes de Cuaresma: peregrinación a Chalma'],
+        ['13 – 15 mar', 'Puente de Benito Juárez'],
+        ['21 – 28 mar', 'Semana Santa'],
+      ] },
+      { t: 'ul', items: [
+        '<strong>San Sebastián</strong> es fiesta del barrio del mismo nombre, con capilla del siglo XVI. Más de ese mes en <a href="https://www.canteraycalma.com/blog/que-hacer-malinalco-enero-2027/?utm_source=enmalinalco&utm_medium=referral&utm_campaign=calendario_fiestas" target="_blank" rel="noopener">qué hacer en Malinalco en enero</a>.',
+        'El plan completo del <a href="/historias/puente-febrero-malinalco">puente de febrero</a>: clima, comida y qué cierra el lunes.',
+        'La <a href="/historias/fiesta-san-guillermo-malinalco">fiesta de San Guillermo</a> y sus toritos: qué esperar y cómo verla con cuidado.',
+        'En Cuaresma y Semana Santa <a href="/historias/chalma-desde-malinalco">Chalma</a> se desborda. Si vas por gusto, elige otra fecha.',
+      ] },
+
+      { t: 'h2', id: 'abril-septiembre', text: 'De abril a septiembre' },
+      { t: 'tabla', cab: ['Fecha', 'Qué se celebra'], filas: [
+        ['Dom 16 may', 'Pentecostés: otra fecha fuerte en Chalma'],
+        ['Jue 24 jun', 'San Juan, el barrio más céntrico'],
+        ['Mar 29 jun', 'San Pedro, fiesta de barrio'],
+        ['Vie 6 ago', 'Divino Salvador, la fiesta de todo el pueblo'],
+        ['Mié 15 sep', 'Noche del Grito y El Simulacro'],
+      ] },
+      { t: 'p', html: 'Si solo puedes venir a una, que sea la del <strong>Divino Salvador</strong>: los barrios se juntan en procesión por todo el pueblo. En 2027 cae en viernes, así que se junta con el fin de semana.' },
+
+      { t: 'h2', id: 'octubre-diciembre', text: 'De octubre a diciembre' },
+      { t: 'tabla', cab: ['Fecha', 'Qué se celebra'], filas: [
+        ['31 oct – 2 nov', 'Día de Muertos'],
+        ['Jue 11 nov', 'San Martín, el barrio más grande'],
+        ['13 – 15 nov', 'Puente de la Revolución'],
+        ['Mar 30 nov', 'San Andrés, fiesta de barrio'],
+        ['Mié 8 dic', 'Jesús María, fiesta de barrio'],
+        ['Dom 12 dic', 'Virgen de Guadalupe'],
+        ['16 – 24 dic', 'Posadas y Navidad'],
+      ] },
+      { t: 'p', html: 'Para conocerlas a fondo: <a href="/historias/dia-de-muertos-malinalco">Día de Muertos</a>, <a href="/historias/virgen-guadalupe-malinalco">Virgen de Guadalupe</a> y <a href="/historias/posadas-navidenas-malinalco">posadas navideñas</a>.' },
+
+      { t: 'callout', titulo: 'Lo que falta confirmar', items: [
+        '<strong>Santa Mónica:</strong> hay fuentes que dan el 4 de mayo y otras el 27 de agosto.',
+        '<strong>Santa María:</strong> unas dicen 15 de marzo y otras 15 de agosto.',
+        '<strong>Festival Cultural:</strong> en 2026 fue del 16 al 18 de octubre. No encontramos fecha publicada para 2027.',
+        '<strong>Carnaval:</strong> sin fecha confirmada.',
+        '¿Eres del barrio y sabes la fecha buena? Escríbenos por <a href="https://www.instagram.com/enmalinalco/" target="_blank" rel="noopener">Instagram</a> y la corregimos.',
+      ] },
+
+      { t: 'h2', id: 'cerca', text: 'Cerca de Malinalco, en Ocuilan' },
+      { t: 'ul', items: [
+        '<strong>20 al 22 de enero · Feria de San Sebastián, Ocuilan.</strong> Es otro pueblo, no el barrio de Malinalco. Según <a href="https://oazis.app/en/event/feria-san-sebastian-ocuilan-2027-espectacular-cartelera-con" target="_blank" rel="noopener nofollow">su cartelera</a>, hay mojiganga y baile el 21 y jaripeo el 22.',
+        '<strong>Domingo 7 de febrero · Ruta del Mezcal Edoméx.</strong> Carrera de 7 km en el bosque, a las 8:30 am, según su organizador.',
+      ] },
+      { t: 'p', html: 'Son anuncios de los organizadores: confirma antes de salir.' },
+
+      { t: 'h2', id: 'planear', text: 'Cómo elegir tu fecha' },
+      { t: 'ul', items: [
+        '<strong>Mucho ambiente:</strong> 6 de agosto, Día de Muertos o 12 de diciembre.',
+        '<strong>Fiesta de barrio, con gente del pueblo:</strong> San Sebastián, San Guillermo o San Martín.',
+        '<strong>Tranquilidad:</strong> un fin de semana sin puente ni fiesta. Mira la <a href="/historias/mejor-epoca-visitar-malinalco">mejor época para venir</a>.',
+        '<strong>Hospedaje:</strong> para puentes y fiestas grandes, aparta con 3 o 4 semanas.',
+      ] },
+      ctaReserva('calendario_fiestas', {
+        titulo: '¿Ya elegiste fecha?',
+        html: 'Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>, sin comisión de plataformas. Hay habitación para dos y espacios completos con cocina para hasta cuatro personas.',
+      }),
+    ],
+    faq: [
+      { q: '¿Cuál es la fiesta más importante de Malinalco?', a: 'La del Divino Salvador, el 6 de agosto, porque une a todos los barrios en una procesión. En 2027 cae en viernes.' },
+      { q: '¿Qué fiestas hay en Malinalco en enero y febrero de 2027?', a: 'San Sebastián, el miércoles 20 de enero, y San Guillermo, el miércoles 10 de febrero, las dos fiestas de barrio. En medio está el puente del 30 de enero al 1 de febrero.' },
+      { q: '¿Cuándo es Semana Santa en 2027?', a: 'Del Domingo de Ramos, 21 de marzo, al Domingo de Resurrección, 28 de marzo. El Viernes Santo es el 26 de marzo.' },
+      { q: '¿Cuándo es el Festival Cultural de Malinalco 2027?', a: 'No encontramos fecha publicada. La edición de 2026 fue del 16 al 18 de octubre. Cuando se anuncie, la ponemos en este calendario.' },
+      { q: '¿Las fiestas de barrio son abiertas a visitantes?', a: 'Se celebran en la calle y en el atrio de cada capilla. Ve con respeto: son fiestas religiosas de los vecinos. Pide permiso antes de tomar fotos de cerca.' },
+    ],
+    relacionados: ['fiesta-san-guillermo-malinalco', 'puente-febrero-malinalco', 'barrios-de-malinalco'],
+  },
+  {
+    slug: 'fiesta-san-guillermo-malinalco',
+    evento: { desde: '02-10', hasta: '02-10' }, // cada año; revisar el día de la semana en el texto
+    seoTitle: 'Fiesta de San Guillermo en Malinalco: 10 de febrero',
+    seoDescription: 'La fiesta de San Guillermo en Malinalco es el 10 de febrero: toritos de fuego, portada de flores y semillas, y una capilla distinta. Dónde es y cómo ir con cuidado.',
+    categoria: 'Fiestas y Festivales',
+    categoriaDirSlug: 'cultura',
+    grupo: 'fiestas',
+    titulo: 'San Guillermo: la fiesta de barrio donde corren los toritos',
+    subtitulo:
+      'Cada 10 de febrero, al sur del pueblo, los vecinos visten su capilla de flores y semillas y la noche se llena de pólvora.',
+    excerpt:
+      'La fiesta de San Guillermo en Malinalco, el 10 de febrero: qué es la portada de semillas, cómo son los toritos de fuego, dónde está la capilla y cómo ir con cuidado.',
+    resumen:
+      'La fiesta de San Guillermo se celebra cada 10 de febrero en el barrio del mismo nombre, al sur de la parroquia de Malinalco. Los vecinos adornan la capilla con una portada de flores, semillas y fruta, y hay recorrido y quema de toritos. En 2027 cae en miércoles, el mismo día que Miércoles de Ceniza, y todavía no encontramos programa publicado.',
+    fechaISO: '2026-12-30',
+    fechaDisplay: '30 de diciembre de 2026',
+    autor: 'Equipo En Malinalco',
+    lectura: '3 min',
+    imagen: '/img/articulos/malinalco-pueblo-magico-historia.webp',
+    imagenAlt: 'Calle de Malinalco con fachadas de colores y montañas al fondo',
+    cuerpo: [
+      { t: 'p', html: 'No es la fiesta más famosa de Malinalco, y ahí está su gracia. San Guillermo es de las que organiza el barrio para el barrio: flores en la capilla, vecinos en la calle y, al caer la noche, <strong>toritos de fuego</strong>.' },
+      { t: 'callout', titulo: 'Lo básico', items: [
+        '<strong>Cuándo:</strong> 10 de febrero, cada año. En 2027 es miércoles.',
+        '<strong>Dónde:</strong> capilla de San Guillermo, entre Río Grijalba y José María Morelos, al sur de la parroquia. Está en <a href="/mapa">nuestro mapa</a>.',
+        '<strong>Ojo en 2027:</strong> coincide con Miércoles de Ceniza. No encontramos el programa publicado y podría haber cambios. Pregunta en el barrio unos días antes.',
+      ] },
+      { t: 'h2', id: 'toritos', text: 'Qué son los toritos' },
+      { t: 'p', html: 'Son armazones con forma de toro, cargados de pirotecnia. Una persona se lo pone encima, se prende la mecha y corre entre la gente mientras salen las chispas. En San Guillermo salen en recorrido y se queman por la noche, como muestran publicaciones de vecinos de 2023, 2024 y 2026.' },
+      { t: 'callout', titulo: 'Para verlos sin sustos', items: [
+        'Quédate atrás y con salida libre, no en medio de la calle.',
+        'Ropa de algodón, manga larga y zapato cerrado. Nada sintético.',
+        'Protege ojos y oídos. Con niños, míralo de lejos.',
+        'Deja a tu mascota en casa: el ruido es fuerte.',
+      ] },
+      { t: 'h2', id: 'portada', text: 'La portada de flores y semillas' },
+      { t: 'p', html: 'Antes de la fiesta, los vecinos arman una portada para la entrada de la capilla con <strong>flores, semillas, fruta, aserrín o madera</strong>. Vale la pena llegar con luz para verla de cerca.' },
+      { t: 'h2', id: 'capilla', text: 'Una capilla distinta a las demás' },
+      { t: 'ul', items: [
+        'Su <strong>torre está separada</strong> del cuerpo de la capilla, en el lado norte.',
+        'El techo es de dos aguas, de vigas y teja.',
+        'El arco del atrio lleva el <strong>escudo de los agustinos</strong> tallado en piedra.',
+        'Entre las lápidas del atrio hay una de 1898.',
+        'Dentro están San Guillermo, Santo Tomás Apóstol y la Virgen de Guadalupe.',
+      ] },
+      { t: 'p', html: 'Datos de la capilla y su fiesta: <a href="https://malinalco.net/inicio/turismo/capillas/" target="_blank" rel="noopener nofollow">Malinalco.net</a> y <a href="https://www.mexicotravelclub.com/capillas-de-barrio-en-malinalco-estado-de-mexico" target="_blank" rel="noopener nofollow">México Travel Club</a>. Si te gustan, sigue con <a href="/historias/barrios-de-malinalco">los barrios de Malinalco</a>.' },
+      { t: 'h2', id: 'plan', text: 'Cómo armar tu visita' },
+      { t: 'ul', items: [
+        '<strong>Mañana:</strong> sube a la <a href="/historias/zona-arqueologica-malinalco">zona arqueológica</a>. En miércoles suele haber menos gente que en fin de semana.',
+        '<strong>Comida:</strong> los criaderos de trucha quedan hacia el mismo rumbo. Mira <a href="/historias/pesca-trucha-mezcal-malinalco">cómo pescar la tuya</a>.',
+        '<strong>Tarde:</strong> la capilla y su portada, con luz.',
+        '<strong>Noche:</strong> los toritos. Trae chamarra y no manejes de regreso: la salida del pueblo es de curvas.',
+      ] },
+      ctaReserva('san_guillermo', {
+        titulo: 'Quédate a dormir después de los toritos',
+        html: 'Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>, sin comisión de plataformas. Hay habitación para dos y espacios completos con cocina para hasta cuatro personas.',
+      }),
+    ],
+    faq: [
+      { q: '¿Cuándo es la fiesta de San Guillermo en Malinalco?', a: 'El 10 de febrero de cada año. En 2027 cae en miércoles y coincide con Miércoles de Ceniza.' },
+      { q: '¿Dónde está la capilla de San Guillermo?', a: 'Entre las calles Río Grijalba y José María Morelos, al sur de la Parroquia del Divino Salvador, en Malinalco.' },
+      { q: '¿A qué hora queman los toritos?', a: 'De noche, pero no hay un horario publicado para 2027. Pregunta en el barrio unos días antes.' },
+      { q: '¿Es seguro ir con niños?', a: 'La portada y la capilla, sí. Los toritos lanzan chispas y hacen mucho ruido: con niños conviene verlos de lejos y con salida libre.' },
+    ],
+    relacionados: ['calendario-fiestas-malinalco', 'barrios-de-malinalco', 'pesca-trucha-mezcal-malinalco'],
   },
 
   {
@@ -1359,7 +1529,7 @@ export const ARTICULOS = [
         'Lleva calzado cómodo y una chamarra ligera para la noche de octubre.',
         'Elige 3–4 actividades prioritarias en vez de intentar las 50.',
       ] },
-      ctaReserva('festival_cultural', { titulo: '¿Vienes al Festival Cultural?', html: 'Se esperan hasta 40,000 visitantes y el hospedaje se agota. Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: casas y estancias boutique con alberca, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
+      ctaReserva('festival_cultural', { titulo: '¿Vienes al Festival Cultural?', html: 'Se esperan hasta 40,000 visitantes y el hospedaje se agota. Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: departamentos, casa completa y habitación para dos, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
     ],
     faq: [
       { q: '¿Cuándo es el Festival Cultural de Malinalco 2026?', a: 'Del 16 al 18 de octubre de 2026, de viernes a domingo.' },
@@ -1407,7 +1577,7 @@ export const ARTICULOS = [
       { t: 'h3', text: 'Casas completas con alberca' },
       { t: 'p', html: 'La opción que más rinde cuando van en grupo o en familia: cocina equipada, varias recámaras, jardín y, casi siempre, alberca —clave en el clima templado-cálido de Malinalco—. Divides el costo entre todos y ganas privacidad y espacio.' },
       { t: 'callout', titulo: 'La recomendada del directorio', items: [
-        '<strong><a href="/negocio/cantera-y-calma">Cantera y Calma</a></strong> — casas completas de autor con alberca, pensadas para descansar de verdad. Reserva directa, sin intermediarios. Es nuestra opción destacada en Hospedaje.',
+        '<strong><a href="/negocio/cantera-y-calma">Cantera y Calma</a></strong> — departamentos, casa completa y habitación, con cocina en los espacios completos. Reserva directa, sin intermediarios. Es nuestra opción destacada en Hospedaje.',
       ] },
       { t: 'h2', id: 'zonas', text: '¿En qué zona conviene quedarte?' },
       { t: 'ul', items: [
@@ -1488,7 +1658,7 @@ export const ARTICULOS = [
       { t: 'h2', id: 'donde-dormir', text: 'Dónde hospedarte para estas fechas' },
       { t: 'p', html: 'Día de Muertos es temporada alta: la disponibilidad se agota rápido. Si vienes en estas fechas, asegura tu lugar cuanto antes en la categoría <a href="/categoria/hospedaje">Hospedaje</a> o consulta nuestra <a href="/historias/donde-hospedarte-malinalco">guía para elegir dónde dormir</a>. Para grupos y familias, una casa completa con alberca es la opción más cómoda.' },
       { t: 'p', html: '¿Te perdiste el Día de Muertos o quieres volver pronto? La siguiente gran temporada del pueblo es diciembre: vive las <a href="/historias/posadas-navidenas-malinalco">posadas y la Navidad en Malinalco</a> (16–24 de diciembre) y, si corres, el <a href="/historias/trail-nocturno-malinalco">Trail Nocturno del 19 de diciembre</a>.' },
-      ctaReserva('dia_de_muertos', { titulo: '¿Vienes a Malinalco en Día de Muertos?', html: 'Es temporada alta y la disponibilidad se agota. Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: casas y estancias boutique con alberca, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
+      ctaReserva('dia_de_muertos', { titulo: '¿Vienes a Malinalco en Día de Muertos?', html: 'Es temporada alta y la disponibilidad se agota. Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: departamentos, casa completa y habitación para dos, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
     ],
     faq: [
       { q: '¿Cuándo es el Día de Muertos en Malinalco 2026?', a: 'Se vive del 31 de octubre al 2 de noviembre de 2026. La noche más intensa, con veladoras en el panteón, es la del 1 al 2 de noviembre.' },
@@ -1546,8 +1716,8 @@ export const ARTICULOS = [
       { t: 'p', html: 'Diciembre en Malinalco es templado de día y frío por la noche. Lleva capas: algo ligero para la tarde y una chamarra o abrigo para las posadas nocturnas. Calzado cómodo para las calles empedradas y, si subes al cerro o haces campo, ropa deportiva. No olvides efectivo: muchos puestos y posadas no aceptan tarjeta.' },
       CTA_EXPERIENCIA,
       { t: 'h2', id: 'donde-dormir', text: 'Dónde hospedarte en diciembre' },
-      { t: 'p', html: 'Diciembre —y en especial Nochebuena, Navidad y Año Nuevo— es de las temporadas más demandadas del año en Malinalco. Reserva cuanto antes en la categoría <a href="/categoria/hospedaje">Hospedaje</a> o revisa nuestra <a href="/historias/donde-hospedarte-malinalco">guía para elegir dónde dormir</a>. Para pasar las fiestas en familia, una casa completa con alberca y chimenea es la mejor apuesta.' },
-      ctaReserva('posadas', { titulo: '¿Pasas las fiestas en Malinalco?', html: 'Diciembre se llena rápido. Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: casas completas con alberca y chimenea para la familia, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
+      { t: 'p', html: 'Diciembre —y en especial Nochebuena, Navidad y Año Nuevo— es de las temporadas más demandadas del año en Malinalco. Reserva cuanto antes en la categoría <a href="/categoria/hospedaje">Hospedaje</a> o revisa nuestra <a href="/historias/donde-hospedarte-malinalco">guía para elegir dónde dormir</a>. Para pasar las fiestas en familia, una casa completa con cocina es la mejor apuesta.' },
+      ctaReserva('posadas', { titulo: '¿Pasas las fiestas en Malinalco?', html: 'Diciembre se llena rápido. Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: departamentos y casa completa con cocina para la familia, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
     ],
     faq: [
       { q: '¿Cuándo son las posadas en Malinalco?', a: 'Las posadas tradicionales se celebran del 16 al 24 de diciembre, nueve noches seguidas que culminan en Nochebuena. En Malinalco se viven en los barrios y capillas, con procesiones, piñatas, ponche y villancicos.' },
@@ -1685,7 +1855,7 @@ export const ARTICULOS = [
       { t: 'h2', id: 'tu-propia-alberca', text: '¿Prefieres tu propia alberca?' },
       { t: 'p', html: 'Si buscas la tranquilidad de nadar sin multitudes, muchas <a href="/categoria/hospedaje">casas y hoteles del pueblo tienen alberca</a>. Es la opción ideal para un fin de semana relajado: revisa nuestra <a href="/historias/donde-hospedarte-malinalco">guía para elegir dónde hospedarte</a> y asegura una con alberca para disfrutar el agua a tu ritmo.' },
       { t: 'p', html: 'Y si quieres cambiar el agua por monte, complementa con un día de <a href="/categoria/ecoturismo">ecoturismo</a> o <a href="/historias/subida-cerro-idolos">subir al Cerro de los Ídolos</a>.' },
-      ctaReserva('balnearios', { titulo: '¿Prefieres tu propia alberca, sin multitudes?', html: 'Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: casas y estancias boutique con alberca para disfrutar el agua a tu ritmo, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
+      ctaReserva('balnearios', { titulo: '¿Día de alberca? Quédate a dormir', html: 'Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: departamentos, casa completa y habitación para dos, cerca del centro, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
     ],
     faq: [
       { q: '¿Malinalco tiene aguas termales?', a: 'No. En Malinalco hay albercas y palapas con alberca, pero no aguas termales. Las reconocidas en el sur del Estado de México están en Ixtapan de la Sal y Tonatico, de unos 37 a 40 °C.' },
@@ -1827,7 +1997,7 @@ export const ARTICULOS = [
       { t: 'ul', items: [
         '<strong>14. Comprar artesanía local.</strong> Textiles, barro y piezas de autor en galerías y tiendas del centro.',
         '<strong>15. Conocer por qué es Pueblo Mágico.</strong> La historia que pocos cuentan, en <a href="/historias/malinalco-pueblo-magico-historia">por qué Malinalco es Pueblo Mágico</a>.',
-        '<strong>16. Coincidir con una fiesta o festival.</strong> El pueblo cobra otra vida: revisa el <a href="/historias/festival-cultural-malinalco">Festival Cultural</a>, el <a href="/historias/dia-de-muertos-malinalco">Día de Muertos</a> o las <a href="/historias/posadas-navidenas-malinalco">posadas de diciembre</a>.',
+        '<strong>16. Coincidir con una fiesta o festival.</strong> El pueblo cobra otra vida: revisa el <a href="/historias/calendario-fiestas-malinalco">calendario de fiestas</a>, el <a href="/historias/festival-cultural-malinalco">Festival Cultural</a>, el <a href="/historias/dia-de-muertos-malinalco">Día de Muertos</a> o las <a href="/historias/posadas-navidenas-malinalco">posadas de diciembre</a>.',
       ] },
       { t: 'h2', id: 'cerca', text: 'Escapadas cercanas (si te sobra un día)' },
       { t: 'ul', items: [

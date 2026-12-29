@@ -78,7 +78,10 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   Antes de octubre 2027: actualizar Día de Muertos (texto y `hasta`) y el "2026" del seoTitle de Posadas.
 - **Puente de febrero (`puente-febrero-malinalco`, dic 2026):** URL sin año; cada diciembre actualizar fechas, textos y `evento.hasta`. Sirve a parejas,
   familias y grupos, y lleva a canteraycalma.com (`utm_campaign=puente_febrero`). Clima: de noche Malinalco ≈ CDMX; lo más cálido es el día. La zona
-  arqueológica cierra los lunes. No decir que Cantera y Calma tiene alberca hasta que Schummi lo confirme (su web no la menciona).
+  arqueológica cierra los lunes. Precios "desde" válidos en el puente.
+- **Cantera y Calma NO tiene alberca** (confirmado por Schummi, 29-dic-2026; tampoco chimenea en su web): se quitó de todas las historias. No volver a ponerlo.
+- **Calendario de fiestas (`calendario-fiestas-malinalco`, dic 2026):** página viva, URL sin año. Comparte fechas con `CALENDARIO` de `fiestas.js`: cambiarlas juntas.
+  Santa Mónica, Santa María y carnaval siguen por confirmar. San Sebastián no lleva historia propia: se enlaza la de canteraycalma.com.
 - **Fotos del landing:** versiones ≤640 px en `public/img/landing/` con el MISMO nombre de archivo que la original
   (`fotoLanding()`). Al agregar una categoría con foto nueva, crea también su versión ahí (si falta, queda el color).
 

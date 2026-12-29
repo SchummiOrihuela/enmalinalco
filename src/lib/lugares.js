@@ -67,7 +67,7 @@ export const LUGARES = [
     tipo: 'Barrio',
     grupo: 'templos',
     lat: 18.95149, lng: -99.50084,
-    desc: 'Mira hacia la Parroquia del Divino Salvador: madre e hijo frente a frente. Fiesta el 27 de agosto.',
+    desc: 'Mira hacia la Parroquia del Divino Salvador: madre e hijo frente a frente. Su fecha de fiesta está por confirmar.',
     historia: 'barrios-de-malinalco',
   },
   {
@@ -76,7 +76,7 @@ export const LUGARES = [
     tipo: 'Barrio',
     grupo: 'templos',
     lat: 18.94769, lng: -99.49853,
-    desc: 'Su fachada tiene a cuatro heroínas bíblicas, una iconografía inusual. Fiesta el 15 de marzo.',
+    desc: 'Su fachada tiene a cuatro heroínas bíblicas, una iconografía inusual. Fiesta el 15 de marzo, por confirmar.',
     historia: 'barrios-de-malinalco',
   },
   {
@@ -140,8 +140,8 @@ export const LUGARES = [
     tipo: 'Templo',
     grupo: 'templos',
     lat: 18.94239, lng: -99.49853,
-    desc: 'Capilla al sur del pueblo, de camino a los criaderos de trucha.',
-    historia: null,
+    desc: 'Capilla al sur del pueblo, de camino a los criaderos de trucha. Fiesta el 10 de febrero.',
+    historia: 'fiesta-san-guillermo-malinalco',
   },
   {
     id: 'info',

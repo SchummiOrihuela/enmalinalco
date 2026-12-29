@@ -168,7 +168,7 @@ function Bloque({ b, slug }) {
             dangerouslySetInnerHTML={{
               __html:
                 b.html ||
-                'Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: casas y estancias boutique con alberca, atención personal y el mejor precio —sin comisiones de intermediarios.',
+                'Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: departamentos, casa completa y habitación para dos, atención personal y el mejor precio —sin comisiones de intermediarios.',
             }}
           />
           <TrackedLink
