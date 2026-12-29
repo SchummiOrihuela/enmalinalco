@@ -1,3 +1,6 @@
+import { hoyEnMalinalco } from './eventosLanding.js'
+import { eventoVigente } from './fiestas.js'
+
 // Fuente única de verdad del BLOG editorial ("Historias del pueblo").
 //
 // Cada artículo es contenido ESTÁTICO (vive en el repo, versionado en git):
@@ -35,16 +38,18 @@
 // - cuerpo[]        → bloques (ver renderer en historias/[slug]/page.js):
 //                     p | h2 | h3 | ul | callout | tabla | rest | ctaNegocio
 //                     (tabla: { cab:[…], filas:[[…]], nota } para datos comparables)
+// - evento          → (solo fiestas) fechas de la celebración; al pasar, la historia
+//                     sale sola de los listados. Ver lib/fiestas.js.
 // - faq[]           → preguntas (se muestran y alimentan el Schema FAQPage)
 // - relacionados[]  → slugs de otros artículos (enlaces internos "Sigue leyendo")
 
-// Orden de las secciones en el hub /historias.
+// Orden de las secciones en el hub /historias. Fiestas va al final (pedido de Schummi, 29-dic-2026).
 export const GRUPOS = [
   { id: 'gastronomia', nombre: 'Gastronomía', descripcion: 'Dónde y qué comer en Malinalco, sin filtros.' },
   { id: 'historia', nombre: 'Historia', descripcion: 'El pasado vivo del pueblo: conventos, barrios y por qué es Pueblo Mágico.' },
   { id: 'prehispanico', nombre: 'Mali Prehispánico', descripcion: 'El único templo monolítico de América y los guerreros que se forjaron aquí.' },
-  { id: 'fiestas', nombre: 'Fiestas y Festivales', descripcion: 'Día de Muertos, posadas, el Festival Cultural y las tradiciones que dan vida al pueblo todo el año.' },
   { id: 'finde', nombre: 'Tu Finde en Mali', descripcion: 'Itinerarios listos para aprovechar el pueblo al máximo.' },
+  { id: 'fiestas', nombre: 'Fiestas y Festivales', descripcion: 'Día de Muertos, posadas, el Festival Cultural y las tradiciones que dan vida al pueblo todo el año.' },
 ]
 
 // CTA reutilizables para dueños de negocio (muestran el beneficio de aparecer).
@@ -1077,6 +1082,7 @@ export const ARTICULOS = [
 
   {
     slug: 'trail-nocturno-malinalco',
+    evento: { hasta: '2026-12-19' },
     seoTitle: 'Trail Nocturno Malinalco 2026: 10K de montaña el 19 de diciembre',
     seoDescription: 'Trail Nocturno Malinalco 2026 (sáb 19 dic): carrera de montaña 10K con lámpara, El Sendero Oscuro de Malinalxóchitl. Horarios, equipo, cupo y registro.',
     categoria: 'Fiestas y Festivales',
@@ -1160,7 +1166,7 @@ export const ARTICULOS = [
 
   {
     slug: 'festival-cultural-malinalco',
-    oculto: true, // Evento pasado: oculto del listado, la página sigue viva.
+    evento: { hasta: '2026-10-18' }, // el texto es de 2026: para volver a listarla, actualizar texto y fecha
     seoTitle: 'Festival Cultural de Malinalco 2026: fechas y programa',
     seoDescription: 'Festival Cultural de Malinalco 2026 (16–18 oct): +50 actividades gratis en 11 sedes, programa día por día y consejos para vivirlo. Entrada libre.',
     categoria: 'Fiestas y Festivales',
@@ -1299,7 +1305,7 @@ export const ARTICULOS = [
   // ─────────────────────── TEMPORADA: DÍA DE MUERTOS ───────────────────────
   {
     slug: 'dia-de-muertos-malinalco',
-    oculto: true, // Evento pasado: oculto del listado, la página sigue viva.
+    evento: { hasta: '2026-11-02' }, // el texto es de 2026: para volver a listarla, actualizar texto y fecha
     seoTitle: 'Día de Muertos en Malinalco 2026: qué hacer y dónde',
     seoDescription: 'Día de Muertos en Malinalco 2026 (31 oct–2 nov): ofrendas, panteón, qué hacer, cuándo llegar y dónde hospedarte. Guía para vivirlo en el Pueblo Mágico.',
     categoria: 'Fiestas y Festivales',
@@ -1360,6 +1366,7 @@ export const ARTICULOS = [
   // ─────────────────────── TEMPORADA: POSADAS / NAVIDAD ───────────────────────
   {
     slug: 'posadas-navidenas-malinalco',
+    evento: { desde: '12-16', hasta: '12-24' }, // cada año
     seoTitle: 'Posadas en Malinalco 2026: Guía de Navidad y Diciembre',
     seoDescription: 'Posadas en Malinalco 2026 (16–24 dic): fechas, qué hacer, tradiciones, clima y dónde hospedarte. Vive la Navidad en el Pueblo Mágico del Edomex.',
     categoria: 'Fiestas y Festivales',
@@ -1417,6 +1424,7 @@ export const ARTICULOS = [
 
   {
     slug: 'virgen-guadalupe-malinalco',
+    evento: { desde: '12-11', hasta: '12-12' }, // cada año
     seoTitle: 'Virgen de Guadalupe en Malinalco: el 12 de diciembre',
     seoDescription: 'El 12 de diciembre Malinalco le canta las mañanitas a la Guadalupana: peregrinaciones, danzas de concheros, feria y pirotecnia. Guía local del arranque de diciembre.',
     categoria: 'Fiestas y Festivales',
@@ -1682,7 +1690,7 @@ export const ARTICULOS = [
       { t: 'ul', items: [
         '<strong>14. Comprar artesanía local.</strong> Textiles, barro y piezas de autor en galerías y tiendas del centro.',
         '<strong>15. Conocer por qué es Pueblo Mágico.</strong> La historia que pocos cuentan, en <a href="/historias/malinalco-pueblo-magico-historia">por qué Malinalco es Pueblo Mágico</a>.',
-        '<strong>16. Coincidir con una fiesta o festival.</strong> El pueblo cobra otra vida: revisa el <a href="/historias/festival-cultural-malinalco">Festival Cultural</a>, el <a href="/historias/dia-de-muertos-malinalco">Día de Muertos</a>, las <a href="/historias/posadas-navidenas-malinalco">posadas de diciembre</a> y el <a href="/historias/trail-nocturno-malinalco">Trail Nocturno del 19 de diciembre</a>.',
+        '<strong>16. Coincidir con una fiesta o festival.</strong> El pueblo cobra otra vida: revisa el <a href="/historias/festival-cultural-malinalco">Festival Cultural</a>, el <a href="/historias/dia-de-muertos-malinalco">Día de Muertos</a> o las <a href="/historias/posadas-navidenas-malinalco">posadas de diciembre</a>.',
       ] },
       { t: 'h2', id: 'cerca', text: 'Escapadas cercanas (si te sobra un día)' },
       { t: 'ul', items: [
@@ -2000,8 +2008,8 @@ export function getTodosLosSlugs() {
 }
 
 // Artículos de un grupo, en el orden en que aparecen en ARTICULOS.
-// Los marcados con `oculto: true` no se listan (p. ej. eventos que ya pasaron),
-// pero su página /historias/<slug> sigue viva para no romper enlaces ni SEO.
-export function getArticulosPorGrupo(grupoId) {
-  return ARTICULOS.filter((a) => a.grupo === grupoId && !a.oculto)
+// Las fiestas que ya pasaron no se listan, pero su página /historias/<slug>
+// sigue viva para no romper enlaces ni SEO.
+export function getArticulosPorGrupo(grupoId, hoy = hoyEnMalinalco()) {
+  return ARTICULOS.filter((a) => a.grupo === grupoId && eventoVigente(a.evento, hoy))
 }
