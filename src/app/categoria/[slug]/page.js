@@ -10,6 +10,7 @@ import OpenBadge from '@/app/components/OpenBadge'
 import TrackedLink from '@/app/components/TrackedLink'
 import { estadoHorario } from '@/lib/hours'
 import { ARTICULOS } from '@/lib/articulos'
+import { eventoVigente } from '@/lib/fiestas'
 
 // Siempre renderizar en el servidor con datos frescos (sin caché estática).
 // Evita que fotos/negocios recién publicados aparezcan solo en unos dispositivos.
@@ -225,7 +226,7 @@ export default async function CategoriaPage({ params }) {
       {businesses.length === 0 && (() => {
         // Categoría vacía: nunca un callejón sin salida. Al turista le damos
         // las historias del tema; al dueño, la invitación a ser el primero.
-        const guias = ARTICULOS.filter((a) => a.categoriaDirSlug === slug).slice(0, 3)
+        const guias = ARTICULOS.filter((a) => a.categoriaDirSlug === slug && eventoVigente(a.evento)).slice(0, 3)
         return (
           <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
             {guias.length > 0 && (

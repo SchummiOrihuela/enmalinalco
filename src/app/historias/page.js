@@ -4,10 +4,13 @@ import BackToTop from '@/app/components/BackToTop'
 import SubscribeForm from '@/app/components/SubscribeForm'
 import ScrollSpy from './ScrollSpy'
 import { GRUPOS, getArticulosPorGrupo } from '@/lib/articulos'
+import { proximasFiestas } from '@/lib/fiestas'
 
 const SITE_URL = 'https://enmalinalco.com'
 
 export const dynamic = 'force-static'
+// Se rehace sola cada hora: así salen las fiestas que ya pasaron sin volver a publicar.
+export const revalidate = 3600
 
 export const metadata = {
   title: 'Historias del pueblo — Guía de Malinalco | En Malinalco',
@@ -23,6 +26,28 @@ export const metadata = {
     description:
       'Rutas, gastronomía, historia y los secretos que hacen único a Malinalco.',
   },
+}
+
+// Sin fiestas vigentes: en vez de una sección vacía, lo que sigue en el calendario del pueblo.
+function Proximamente({ g }) {
+  return (
+    <section id={g.id} className="hx-sec">
+      <h2 className="hx-sec-h">{g.nombre} <span className="hx-sec-n">Próximamente</span></h2>
+      <p className="hx-sec-p">Estamos preparando las próximas historias. Mientras tanto, esto es lo que sigue en el pueblo:</p>
+      <hr className="hx-sec-hr" />
+      <ul className="hx-prox">
+        {proximasFiestas(3).map((f) => (
+          <li key={f.nombre}>
+            <Link href={`/historias/${f.slug}`} className="hx-prox-a">
+              <span className="hx-prox-f">{f.fecha}</span>
+              <span className="hx-prox-n">{f.nombre}</span>
+              <span className="hx-prox-d">{f.detalle}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 export default function HistoriasIndex() {
@@ -65,6 +90,12 @@ export default function HistoriasIndex() {
         .hx-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;font-weight:600;color:#2A2016;line-height:1.2;margin:8px 0 10px}
         .hx-exc{font-size:14.5px;line-height:1.55;color:#4A4034;margin:0 0 16px}
         .hx-foot{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#8A6D2F;font-weight:600}
+        .hx-prox{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+        .hx-prox-a{display:flex;flex-direction:column;gap:4px;height:100%;padding:20px 22px;border-radius:18px;text-decoration:none;background:rgba(242,237,227,.05);border:1px solid rgba(220,178,74,.3);transition:border-color .2s ease,background .2s ease}
+        .hx-prox-a:hover{background:rgba(220,178,74,.1);border-color:rgba(220,178,74,.6)}
+        .hx-prox-f{color:#EBC66A;font-size:13px;font-weight:700}
+        .hx-prox-n{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:600;color:#F6F0E0;line-height:1.2}
+        .hx-prox-d{font-size:14.5px;line-height:1.5;color:rgba(242,237,227,.72)}
         .hx-read{display:inline-flex;align-items:center;gap:5px;color:#B0863A}
       `}</style>
 
@@ -81,11 +112,11 @@ export default function HistoriasIndex() {
             </Link>
             {GRUPOS.map((g) => {
               const n = getArticulosPorGrupo(g.id).length
-              if (n === 0) return null
+              if (n === 0 && g.id !== 'fiestas') return null
               return (
                 <a key={g.id} href={`#${g.id}`} className="hx-chip">
                   {g.nombre}
-                  <span className="hx-chip-n">{n}</span>
+                  <span className="hx-chip-n">{n || 'Pronto'}</span>
                 </a>
               )
             })}
@@ -94,7 +125,7 @@ export default function HistoriasIndex() {
 
         {GRUPOS.map((g) => {
           const arts = getArticulosPorGrupo(g.id)
-          if (arts.length === 0) return null
+          if (arts.length === 0) return g.id === 'fiestas' ? <Proximamente key={g.id} g={g} /> : null
           return (
             <section key={g.id} id={g.id} className="hx-sec">
               <h2 className="hx-sec-h">{g.nombre} <span className="hx-sec-n">{arts.length} {arts.length === 1 ? 'artículo' : 'artículos'}</span></h2>

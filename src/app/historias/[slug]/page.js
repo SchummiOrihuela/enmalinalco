@@ -6,12 +6,16 @@ import TrackedLink from '@/app/components/TrackedLink'
 import DestacadosCategoria from './DestacadosCategoria'
 import { getArticulo, getTodosLosSlugs, ARTICULO_POR_SLUG } from '@/lib/articulos'
 import { CATEGORIA_POR_SLUG } from '@/lib/categorias'
+import { hoyEnMalinalco } from '@/lib/eventosLanding'
+import { eventoVigente } from '@/lib/fiestas'
 import { ORG_ID, AUTOR_ID, autorLd } from '@/lib/entidad'
 
 const SITE_URL = 'https://enmalinalco.com'
 
 // Contenido estático: pre-generamos una página por artículo en el build.
 export const dynamic = 'force-static'
+// Se rehace una vez al día para que "Sigue leyendo" no recomiende fiestas que ya pasaron.
+export const revalidate = 86400
 
 export function generateStaticParams() {
   return getTodosLosSlugs().map((slug) => ({ slug }))
@@ -198,7 +202,7 @@ export default async function HistoriaPage({ params }) {
   // y mantienen al visitante dentro del sitio.
   const relacionados = (a.relacionados || [])
     .map((s) => ARTICULO_POR_SLUG[s])
-    .filter(Boolean)
+    .filter((r) => r && eventoVigente(r.evento, hoyEnMalinalco()))
 
   // ── Datos estructurados (Schema.org) ──────────────────────────────
   // Article: para rich results y para que la IA entienda y cite la historia.

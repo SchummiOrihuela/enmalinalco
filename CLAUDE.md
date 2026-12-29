@@ -72,6 +72,10 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   (`.gj-mas` oculto; completo en `#m-jaguar`).
 - **Eventos que se quitan solos (dic 2026):** `src/lib/eventosLanding.js`. Todo evento del landing va en `espacioEvento({hasta,
   evento, fijo})`: pasado `hasta` (hora de México) se muestra la tarjeta fija. Nunca pegar un evento suelto en el MARKUP.
+- **Fiestas de `/historias` con fecha (29-dic-2026, pedido de Schummi):** campo `evento` en `articulos.js`, reglas en `src/lib/fiestas.js` (sustituye a
+  `oculto`). Pasada la fecha la historia sale sola de listados, "Sigue leyendo", categorías y newsletter; su URL sigue viva. `{desde,hasta}` en MM-DD = anual,
+  vuelve 60 días antes; `{hasta}` completo = una vez. Fiestas va al final del hub; sin fiestas vigentes sale "Próximamente" con las 3 fechas que siguen.
+  Antes de octubre 2027: actualizar Día de Muertos (texto y `hasta`) y el "2026" del seoTitle de Posadas.
 - **Fotos del landing:** versiones ≤640 px en `public/img/landing/` con el MISMO nombre de archivo que la original
   (`fotoLanding()`). Al agregar una categoría con foto nueva, crea también su versión ahí (si falta, queda el color).
 
