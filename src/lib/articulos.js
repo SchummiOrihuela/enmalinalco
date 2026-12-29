@@ -877,7 +877,7 @@ export const ARTICULOS = [
       { t: 'ul', items: [
         '<strong>9:00 am · Actividad + desayuno:</strong> Criadero de Truchas — pesca la tuya y te la preparan. A 2.4 km del centro, con albercas.',
         '<strong>11:00 am · Opcional:</strong> Museo Vivo Los Bichos — reptiles e insectos, ideal en familia.',
-        '<strong>12:30 pm · Opcional:</strong> Santuario del Sr. de Chalma, a 15 minutos.',
+        '<strong>12:30 pm · Opcional:</strong> Santuario del Sr. de Chalma, a unos 25 minutos (11 km).',
         '<strong>3:00 pm · Bienestar:</strong> Centro Holístico Ollinyotl — spa y temazcal (reserva con anticipación). Más opciones en <a href="/categoria/belleza-y-bienestar">Belleza y Bienestar</a>.',
         '<strong>7:30 pm · Cena de cierre:</strong> Maíz Criollo — menú degustación de 3 tiempos (~$250–$300/persona, reservar). Más opciones en los <a href="/historias/10-restaurantes-malinalco">10 restaurantes en Malinalco</a>.',
       ] },
@@ -1119,7 +1119,7 @@ export const ARTICULOS = [
     imagen: '/img/articulos/3-dias-malinalco.webp',
     imagenAlt: 'Paisaje de Malinalco y su cañón',
     cuerpo: [
-      { t: 'p', html: 'Tres días permiten ver Malinalco sin correr y sumar una joya cercana: el Santuario del Señor de Chalma, a 15 minutos. Este es el itinerario para aprovecharlos. ¿Dónde quedarte? Compara en <a href="/categoria/hospedaje">Hospedaje</a>.' },
+      { t: 'p', html: 'Tres días permiten ver Malinalco sin correr y sumar una joya cercana: el Santuario del Señor de Chalma, a unos 25 minutos. Este es el itinerario para aprovecharlos. ¿Dónde quedarte? Compara en <a href="/categoria/hospedaje">Hospedaje</a>.' },
       { t: 'callout', titulo: 'Datos rápidos', items: [
         'Desde CDMX: unos 99 km · 2 a 2.5 h, con casetas. Mira <a href="/historias/como-llegar-malinalco">cómo llegar</a>.',
         'Presupuesto: $2,500–$3,500 por persona (hospedaje, comidas, actividades).',
@@ -1144,7 +1144,7 @@ export const ARTICULOS = [
       ] },
       { t: 'h2', id: 'dia-3', text: 'Día 3 — Chalma y regreso' },
       { t: 'ul', items: [
-        '<strong>8:00 am · Santuario del Señor de Chalma:</strong> a 15 minutos; ve antes de las 9 am para una experiencia distinta. Paisaje de cañón y río.',
+        '<strong>8:00 am · Santuario del Señor de Chalma:</strong> a unos 25 minutos (11 km); ve antes de las 9 am para una experiencia distinta. Paisaje de cañón y río.',
         '<strong>11:00 am · Ollinyotl (opcional):</strong> masaje o terapias; reserva con anticipación.',
         '<strong>1:30 pm · Comida:</strong> Las Palomas, trucha y mezcal de despedida.',
         '<strong>4:00 pm:</strong> regreso a CDMX o Toluca (salir entre 4 y 5 pm evita tráfico).',
@@ -1153,7 +1153,7 @@ export const ARTICULOS = [
     ],
     faq: [
       { q: '¿Qué ver en Malinalco en 3 días?', a: 'Zona arqueológica, Mezcal La Cascada, criadero de truchas, Museo Dr. Luis Mario Schneider, Mercado Artesanal y el Santuario de Chalma. Tres días permiten verlo todo sin prisa.' },
-      { q: '¿Qué tan lejos está Chalma de Malinalco?', a: 'A solo 15 minutos en auto. Es una excursión de medio día; conviene ir entre semana o muy temprano el lunes para evitar multitudes de peregrinos.' },
+      { q: '¿Qué tan lejos está Chalma de Malinalco?', a: 'A unos 11 km: cerca de 25 minutos en auto, más en días de peregrinación. Es una excursión de medio día; conviene ir entre semana o muy temprano el lunes para evitar multitudes de peregrinos.' },
       { q: '¿Cuál es la mejor época para visitar?', a: 'Es destino de todo el año. De noviembre a marzo hay clima seco y fresco, ideal para la zona arqueológica; de abril a octubre la vegetación es exuberante pero con lluvias por la tarde.' },
       { q: '¿Hay estacionamiento?', a: 'Sí, estacionamiento accesible en el centro. En fin de semana conviene llegar antes de las 10 am. Las calles estrechas hacen preferible estacionar y caminar.' },
       { q: '¿Se puede hacer sin auto?', a: 'Es posible pero incómodo: hay autobuses desde Toluca, pero para una excursión a Chalma y moverse con comodidad, el auto es lo más práctico.' },
@@ -1170,6 +1170,8 @@ export const ARTICULOS = [
       'Cuatro destinos, cinco días, un solo circuito por el sur del Estado de México. Sin repetir carretera.',
     excerpt:
       'Ruta de 5 días por el sur del Estado de México con base en Malinalco: Chalma, Tenancingo y Valle de Bravo. Itinerario día por día, costos y tips prácticos.',
+    fechaActualizadoISO: '2026-12-29',
+    fechaActualizadoDisplay: '29 de diciembre de 2026',
     fechaISO: '2026-06-17',
     fechaDisplay: '17 de junio de 2026',
     autor: 'Equipo En Malinalco',
@@ -1198,7 +1200,7 @@ export const ARTICULOS = [
       ] },
       { t: 'h2', id: 'dia-3', text: 'Día 3 — Chalma + traslado a Tenancingo' },
       { t: 'ul', items: [
-        'Santuario del Señor de Chalma antes de las 9 am (15 min desde Malinalco).',
+        'Santuario del Señor de Chalma antes de las 9 am (unos 25 min desde Malinalco).',
         'Almuerzo de despedida en Las Palomas (trucha y mezcal).',
         'Traslado a Tenancingo (~25 min): rebozos, flores y el Convento del Carmen.',
       ] },
@@ -1664,7 +1666,7 @@ export const ARTICULOS = [
       ] },
       { t: 'h2', id: 'cuando-llegar', text: 'Cuándo llegar y cómo moverte' },
       { t: 'p', html: 'La noche más intensa es la del <strong>1 al 2 de noviembre</strong>. Si puedes, llega desde el 31 de octubre o el 1 por la mañana: el pueblo se llena y el estacionamiento del centro se satura. Lo mejor es dejar el coche en el hospedaje y moverte a pie —casi todo está a distancia caminable— y llevar una chamarra ligera para la noche.' },
-      { t: 'p', html: '¿Te quedas un día más? A 30 minutos está el santuario más visitado de la región: mira nuestra <a href="/historias/chalma-desde-malinalco">guía para visitar Chalma desde Malinalco</a> (el ahuehuete, el santuario y cuándo ir sin multitudes).' },
+      { t: 'p', html: '¿Te quedas un día más? A unos 25 minutos está el santuario más visitado de la región: mira nuestra <a href="/historias/chalma-desde-malinalco">guía para visitar Chalma desde Malinalco</a> (el ahuehuete, el santuario y cuándo ir sin multitudes).' },
       { t: 'h2', id: 'respeto', text: 'Vívelo con respeto' },
       { t: 'p', html: 'El Día de Muertos no es un disfraz ni un espectáculo: es una tradición viva. En el panteón, baja la voz, no uses flash sin permiso y no te subas ni te apoyes en las tumbas. Pregunta antes de fotografiar a las personas. Esa es la diferencia entre ser un visitante y ser un buen visitante.' },
       CTA_EXPERIENCIA,
@@ -1943,7 +1945,7 @@ export const ARTICULOS = [
         'Si manejas de noche, extrema la precaución en la bajada final: curvas, niebla ocasional y poco alumbrado.',
         'Lleva algo de efectivo para casetas, estacionamiento y lugares que no toman tarjeta.',
         'Ya en el pueblo, planea tu ruta con nuestra <a href="/historias/que-hacer-malinalco">guía de qué hacer en Malinalco</a>.',
-        'Si tienes medio día libre, el <a href="/historias/chalma-desde-malinalco">santuario de Chalma</a> queda a 30 minutos: combina los dos en el mismo viaje.',
+        'Si tienes medio día libre, el <a href="/historias/chalma-desde-malinalco">santuario de Chalma</a> queda a unos 25 minutos: combina los dos en el mismo viaje.',
       ] },
       { t: 'p', html: '¿Vienes en diciembre? Vale doble el viaje: el pueblo se enciende con las <a href="/historias/posadas-navidenas-malinalco">posadas y la Navidad</a> (16–24 de diciembre). Son fechas que se llenan: reserva tu hospedaje con anticipación.' },
       { t: 'p', html: '¿Ya sabes cómo llegar? Lo siguiente es decidir dónde dormir y qué hacer. Empieza por la <a href="/historias/48-horas-malinalco">guía de 48 horas</a> o explora todo el <a href="/directorio">directorio del pueblo</a>.' },
@@ -2048,9 +2050,9 @@ export const ARTICULOS = [
     excerpt:
       'Guía para visitar Chalma desde Malinalco: la historia del Señor de Chalma, el ahuehuete y su manantial, cómo llegar, cuándo ir y qué esperar. Con tips de local.',
     resumen:
-      'Chalma es el pueblo del municipio de Malinalco famoso por su santuario, el del Señor de Chalma, uno de los más visitados de México. Está a unos 11 km del centro de Malinalco: 20 a 30 minutos en coche. El santuario abre todos los días de 6:00 a 21:00. La tradición es parar antes en el ahuehuete, ponerse una corona de flores y bailar. Ve entre semana: en Cuaresma, Semana Santa y Pentecostés se desborda.',
-    fechaActualizadoISO: '2026-12-22',
-    fechaActualizadoDisplay: '22 de diciembre de 2026',
+      'Chalma es el pueblo del municipio de Malinalco famoso por su santuario, el del Señor de Chalma, uno de los más visitados de México. Está a unos 11 km del centro de Malinalco: cerca de 25 minutos en coche, más en días de peregrinación. El santuario abre todos los días de 6:00 a 21:00. La tradición es parar antes en el ahuehuete, ponerse una corona de flores y bailar. Ve entre semana: en Cuaresma, Semana Santa y Pentecostés se desborda.',
+    fechaActualizadoISO: '2026-12-29',
+    fechaActualizadoDisplay: '29 de diciembre de 2026',
     fechaISO: '2026-10-16',
     fechaDisplay: '16 de octubre de 2026',
     autor: 'Equipo En Malinalco',
@@ -2076,9 +2078,9 @@ export const ARTICULOS = [
       { t: 'h2', id: 'ahuehuete', text: 'El ahuehuete y el manantial' },
       { t: 'p', html: 'Antes de llegar al santuario, muchos peregrinos se detienen en el <strong>ahuehuete de Chalma</strong>, un árbol monumental junto a un manantial de agua cristalina. La costumbre es lavarse los pies o la cabeza en el agua y, en el caso de los primerizos, bailar y colgar una corona de flores. Es uno de los rincones más fotografiados y una parada obligada en el camino.' },
       { t: 'h2', id: 'como-llegar', text: 'Cómo llegar a Chalma desde Malinalco' },
-      { t: 'p', html: 'Son unos <strong>11 km: de 20 a 30 minutos</strong> en coche por carretera de montaña. También hay transporte local (combis y autobuses) que conecta Malinalco con Chalma a lo largo del día. Si vienes desde fuera, puedes combinar ambos destinos en un mismo viaje: revisa las rutas en <a href="/historias/como-llegar-malinalco">cómo llegar a Malinalco</a>.' },
+      { t: 'p', html: 'Son unos <strong>11 km: cerca de 25 minutos</strong> en coche por carretera de montaña. Con tráfico o en días de peregrinación toma más. También hay transporte local (combis y autobuses) que conecta Malinalco con Chalma a lo largo del día. Si vienes desde fuera, puedes combinar ambos destinos en un mismo viaje: revisa las rutas en <a href="/historias/como-llegar-malinalco">cómo llegar a Malinalco</a>.' },
       { t: 'callout', titulo: 'Datos clave', items: [
-        '<strong>Distancia:</strong> ~11 km, 20–30 minutos en coche desde Malinalco.',
+        '<strong>Distancia:</strong> ~11 km, unos 25 minutos en coche desde Malinalco (más en días de peregrinación).',
         '<strong>Horario del santuario:</strong> todos los días, de 6:00 a 21:00.',
         '<strong>Qué ver:</strong> el santuario del Señor de Chalma, el ahuehuete y su manantial, el mercado de peregrinos.',
         '<strong>Mejor momento:</strong> entre semana o temprano, para evitar las grandes peregrinaciones.',
@@ -2100,7 +2102,7 @@ export const ARTICULOS = [
     faq: [
       { q: '¿Cuál es el pueblo famoso por su santuario en Malinalco?', a: 'Chalma. Pertenece al municipio de Malinalco, en el Estado de México, y es famoso por el santuario del Señor de Chalma, uno de los centros de peregrinación más importantes del país.' },
       { q: '¿A qué hora abre el santuario de Chalma?', a: 'Todos los días de 6:00 a 21:00, según México Desconocido. En fechas de peregrinación puede haber cambios.' },
-      { q: '¿A qué distancia está Chalma de Malinalco?', a: 'A unos 11 km: de 20 a 30 minutos en coche por carretera de montaña. También hay transporte local (combis y autobuses) que conecta ambos pueblos a lo largo del día, por lo que es la escapada cercana más fácil desde Malinalco.' },
+      { q: '¿A qué distancia está Chalma de Malinalco?', a: 'A unos 11 km: cerca de 25 minutos en coche por carretera de montaña, y más en días de peregrinación. También hay transporte local (combis y autobuses) que conecta ambos pueblos a lo largo del día, por lo que es la escapada cercana más fácil desde Malinalco.' },
       { q: '¿Qué se visita en Chalma?', a: 'El santuario del Señor de Chalma, uno de los centros de peregrinación más importantes de México, y el famoso ahuehuete junto a su manantial, donde los peregrinos se lavan y cuelgan coronas de flores. Alrededor hay mercado de peregrinos y albercas.' },
       { q: '¿Cuándo es mejor visitar Chalma?', a: 'Para recorrerlo con calma, entre semana o muy temprano un fin de semana normal. Evita las grandes peregrinaciones (primer viernes de Cuaresma, Semana Santa, Pentecostés y las fiestas de enero y septiembre), cuando llegan multitudes.' },
       { q: '¿Se puede visitar Chalma y Malinalco el mismo día?', a: 'Sí. Al estar a media hora, muchos visitantes combinan ambos: la mañana en la zona arqueológica y el convento de Malinalco, y la tarde en Chalma, o al revés. Da para un día intenso o un fin de semana relajado.' },
