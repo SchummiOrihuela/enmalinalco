@@ -68,8 +68,8 @@ const CTA_NEGOCIO = {
 }
 const CTA_BALNEARIO = {
   t: 'ctaNegocio',
-  titulo: '¿Tienes un balneario o alberca en Malinalco?',
-  html: 'Esta guía es lo primero que lee quien busca “balnearios en Malinalco” antes de decidir a dónde ir con su familia. Si tu balneario está en En Malinalco, apareces con fotos, ubicación y horarios justo en ese momento —y los planes superiores salen en los primeros lugares de la categoría, con insignia “Recomendado”. Registra tu balneario gratis y empieza a recibir visitantes.',
+  titulo: '¿Tienes alberca o palapas en Malinalco?',
+  html: 'Esta guía es lo primero que lee quien busca albercas o “balnearios en Malinalco” antes de decidir a dónde ir con su familia. Si tu negocio está en En Malinalco, apareces con fotos, ubicación y horarios justo en ese momento —y los planes superiores salen en los primeros lugares de la categoría, con insignia “Recomendado”. Registra tu negocio gratis y empieza a recibir visitantes.',
 }
 
 // CTA de RESERVA DIRECTA dirigido al VIAJERO (no al dueño de negocio): lo lleva
@@ -1479,23 +1479,23 @@ export const ARTICULOS = [
     relacionados: ['posadas-navidenas-malinalco', 'trail-nocturno-malinalco', 'dia-de-muertos-malinalco'],
   },
 
-  // ─────────────────────────────── BALNEARIOS ───────────────────────────────
+  // ─────────────────────────────── ALBERCAS Y PALAPAS (el slug sigue siendo balnearios-malinalco) ───────────────────────────────
   {
     slug: 'balnearios-malinalco',
-    seoTitle: 'Balnearios en Malinalco: 5 opciones con alberca y palapas',
-    seoDescription: '5 balnearios con alberca en Malinalco para un día en familia: cómo elegir, qué preguntar del costo, mejor temporada y si hay aguas termales. Guía local 2026.',
+    seoTitle: 'Albercas, palapas y balnearios en Malinalco: 5 opciones',
+    seoDescription: '5 opciones de albercas y palapas en Malinalco para un día en familia: cómo elegir, qué preguntar del costo, mejor temporada y si hay aguas termales. Guía local 2026.',
     categoria: 'Tu Finde en Mali',
     categoriaDirSlug: 'balnearios',
     grupo: 'finde',
-    titulo: 'Balnearios y albercas en Malinalco: dónde refrescarte',
+    titulo: 'Albercas y palapas en Malinalco: dónde refrescarte',
     subtitulo:
-      'El clima templado-cálido del pueblo pide agua casi todo el año. Buenas noticias: sí hay dónde. Esta es la guía rápida de balnearios y albercas para un día en familia.',
+      'El clima templado-cálido del pueblo pide agua casi todo el año. Buenas noticias: sí hay dónde. Esta es la guía rápida de albercas y palapas para un día en familia.',
     excerpt:
-      'Sí, hay balnearios y albercas en Malinalco para un día de agua en familia. Estas son las opciones más conocidas, qué llevar y cómo elegir. Guía rápida del Pueblo Mágico.',
+      'Sí, hay albercas y palapas en Malinalco para un día de agua en familia. Estas son las opciones más conocidas, qué llevar y cómo elegir. Guía rápida del Pueblo Mágico.',
     resumen:
-      'Sí, en Malinalco y sus alrededores hay varios balnearios y albercas: Cocos Rumberos, Balneario El Molino, AcuaPark La Virgen, Los Tulipanes y Los Cocodrilos, más opciones de camino a Chalma. Son albercas y palapas con alberca, no aguas termales: para eso hay que ir a Ixtapan de la Sal o Tonatico. La mejor temporada es de marzo a mayo.',
-    fechaActualizadoISO: '2026-12-22',
-    fechaActualizadoDisplay: '22 de diciembre de 2026',
+      'Sí, en Malinalco y sus alrededores hay albercas y palapas para pasar el día: Cocos Rumberos, Balneario El Molino, AcuaPark La Virgen, Los Tulipanes y Los Cocodrilos, más opciones de camino a Chalma. Mucha gente los busca como “balnearios”. No son aguas termales: para eso hay que ir a Ixtapan de la Sal o Tonatico. La mejor temporada es de marzo a mayo.',
+    fechaActualizadoISO: '2026-12-28',
+    fechaActualizadoDisplay: '28 de diciembre de 2026',
     fechaISO: '2026-10-14',
     fechaDisplay: '14 de octubre de 2026',
     autor: 'Equipo En Malinalco',
@@ -1503,18 +1503,18 @@ export const ARTICULOS = [
     imagen: '/img/categorias/balnearios.webp',
     imagenAlt: 'Alberca al aire libre rodeada de vegetación en Malinalco',
     cuerpo: [
-      { t: 'p', html: 'La respuesta corta: <strong>sí, en Malinalco y sus alrededores hay varios balnearios y albercas</strong> para pasar el día. Con su clima templado-cálido, un chapuzón se disfruta buena parte del año, y es uno de los planes favoritos para ir en familia o con amigos. No vamos a complicarte: aquí tienes las opciones más conocidas para que elijas y confirmes antes de ir.' },
-      { t: 'p', html: 'Si quieres ver la lista completa y actualizada, está en la categoría <a href="/categoria/balnearios">Balnearios del directorio</a>.' },
+      { t: 'p', html: 'La respuesta corta: <strong>sí, en Malinalco y sus alrededores hay albercas y palapas</strong> para pasar el día. Quizá las buscaste como “balnearios en Malinalco”: balnearios grandes casi no hay, lo de aquí es más de alberca, sombra y convivencia. Con su clima templado-cálido, un chapuzón se disfruta buena parte del año, y es uno de los planes favoritos para ir en familia o con amigos. No vamos a complicarte: aquí tienes las opciones más conocidas para que elijas y confirmes antes de ir.' },
+      { t: 'p', html: 'Si quieres ver la lista completa y actualizada, está en la categoría <a href="/categoria/balnearios">Albercas y Palapas del directorio</a>.' },
       { t: 'h2', id: 'opciones', text: 'Algunas opciones en Malinalco' },
       { t: 'ul', items: [
-        '<strong>Cocos Rumberos</strong> — balneario con albercas y ambiente para pasar el día; una de las opciones que más suena entre visitantes.',
+        '<strong>Cocos Rumberos</strong> — albercas y ambiente para pasar el día; una de las opciones que más suena entre visitantes.',
         '<strong>Balneario El Molino</strong> — rumbo a Las Truchas; albercas, áreas verdes y espacio para familias.',
         '<strong>AcuaPark La Virgen</strong> — parque acuático con albercas, palapas y jardines, pensado para ir con niños.',
         '<strong>Balneario Los Tulipanes</strong> — opción tradicional con albercas y espacio para pasar el día.',
         '<strong>Balneario Los Cocodrilos</strong> — otra alternativa conocida para refrescarte sin salir de la zona.',
       ] },
-      { t: 'p', html: 'Y muy cerca, rumbo a <strong>Chalma</strong>, hay más balnearios (como Las Guitarras) si quieres combinar tu visita con el santuario. Las opciones cambian de temporada, así que vale la pena confirmar cuáles están abiertas.' },
-      { t: 'p', html: '¿Falta tu balneario favorito en esta guía? Si eres dueño o lo conoces, <a href="/#negocios">invítalo a registrarse en En Malinalco</a>: así aparece con su ficha, fotos y horarios cuando la gente busca dónde refrescarse.' },
+      { t: 'p', html: 'Y muy cerca, rumbo a <strong>Chalma</strong>, hay más opciones (como el balneario Las Guitarras) si quieres combinar tu visita con el santuario. La oferta cambia de temporada, así que vale la pena confirmar cuáles están abiertas.' },
+      { t: 'p', html: '¿Falta tu alberca favorita en esta guía? Si es tuya o conoces al dueño, <a href="/#negocios">el registro en En Malinalco</a> está abierto: así aparece con su ficha, fotos y horarios cuando la gente busca dónde refrescarse.' },
       CTA_BALNEARIO,
       { t: 'callout', titulo: 'Antes de ir', items: [
         'Confirma horarios y costos por teléfono o redes: cambian por temporada.',
@@ -1524,9 +1524,9 @@ export const ARTICULOS = [
         'Si vas con niños, revisa que haya alberca poco profunda o chapoteadero.',
       ] },
       { t: 'h2', id: 'aguas-termales', text: '¿Hay aguas termales en Malinalco?' },
-      { t: 'p', html: '<strong>No, dentro de Malinalco no hay aguas termales.</strong> Lo que hay son albercas, palapas con alberca y varios balnearios. En internet verás algunos anunciados como “termales”: no te confíes, y si buscas agua templada, pregunta la temperatura antes de pagar.' },
+      { t: 'p', html: '<strong>No, dentro de Malinalco no hay aguas termales.</strong> Lo que hay son albercas y palapas con alberca. En internet verás algunas anunciadas como “termales”: no te confíes, y si buscas agua templada, pregunta la temperatura antes de pagar.' },
       { t: 'p', html: 'Las aguas termales reconocidas del sur del Estado de México están en <strong>Ixtapan de la Sal</strong> y <strong>Tonatico</strong>, con albercas de alrededor de 37 a 40 °C. Se pueden combinar con Malinalco en un viaje de dos o tres días.' },
-      { t: 'h2', id: 'precios', text: 'Cuánto cuesta un día de balneario' },
+      { t: 'h2', id: 'precios', text: 'Cuánto cuesta un día de alberca' },
       { t: 'p', html: 'No hay una tarifa única, y los precios que circulan en internet suelen estar viejos. Más que la entrada, lo que mueve la cuenta son los extras. Pregunta por estos cinco antes de elegir:' },
       { t: 'ul', items: [
         '<strong>Entrada:</strong> si cobran distinto a niños y adultos, y desde qué edad.',
@@ -1543,11 +1543,11 @@ export const ARTICULOS = [
       ctaReserva('balnearios', { titulo: '¿Prefieres tu propia alberca, sin multitudes?', html: 'Reserva directo con el anfitrión en <strong>Cantera y Calma</strong>: casas y estancias boutique con alberca para disfrutar el agua a tu ritmo, atención personal y el mejor precio —sin comisiones de intermediarios.' }),
     ],
     faq: [
-      { q: '¿Malinalco tiene aguas termales?', a: 'No. En Malinalco hay albercas, palapas con alberca y varios balnearios, pero no aguas termales. Las reconocidas en el sur del Estado de México están en Ixtapan de la Sal y Tonatico, de unos 37 a 40 °C.' },
-      { q: '¿Hay balnearios en Malinalco?', a: 'Sí. Malinalco y sus alrededores tienen varios balnearios y albercas para pasar el día, como Cocos Rumberos, El Molino, AcuaPark La Virgen, Los Tulipanes y Los Cocodrilos, además de más opciones rumbo a Chalma. Puedes ver la lista en la categoría Balnearios del directorio.' },
-      { q: '¿Cuánto cuesta entrar a un balneario en Malinalco?', a: 'El costo varía según el balneario y la temporada, y suele ser accesible por persona, con tarifas distintas para adultos y niños. Como los precios cambian, conviene confirmar por teléfono o redes sociales antes de ir y llevar efectivo.' },
-      { q: '¿Hay albercas para niños?', a: 'Sí. Varios balnearios cuentan con albercas poco profundas o chapoteaderos y áreas verdes pensadas para familias. Revisa cuál tiene zona para niños antes de elegir.' },
-      { q: '¿Están abiertos entre semana?', a: 'Algunos abren toda la semana y otros solo fines de semana y periodos vacacionales, y los horarios cambian por temporada. Lo mejor es confirmar directamente con el balneario el día que planeas ir.' },
+      { q: '¿Malinalco tiene aguas termales?', a: 'No. En Malinalco hay albercas y palapas con alberca, pero no aguas termales. Las reconocidas en el sur del Estado de México están en Ixtapan de la Sal y Tonatico, de unos 37 a 40 °C.' },
+      { q: '¿Hay balnearios en Malinalco?', a: 'Balnearios grandes casi no hay: lo que encuentras en Malinalco y sus alrededores son albercas y palapas para pasar el día, como Cocos Rumberos, El Molino, AcuaPark La Virgen, Los Tulipanes y Los Cocodrilos, además de más opciones rumbo a Chalma. Puedes ver la lista en la categoría Albercas y Palapas del directorio.' },
+      { q: '¿Cuánto cuesta entrar a una alberca o balneario en Malinalco?', a: 'El costo varía según el lugar y la temporada, y suele ser accesible por persona, con tarifas distintas para adultos y niños. Como los precios cambian, conviene confirmar por teléfono o redes sociales antes de ir y llevar efectivo.' },
+      { q: '¿Hay albercas para niños?', a: 'Sí. Varios lugares cuentan con albercas poco profundas o chapoteaderos y áreas verdes pensadas para familias. Revisa cuál tiene zona para niños antes de elegir.' },
+      { q: '¿Están abiertos entre semana?', a: 'Algunos abren toda la semana y otros solo fines de semana y periodos vacacionales, y los horarios cambian por temporada. Lo mejor es confirmar directamente con el lugar el día que planeas ir.' },
       { q: '¿Puedo hospedarme en una casa con alberca en Malinalco?', a: 'Sí. Muchas casas y hoteles del pueblo tienen alberca, ideal si prefieres nadar sin multitudes. Puedes verlas en la categoría Hospedaje del directorio.' },
     ],
     relacionados: ['malinalco-con-familia', 'mejor-epoca-visitar-malinalco', 'donde-hospedarte-malinalco'],
@@ -1635,16 +1635,16 @@ export const ARTICULOS = [
   {
     slug: 'que-hacer-malinalco',
     seoTitle: 'Qué hacer en Malinalco: 18 cosas imperdibles',
-    seoDescription: 'Qué hacer en Malinalco: 18 cosas imperdibles para tu visita, de la zona arqueológica al mezcal, balnearios, mercado y escapadas cercanas. Guía de local.',
+    seoDescription: 'Qué hacer en Malinalco: 18 cosas imperdibles para tu visita, de la zona arqueológica al mezcal, albercas, mercado y escapadas cercanas. Guía de local.',
     categoria: 'Tu Finde en Mali',
     grupo: 'finde',
     titulo: 'Qué hacer en Malinalco: 18 cosas imperdibles',
     subtitulo:
       'Lo esencial y los secretos que solo sabe quien vive el pueblo. Una guía para no desperdiciar ni una hora, vengas por el día o por el fin de semana.',
     excerpt:
-      'Las 18 cosas imperdibles que hacer en Malinalco: zona arqueológica, convento, mercado, trucha, mezcal, balnearios, senderismo y escapadas cercanas. Con enlaces para profundizar.',
+      'Las 18 cosas imperdibles que hacer en Malinalco: zona arqueológica, convento, mercado, trucha, mezcal, albercas y palapas, senderismo y escapadas cercanas. Con enlaces para profundizar.',
     resumen:
-      'Lo imperdible en Malinalco: subir a la zona arqueológica (único templo monolítico de América), el convento agustino del siglo XVI, el jardín principal, el mercado y los barrios. Luego, trucha con mezcal, una cena de autor, balnearios, senderismo, temazcal y un atardecer con vista al valle. En un día cabe lo esencial (zona arqueológica + convento + comida + mercado); con un fin de semana suma balneario, cena y Chalma o Tenancingo.',
+      'Lo imperdible en Malinalco: subir a la zona arqueológica (único templo monolítico de América), el convento agustino del siglo XVI, el jardín principal, el mercado y los barrios. Luego, trucha con mezcal, una cena de autor, albercas y palapas, senderismo, temazcal y un atardecer con vista al valle. En un día cabe lo esencial (zona arqueológica + convento + comida + mercado); con un fin de semana suma alberca, cena y Chalma o Tenancingo.',
     fechaActualizadoISO: '2026-12-12',
     fechaActualizadoDisplay: '12 de diciembre de 2026',
     fechaISO: '2026-10-15',
@@ -1672,7 +1672,7 @@ export const ARTICULOS = [
       ] },
       { t: 'h2', id: 'naturaleza', text: 'Naturaleza y aventura' },
       { t: 'ul', items: [
-        '<strong>10. Refrescarte en un balneario.</strong> Perfecto en familia y con calor: aquí los <a href="/historias/balnearios-malinalco">balnearios y albercas de Malinalco</a>.',
+        '<strong>10. Refrescarte en una alberca.</strong> Perfecto en familia y con calor: aquí las <a href="/historias/balnearios-malinalco">albercas y palapas de Malinalco</a>.',
         '<strong>11. Hacer senderismo entre las montañas.</strong> Rutas, cascadas y miradores en la categoría <a href="/categoria/ecoturismo">Ecoturismo</a> del directorio.',
         '<strong>12. Vivir un temazcal.</strong> Ritual ancestral de vapor y plantas medicinales, una de las experiencias de bienestar más buscadas del pueblo.',
         '<strong>13. Ver el atardecer desde lo alto.</strong> Desde la zona arqueológica o cualquier terraza con vista al valle.',
@@ -1691,18 +1691,18 @@ export const ARTICULOS = [
       ] },
       { t: 'callout', titulo: 'Cómo armar tu visita', items: [
         '<strong>Solo un día:</strong> zona arqueológica + convento + comida + mercado.',
-        '<strong>Fin de semana:</strong> suma balneario o senderismo, cena de autor y un atardecer. Sigue la <a href="/historias/48-horas-malinalco">guía de 48 horas</a>.',
-        '<strong>Con niños:</strong> balneario, mercado y paseo por el centro. Ideas en <a href="/historias/malinalco-con-familia">Malinalco con familia</a>.',
+        '<strong>Fin de semana:</strong> suma alberca o senderismo, cena de autor y un atardecer. Sigue la <a href="/historias/48-horas-malinalco">guía de 48 horas</a>.',
+        '<strong>Con niños:</strong> alberca, mercado y paseo por el centro. Ideas en <a href="/historias/malinalco-con-familia">Malinalco con familia</a>.',
         '<strong>En pareja:</strong> cena, mezcal y temazcal. Mira la <a href="/historias/escapada-romantica-malinalco">escapada romántica</a>.',
       ] },
       { t: 'p', html: '¿Listo para planear? Reserva tu hospedaje con tiempo (la <a href="/historias/donde-hospedarte-malinalco">guía honesta para elegir dónde dormir</a> ayuda) y explora todo lo que ofrece el pueblo en el <a href="/directorio">directorio de En Malinalco</a>.' },
     ],
     faq: [
-      { q: '¿Qué hacer en Malinalco en un día?', a: 'Lo esencial cabe en un día: sube a la zona arqueológica por la mañana, visita el convento agustino, come trucha o cocina de autor al mediodía y recorre el mercado y el jardín principal por la tarde. Si te sobra tiempo, un balneario o un atardecer con vista al valle.' },
+      { q: '¿Qué hacer en Malinalco en un día?', a: 'Lo esencial cabe en un día: sube a la zona arqueológica por la mañana, visita el convento agustino, come trucha o cocina de autor al mediodía y recorre el mercado y el jardín principal por la tarde. Si te sobra tiempo, una alberca o un atardecer con vista al valle.' },
       { q: '¿Qué es lo más importante que ver en Malinalco?', a: 'La zona arqueológica del Cerro de los Ídolos, con el único templo monolítico de América, y el convento agustino del siglo XVI con sus murales pintados por manos indígenas. Son las dos visitas imperdibles del pueblo.' },
-      { q: '¿Qué hacer en Malinalco con niños?', a: 'Los balnearios y albercas son el plan favorito en familia, junto con el paseo por el mercado y el jardín principal. La zona arqueológica también gusta a los niños más grandes. Tenemos una guía dedicada de Malinalco con familia.' },
-      { q: '¿Hay cosas gratis que hacer en Malinalco?', a: 'Sí. Recorrer el jardín principal, la parroquia, los barrios y el mercado no cuesta nada, y el paisaje de montaña es parte de la experiencia. La zona arqueológica y algunos balnearios tienen una cuota accesible.' },
-      { q: '¿Cuántos días se necesitan para conocer Malinalco?', a: 'Un fin de semana basta para lo esencial. Con dos o tres días puedes sumar senderismo, balnearios, una cena de autor y una escapada a Chalma o Tenancingo sin prisas.' },
+      { q: '¿Qué hacer en Malinalco con niños?', a: 'Las albercas y palapas son el plan favorito en familia, junto con el paseo por el mercado y el jardín principal. La zona arqueológica también gusta a los niños más grandes. Tenemos una guía dedicada de Malinalco con familia.' },
+      { q: '¿Hay cosas gratis que hacer en Malinalco?', a: 'Sí. Recorrer el jardín principal, la parroquia, los barrios y el mercado no cuesta nada, y el paisaje de montaña es parte de la experiencia. La zona arqueológica y algunas albercas tienen una cuota accesible.' },
+      { q: '¿Cuántos días se necesitan para conocer Malinalco?', a: 'Un fin de semana basta para lo esencial. Con dos o tres días puedes sumar senderismo, albercas, una cena de autor y una escapada a Chalma o Tenancingo sin prisas.' },
     ],
     relacionados: ['48-horas-malinalco', 'como-llegar-malinalco', 'donde-hospedarte-malinalco'],
   },
@@ -1764,7 +1764,7 @@ export const ARTICULOS = [
         '<strong>12 y 24 de diciembre.</strong>',
       ] },
       { t: 'h2', id: 'que-mas', text: 'Qué más hacer alrededor' },
-      { t: 'p', html: 'Camino a Chalma y en los alrededores hay balnearios y albercas para refrescarte después de la visita —varios aparecen en nuestra guía de <a href="/historias/balnearios-malinalco">balnearios de Malinalco</a>. Y de regreso al pueblo, cierra el día con una comida: la trucha y el mezcal de <a href="/historias/pesca-trucha-mezcal-malinalco">esta guía</a> son el final perfecto.' },
+      { t: 'p', html: 'Camino a Chalma y en los alrededores hay albercas y palapas para refrescarte después de la visita —varias aparecen en nuestra guía de <a href="/historias/balnearios-malinalco">albercas y balnearios en Malinalco</a>. Y de regreso al pueblo, cierra el día con una comida: la trucha y el mezcal de <a href="/historias/pesca-trucha-mezcal-malinalco">esta guía</a> son el final perfecto.' },
       CTA_EXPERIENCIA,
       { t: 'p', html: 'Chalma se disfruta mejor como parte de un fin de semana completo en la zona. Arma tu plan con la <a href="/historias/que-hacer-malinalco">guía de qué hacer en Malinalco</a> y asegura dónde dormir con la <a href="/historias/donde-hospedarte-malinalco">guía de hospedaje</a>.' },
     ],
@@ -1772,7 +1772,7 @@ export const ARTICULOS = [
       { q: '¿Cuál es el pueblo famoso por su santuario en Malinalco?', a: 'Chalma. Pertenece al municipio de Malinalco, en el Estado de México, y es famoso por el santuario del Señor de Chalma, uno de los centros de peregrinación más importantes del país.' },
       { q: '¿A qué hora abre el santuario de Chalma?', a: 'Todos los días de 6:00 a 21:00, según México Desconocido. En fechas de peregrinación puede haber cambios.' },
       { q: '¿A qué distancia está Chalma de Malinalco?', a: 'A unos 11 km: de 20 a 30 minutos en coche por carretera de montaña. También hay transporte local (combis y autobuses) que conecta ambos pueblos a lo largo del día, por lo que es la escapada cercana más fácil desde Malinalco.' },
-      { q: '¿Qué se visita en Chalma?', a: 'El santuario del Señor de Chalma, uno de los centros de peregrinación más importantes de México, y el famoso ahuehuete junto a su manantial, donde los peregrinos se lavan y cuelgan coronas de flores. Alrededor hay mercado de peregrinos y balnearios.' },
+      { q: '¿Qué se visita en Chalma?', a: 'El santuario del Señor de Chalma, uno de los centros de peregrinación más importantes de México, y el famoso ahuehuete junto a su manantial, donde los peregrinos se lavan y cuelgan coronas de flores. Alrededor hay mercado de peregrinos y albercas.' },
       { q: '¿Cuándo es mejor visitar Chalma?', a: 'Para recorrerlo con calma, entre semana o muy temprano un fin de semana normal. Evita las grandes peregrinaciones (primer viernes de Cuaresma, Semana Santa, Pentecostés y las fiestas de enero y septiembre), cuando llegan multitudes.' },
       { q: '¿Se puede visitar Chalma y Malinalco el mismo día?', a: 'Sí. Al estar a media hora, muchos visitantes combinan ambos: la mañana en la zona arqueológica y el convento de Malinalco, y la tarde en Chalma, o al revés. Da para un día intenso o un fin de semana relajado.' },
       { q: '¿Quién es el Señor de Chalma?', a: 'Es una imagen de Cristo negro crucificado venerada desde el siglo XVI. Según la tradición, apareció hacia 1539 en una cueva donde antes se adoraba a la deidad prehispánica Oztoteotl, un caso de sincretismo que convirtió a Chalma en gran centro de peregrinación.' },
@@ -1856,7 +1856,7 @@ export const ARTICULOS = [
     excerpt:
       'Cuándo visitar Malinalco: clima mes a mes, temporada de lluvias y de secas, qué llevar según la época y cuándo se llena el pueblo. Guía honesta de local.',
     resumen:
-      'Malinalco se disfruta todo el año por su clima templado (unos 1,700 m de altitud). Noviembre a febrero: seco, con días de 21 a 26 °C y noches de 8 a 11 °C, ideal para caminar. Marzo a mayo: lo más cálido, perfecto para balneario. Junio a octubre: lluvias, casi siempre por la tarde; septiembre y octubre traen paisaje verde y menos gente. El pueblo se llena en Semana Santa, puentes, agosto y diciembre.',
+      'Malinalco se disfruta todo el año por su clima templado (unos 1,700 m de altitud). Noviembre a febrero: seco, con días de 21 a 26 °C y noches de 8 a 11 °C, ideal para caminar. Marzo a mayo: lo más cálido, perfecto para alberca. Junio a octubre: lluvias, casi siempre por la tarde; septiembre y octubre traen paisaje verde y menos gente. El pueblo se llena en Semana Santa, puentes, agosto y diciembre.',
     fechaActualizadoISO: '2026-12-22',
     fechaActualizadoDisplay: '22 de diciembre de 2026',
     fechaISO: '2026-10-17',
@@ -1872,7 +1872,7 @@ export const ARTICULOS = [
       { t: 'h2', id: 'mes-a-mes', text: 'Mes a mes, qué esperar' },
       { t: 'ul', items: [
         '<strong>Noviembre–febrero:</strong> seco y fresco. Días soleados y noches frías. Ideal para caminar, subir al cerro y disfrutar sin sudar; diciembre suma posadas y Navidad. Lleva una chamarra para la noche.',
-        '<strong>Marzo–mayo:</strong> la temporada más cálida y seca. Perfecta para balnearios y alberca. Sube el calor al mediodía; madruga para la zona arqueológica.',
+        '<strong>Marzo–mayo:</strong> la temporada más cálida y seca. Perfecta para albercas y palapas. Sube el calor al mediodía; madruga para la zona arqueológica.',
         '<strong>Junio–agosto:</strong> temporada de lluvias. El valle se pone verde y espectacular; las lluvias suelen caer por la tarde-noche, así que las mañanas se aprovechan bien. Lleva impermeable.',
         '<strong>Septiembre–octubre:</strong> fin de lluvias, paisaje exuberante y menos gente. Para muchos, la época más bonita del año en el pueblo.',
       ] },
@@ -1895,7 +1895,7 @@ export const ARTICULOS = [
       { t: 'p', html: 'Son los meses más frescos y de los más secos. De día se está bien en manga corta, entre <strong>21 y 24 °C</strong>; al caer el sol baja rápido y la madrugada ronda los <strong>8 a 10 °C</strong>. Casi no llueve. La regla es vestirse por capas: playera para el mediodía, suéter para la tarde y chamarra para la noche. Si tu plan es alberca, aprovecha de 12 a 4 de la tarde.' },
       { t: 'callout', titulo: 'Según lo que busques', items: [
         '<strong>Clima perfecto para caminar:</strong> noviembre a febrero.',
-        '<strong>Calor y balneario:</strong> marzo a mayo.',
+        '<strong>Calor y alberca:</strong> marzo a mayo.',
         '<strong>Paisaje verde y menos multitudes:</strong> septiembre a octubre.',
         '<strong>Lo más mágico (y lluvioso):</strong> julio y agosto, con mañanas despejadas.',
       ] },
@@ -1908,7 +1908,7 @@ export const ARTICULOS = [
     ],
     faq: [
       { q: '¿Cómo es el clima en Malinalco en diciembre?', a: 'Seco y soleado de día, con máximas promedio de 21 a 24 °C, y frío de noche, con mínimas de 9 a 10 °C. Casi no llueve. Lleva ropa por capas y una chamarra para la noche.' },
-      { q: '¿Cuál es la mejor época para visitar Malinalco?', a: 'Malinalco es destino de todo el año por su clima templado. Si buscas el mejor clima para caminar, de noviembre a febrero; para calor y balneario, de marzo a mayo; y para paisaje verde con menos gente, septiembre y octubre, al final de las lluvias.' },
+      { q: '¿Cuál es la mejor época para visitar Malinalco?', a: 'Malinalco es destino de todo el año por su clima templado. Si buscas el mejor clima para caminar, de noviembre a febrero; para calor y alberca, de marzo a mayo; y para paisaje verde con menos gente, septiembre y octubre, al final de las lluvias.' },
       { q: '¿Cuándo es temporada de lluvias en Malinalco?', a: 'De junio a octubre. Las lluvias suelen caer por la tarde o la noche, así que las mañanas se aprovechan bien y el valle luce verde y espectacular. Conviene llevar impermeable en esos meses.' },
       { q: '¿Hace frío en Malinalco?', a: 'Por su altitud (unos 1.700 metros), las noches son frescas buena parte del año, sobre todo de noviembre a febrero, con mínimas promedio de 8 a 11 °C, cuando conviene llevar chamarra. Los días suelen ser cálidos y soleados.' },
       { q: '¿Cuándo se llena Malinalco de turistas?', a: 'En Semana Santa, los puentes largos, las vacaciones de verano (agosto) y diciembre. Si prefieres tranquilidad, elige un fin de semana normal fuera de temporada alta o visita entre semana.' },

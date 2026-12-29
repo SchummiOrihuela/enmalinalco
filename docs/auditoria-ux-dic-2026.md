@@ -90,7 +90,7 @@ y alimenta el buscador. Así el turista busca "barbería" y la encuentra, sin cr
 
 ### Estructura propuesta (15)
 Restaurantes · Bares y mezcal · Hospedaje · Bodas y eventos · Experiencias y tours · Cultura ·
-Balnearios · Belleza y Bienestar · Salud · Mercado y alimentos · Tiendas · Ropa y Calzado ·
+Albercas y Palapas · Belleza y Bienestar · Salud · Mercado y alimentos · Tiendas · Ropa y Calzado ·
 Mascotas · Servicios · Construcción  *(+ Transporte cuando haya demanda)*
 
 Y en la portada, el mosaico debe **ordenar primero las categorías con negocios** y mostrar las vacías
