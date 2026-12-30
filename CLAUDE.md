@@ -298,3 +298,6 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 ## Fotos: cada quien en su carpeta (30-dic-2026, pedido de Schummi)
 - Storage `business-photos`: la ruta es `<id del negocio>/<archivo>` y las políticas solo dejan subir o borrar en negocios propios, visibles o no
   (`supabase/sql/fotos_carpeta_propia.sql`, ya aplicado). Si cambia la ruta en `PhotosForm.js`, cambia también la política.
+- **Varias a la vez y orden arrastrando (30-dic-2026, pedido de Schummi):** suben de una en una en el orden elegido; si una falla, las demás siguen y al final se dice cuál y por qué.
+  Las de más de 2 MB se reducen en el navegador (`src/lib/prepararFoto.js`); el cubo sigue rechazando >2 MB. Arrastre con `@dnd-kit` (en celular, mantener presionada);
+  las flechas y ★ se quedan para teclado. `ordenar()` guarda en fila y solo lo que cambió.
