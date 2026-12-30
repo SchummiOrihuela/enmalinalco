@@ -7,6 +7,7 @@ import BusinessForm from './BusinessForm'
 import HoursForm from './HoursForm'
 import ClosuresForm from './ClosuresForm'
 import PhotosForm from './PhotosForm'
+import FaqForm from './FaqForm'
 import ReviewsList from './ReviewsList'
 import PlansSection from './PlansSection'
 import BotonCancelar from './BotonCancelar'
@@ -521,6 +522,11 @@ export default async function DashboardPage({ searchParams }) {
           {business && (
             <Section id="sec-fotos">
               <PhotosForm businessId={business.id} initialPhotos={photos} plan={business.plan} />
+            </Section>
+          )}
+          {business && (
+            <Section id="sec-preguntas">
+              <FaqForm business={business} />
             </Section>
           )}
           {business && (

@@ -17,6 +17,8 @@ import PublicShell from '@/app/components/PublicShell'
 import PhotoGallery from '@/app/components/PhotoGallery'
 import { nombreBonito, textoBonito } from '@/lib/texto'
 import { refDeOrigen } from '@/lib/insights'
+import { leerFaq } from '@/lib/faq'
+import PreguntasFicha from '@/app/components/PreguntasFicha'
 
 // Siempre renderizar en el servidor con datos frescos (sin caché estática).
 // Evita que fotos/horarios recién publicados aparezcan solo en unos dispositivos.
@@ -83,6 +85,8 @@ function conUtm(url, campaign) {
   u.searchParams.set('utm_campaign', campaign)
   return u.href
 }
+// JSON-LD con textos que escribe el dueño: sin escapar "<", un "</script>" rompería la página.
+const jsonLd = (o) => ({ __html: JSON.stringify(o).replace(/</g, '\\u003c') })
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 
 // Ficha todavía no publicada, solo si quien la abre es su dueño.
@@ -179,11 +183,19 @@ export default async function NegocioPage({ params, searchParams }) {
   // Página propia donde se reserva (`reserva_url`). Los UTM dicen desde qué ficha salió.
   const reservaUrl = conUtm(business.reserva_url, `ficha_${business.slug}`)
 
+  const faq = leerFaq(business.faq)
+  const faqPage = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(({ p, r }) => ({ '@type': 'Question', name: p, acceptedAnswer: { '@type': 'Answer', text: r } })),
+  }
+
   return (
     <PublicShell>
       {visible && <ContarVista bid={business.id} origen={ref} />}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(localBusiness)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbs)} />
+      {faq.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqPage)} />}
     <div style={{ maxWidth: 800, margin: '0 auto', padding: '32px 24px 80px' }}>
       <style>{`
         .bc{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:28px;font-size:14px}
@@ -264,6 +276,14 @@ export default async function NegocioPage({ params, searchParams }) {
           )}
         </div>
       )}
+
+      <PreguntasFicha
+        items={faq}
+        nombre={business.name}
+        nota={esHospedaje ? 'Resuelve tus dudas antes de reservar' : 'Resuelve tus dudas antes de venir'}
+        bid={business.id}
+        whatsapp={business.whatsapp && enlaceWhatsApp(business.whatsapp, `Hola, leí las preguntas frecuentes de *${business.name}* en enmalinalco.com y me quedó una duda: `)}
+      />
 
       {(() => {
         // WhatsApp y Ubicación: en todos los planes.

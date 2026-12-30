@@ -281,3 +281,9 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - Permisos por columna (`businesses_permisos_columnas.sql`): el cliente no escribe plan, visibilidad ni contadores. Un campo nuevo editable en el panel necesita su `GRANT`.
 - **WhatsApp de la ficha:** SIEMPRE con `enlaceWhatsApp()` (`src/lib/contacto.js`), que agrega el 52. Hasta el 30-dic-2026 los enlaces salían sin
   lada de país (10 dígitos) y el mensaje no llegaba al negocio: los `whatsapp_clicks` anteriores son toques, no contactos.
+
+## Preguntas frecuentes por ficha (dic 2026, pedido de Schummi)
+- `businesses.faq` (jsonb `[{p,r}]`, máx. 10; `supabase/sql/businesses_faq.sql`). Leer SIEMPRE con `leerFaq()` (`src/lib/faq.js`). El dueño las escribe en el panel
+  (`FaqForm.js`, `#sec-preguntas`) con sugerencias por giro; el ejemplo sale en gris y nunca se guarda solo.
+- En la ficha: botón bajo el precio + ventana (`PreguntasFicha.js`, `<dialog>`). Sin preguntas, no hay botón. Evento GA4 `preguntas_abiertas`. JSON-LD `FAQPage`.
+- En la ficha, todo JSON-LD pasa por `jsonLd()`: escapa `<` porque los textos los escribe el dueño.

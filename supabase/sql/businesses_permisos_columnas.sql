@@ -7,5 +7,5 @@ revoke insert, update, truncate on public.businesses from anon, authenticated;
 grant insert (owner_id, name, slug, category, description, giro, precio_desde)
   on public.businesses to authenticated;
 grant update (owner_id, name, slug, category, description, giro, precio_desde,
-              address, whatsapp, instagram, facebook, maps_url, lat, lng, meta_contactos)
+              address, whatsapp, instagram, facebook, maps_url, lat, lng, meta_contactos, faq)
   on public.businesses to authenticated;
