@@ -279,3 +279,5 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - Cuentas de `OWNER_EMAILS`: publican sin pagar con `/api/negocio/publicar` (Ocēlōtl). No tocan Stripe ni apartan cupo Fundador.
 - `businesses.reserva_url` (sin campo en el panel): si existe, la ficha muestra "Reservar directo" con UTM `ficha_<slug>` y evento GA4 `reserva_directa_click`.
 - Permisos por columna (`businesses_permisos_columnas.sql`): el cliente no escribe plan, visibilidad ni contadores. Un campo nuevo editable en el panel necesita su `GRANT`.
+- **WhatsApp de la ficha:** SIEMPRE con `enlaceWhatsApp()` (`src/lib/contacto.js`), que agrega el 52. Hasta el 30-dic-2026 los enlaces salían sin
+  lada de país (10 dígitos) y el mensaje no llegaba al negocio: los `whatsapp_clicks` anteriores son toques, no contactos.

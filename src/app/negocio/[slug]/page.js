@@ -5,6 +5,7 @@ import Link from 'next/link'
 import ReviewsList from '@/app/dashboard/ReviewsList'
 import { getBadge, getPriority } from '@/lib/plans'
 import ReviewForm from '@/app/dashboard/ReviewForm'
+import { enlaceWhatsApp } from '@/lib/contacto'
 import TrackedLink from '@/app/components/TrackedLink'
 import ContarVista from '@/app/components/ContarVista'
 import OpenBadge from '@/app/components/OpenBadge'
@@ -170,6 +171,11 @@ export default async function NegocioPage({ params, searchParams }) {
     ? `$${Number(business.precio_desde).toLocaleString('es-MX')}`
     : (mPrecio ? `$${mPrecio[1].replace(/[.,]$/, '')}` : null)
 
+  // Dice qué lugar y de dónde viene: quien lo recibe puede atender varios.
+  const mensajeWa = esHospedaje
+    ? `Hola, vi *${business.name}* en enmalinalco.com y quiero reservar. ¿Tienen disponibilidad?`
+    : `Hola, vi *${business.name}* en enmalinalco.com y quiero información.`
+
   // Página propia donde se reserva (`reserva_url`). Los UTM dicen desde qué ficha salió.
   const reservaUrl = conUtm(business.reserva_url, `ficha_${business.slug}`)
 
@@ -249,7 +255,7 @@ export default async function NegocioPage({ params, searchParams }) {
             </TrackedLink>
           )}
           {business.whatsapp && (
-            <TrackedLink bid={business.id} kind="whatsapp" href={`https://wa.me/${business.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola, los vi en enmalinalco.com y quiero ${esHospedaje ? 'reservar' : 'información'} en ${business.name}.`)}`} target="_blank" rel="noopener noreferrer"
+            <TrackedLink bid={business.id} kind="whatsapp" href={enlaceWhatsApp(business.whatsapp, mensajeWa)} target="_blank" rel="noopener noreferrer"
               style={{ padding: '11px 20px', borderRadius: 9999, fontWeight: 700, textDecoration: 'none', ...(reservaUrl
                 ? { border: '1px solid rgba(220,178,74,0.6)', color: '#EBC66A' }
                 : { marginLeft: 'auto', background: 'linear-gradient(180deg,#E7C86A,#DCB24A)', color: '#25201A' }) }}>
@@ -270,7 +276,7 @@ export default async function NegocioPage({ params, searchParams }) {
               : null)
         const chips = []
         if (business.whatsapp) {
-          chips.push({ brand: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/${business.whatsapp.replace(/\D/g, '')}` })
+          chips.push({ brand: 'whatsapp', label: 'WhatsApp', href: enlaceWhatsApp(business.whatsapp, mensajeWa) })
         }
         if (business.instagram && social) {
           const ig = business.instagram.startsWith('http')
