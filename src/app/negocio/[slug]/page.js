@@ -404,7 +404,7 @@ export default async function NegocioPage({ params, searchParams }) {
       )}
       {esHospedaje && (hours || []).length > 0 && (
         <p style={{ color: 'rgba(240,232,212,0.6)', fontSize: 13, marginTop: 10, maxWidth: 420 }}>
-          Es el horario de atención y recepción. La entrada (check-in) y la salida se acuerdan al reservar por WhatsApp.
+          Es el horario de atención y recepción. Confirma tu hora de llegada al reservar.
         </p>
       )}
       <hr style={{ margin: '32px 0' }} />
