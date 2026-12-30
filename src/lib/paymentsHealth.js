@@ -12,6 +12,8 @@
 //   7. Se puede crear una sesión de checkout REAL (se expira de inmediato, nadie paga).
 //   8. Supabase responde con el service role (el webhook lo necesita para activar fichas).
 //
+// El correo de alerta se arma en notify.js (alertaRevisionEmail), junto con la revisión de la web.
+//
 // Modo "ligero" (para monitores externos cada 5 min): solo 1–4 y 8, sin crear
 // sesiones ni listar eventos, para no ensuciar Stripe ni gastar cuota.
 import { PLANS, FOUNDERS } from '@/lib/plans'
@@ -225,30 +227,4 @@ export async function runPaymentsHealth({ deep = true } = {}) {
 function resumen(checks) {
   const fallas = checks.filter((c) => !c.ok)
   return { ok: fallas.length === 0, fallas, checks, at: new Date().toISOString() }
-}
-
-// Correo de alerta (HTML simple, apto para clientes de correo).
-export function alertaPagosEmail(result) {
-  const hora = new Date(result.at).toLocaleString('es-MX', {
-    timeZone: 'America/Mexico_City',
-  })
-  const filas = result.checks
-    .map(
-      (c) =>
-        `<tr><td style="padding:4px 8px">${c.ok ? '✅' : '❌'}</td>` +
-        `<td style="padding:4px 8px"><strong>${c.name}</strong></td>` +
-        `<td style="padding:4px 8px">${escapar(c.detail)}</td></tr>`
-    )
-    .join('')
-  return {
-    subject: `🚨 Pagos en riesgo en enmalinalco.com (${result.fallas.length} falla${result.fallas.length === 1 ? '' : 's'})`,
-    html: `<p><strong>El chequeo de pagos encontró problemas</strong> (${hora}, hora CDMX).
-Mientras esto siga así, es posible que los negocios no puedan contratar o que su ficha no se active al pagar.</p>
-<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">${filas}</table>
-<p>Dónde mirar: Stripe → Developers → Webhooks / Logs, y Vercel → Logs.</p>`,
-  }
-}
-
-function escapar(s) {
-  return String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
 }
