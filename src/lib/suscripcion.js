@@ -63,10 +63,10 @@ export async function configPortal() {
 }
 
 // Abre el portal. `flujo` lleva directo a una acción (cancelar, cambiar plan).
-export async function abrirPortal({ customer, origin, flujo }) {
+export async function abrirPortal({ customer, origin, flujo, businessId }) {
   const config = await configPortal()
   if (!config) throw new Error('Falta la configuración del portal de Stripe (metadata.uso=panel)')
-  const regreso = `${origin}/dashboard#planes`
+  const regreso = `${origin}/dashboard?negocio=${businessId}#planes`
   return getStripe().billingPortal.sessions.create({
     customer: typeof customer === 'string' ? customer : customer.id,
     configuration: config.id,

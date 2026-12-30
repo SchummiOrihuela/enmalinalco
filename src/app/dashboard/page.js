@@ -21,6 +21,8 @@ import FeedbackButton from './FeedbackButton'
 import OnboardingChecklist from './OnboardingChecklist'
 import PanelEmbudo from './PanelEmbudo'
 import StatCards from './StatCards'
+import SelectorNegocio from './SelectorNegocio'
+import PublicarFicha from './PublicarFicha'
 import {
   saludFicha, tasaContacto, rankingCategoria, roiEstimado, oportunidadPerdida,
   contextoRecos, recomendacionesPorRed, recomendaciones, lecturaConsultor,
@@ -28,6 +30,7 @@ import {
   heatmap, atribucion, origenGeografico, serieTiempo, diagnosticoJaguar, seguimientoJaguar, medirMetrica,
 } from '@/lib/insights'
 import { ARTICULOS } from '@/lib/articulos'
+import { nombreBonito } from '@/lib/texto'
 import ScrollProgress from '@/app/components/ScrollProgress'
 
 export default async function DashboardPage({ searchParams }) {
@@ -36,17 +39,44 @@ export default async function DashboardPage({ searchParams }) {
   if (!user) {
     redirect('/login')
   }
-  const { data: businessRow } = await supabase
+  const sp = await searchParams
+  // Una cuenta puede tener varios negocios, cada uno con su plan y su cobro.
+  // `?negocio=<id>` dice cuál se administra (sin él, el primero que se creó) y
+  // `?negocio=nuevo` abre el alta de otro. Nunca usar maybeSingle() aquí: con dos
+  // fichas falla y el panel saldría vacío, como si no hubiera negocio.
+  const { data: fichas } = await supabase
     .from('businesses')
     .select('*')
     .eq('owner_id', user.id)
-    .maybeSingle()
+    .order('created_at')
+  const agregando = sp?.negocio === 'nuevo' && !!fichas?.length
+  const businessRow = agregando ? null : fichas?.find((f) => f.id === sp?.negocio) || fichas?.[0] || null
+  const esDueno = OWNER_EMAILS.includes((user.email || '').toLowerCase())
   // El dueño del proyecto siempre en Ocēlōtl y activo (evita que una prueba de
   // checkout o un webhook lo baje de nivel).
   const business = applyOwnerOverride(businessRow, user.email)
 
+  // Selector de negocio: portada y vistas del mes de cada uno. La visibilidad es
+  // la real de la base (el override del dueño no la maquilla).
+  const portada = {}
+  if (fichas?.length) {
+    const { data: fotos } = await supabase
+      .from('business_photos')
+      .select('business_id,url')
+      .in('business_id', fichas.map((f) => f.id))
+      .order('is_primary', { ascending: false })
+      .order('sort_order')
+    for (const f of fotos || []) portada[f.business_id] ??= f.url
+  }
+  const negocios = (fichas || []).map((f) => ({
+    id: f.id,
+    nombre: nombreBonito(f.name),
+    foto: portada[f.id] || null,
+    visible: !!f.is_active || (!!f.grace_until && new Date(f.grace_until) > new Date()),
+    vistasMes: Math.max(0, (f.view_count || 0) - (f.views_last_month || 0)),
+  }))
+
   // Pantalla de bienvenida Fundador tras un checkout exitoso.
-  const sp = await searchParams
   let foundersWelcome = null
   if (sp?.success && business?.founder) {
     const { data: count } = await supabase.rpc('founders_taken')
@@ -220,8 +250,8 @@ export default async function DashboardPage({ searchParams }) {
     }}>
       <ScrollProgress />
       <PanelEmbudo
-        interno={OWNER_EMAILS.includes((user.email || '').toLowerCase())}
-        activo={!!business?.is_active}
+        interno={esDueno}
+        activo={!!business?.is_active || !!fichas?.some((f) => f.is_active)}
         pagoExitoso={!!sp?.success}
       />
 
@@ -288,15 +318,18 @@ export default async function DashboardPage({ searchParams }) {
       </header>
 
       {/* Contenido */}
-      <main style={{
+      {/* key: al cambiar de ficha los formularios arrancan con los datos de esa ficha. */}
+      <main key={sp?.negocio || 'unica'} style={{
         maxWidth: '820px',
         margin: '0 auto',
         padding: 'clamp(24px, 6vw, 40px) clamp(16px, 5vw, 24px) 80px',
       }}>
+        {negocios.length > 0 && <SelectorNegocio negocios={negocios} actual={agregando ? 'nuevo' : business?.id} />}
+        {esDueno && businessRow && !businessRow.is_active && <PublicarFicha businessId={businessRow.id} slug={businessRow.slug} />}
         <OnboardingChecklist business={business} photos={photos} hours={hours} />
         {/* Encabezado del panel */}
         <div style={{ marginBottom: '32px' }}>
-          <p style={{
+          {!negocios.length && <p style={{
             fontSize: '11px',
             fontWeight: 700,
             textTransform: 'uppercase',
@@ -305,18 +338,13 @@ export default async function DashboardPage({ searchParams }) {
             margin: '0 0 8px',
           }}>
             Panel de control
-          </p>
+          </p>}
           <style>{`
-            @keyframes dashTitlePulse {
-              0%, 100% { text-shadow: 0 0 0 rgba(231,200,106,0); }
-              50%      { text-shadow: 0 0 18px rgba(231,200,106,0.45); }
-            }
             @keyframes dashBadgePulse {
               0%   { box-shadow: 0 0 0 0 rgba(220,178,74,0.65); transform: scale(1); }
               60%  { box-shadow: 0 0 0 16px rgba(220,178,74,0); transform: scale(1.05); }
               100% { box-shadow: 0 0 0 0 rgba(220,178,74,0); transform: scale(1); }
             }
-            .dash-title-pulse { animation: dashTitlePulse 3s ease-in-out infinite; }
             .dash-badge-pulse { animation: dashBadgePulse 1.9s ease-out infinite; }
             .ecg { width: 100%; height: 28px; display: block; margin-bottom: 10px; }
             .ecg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -326,7 +354,7 @@ export default async function DashboardPage({ searchParams }) {
               filter: drop-shadow(0 0 4px rgba(95,184,116,0.85));
             }
             @media (prefers-reduced-motion: reduce) {
-              .dash-title-pulse, .dash-badge-pulse { animation: none; }
+              .dash-badge-pulse { animation: none; }
             }
             /* Barra superior — distribución en móvil */
             @media (max-width: 600px) {
@@ -341,7 +369,8 @@ export default async function DashboardPage({ searchParams }) {
               }
             }
           `}</style>
-          <h1 className={business ? 'dash-title-pulse' : undefined} style={{
+          {/* Con el selector arriba, el nombre ya se ve ahí: el h1 queda para lectores de pantalla. */}
+          <h1 style={negocios.length ? { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' } : {
             fontFamily: "'Cormorant Garamond', Georgia, serif",
             fontSize: 'clamp(30px, 8vw, 40px)',
             fontWeight: 500,
@@ -349,7 +378,7 @@ export default async function DashboardPage({ searchParams }) {
             lineHeight: 1.08,
             margin: '0 0 12px',
           }}>
-            {business ? business.name : 'Tu negocio'}
+            {business ? business.name : agregando ? 'Otro negocio' : 'Tu negocio'}
           </h1>
           <div style={{
             display: 'flex',
@@ -476,7 +505,7 @@ export default async function DashboardPage({ searchParams }) {
         {/* Secciones — cada tarjeta envuelve un componente hijo */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <Section id="sec-negocio">
-            <BusinessForm business={business} userId={user.id} />
+            <BusinessForm business={business} userId={user.id} adicional={agregando} />
           </Section>
           {business && (
             <Section id="sec-contacto">

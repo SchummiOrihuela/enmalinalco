@@ -271,3 +271,13 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   se refrescan cada lunes con una tarea programada de Claude (Schummi, 29-dic-2026): receta y reglas en `docs/demanda-por-giro.md`. Enlace directo para ventas: `/?giro=<slug>`.
 - La portada (`MARKUP`) va en un componente `memo`: `Home` ahora tiene estado y sin eso React repintaría el HTML que el script modifica.
 - Paso `demanda` del embudo (detalle = giro). `embudo_resumen` lo lista al final y sin detalle; para verlo por giro, consultar la tabla.
+
+## Varios negocios por cuenta (dic 2026, pedido de Schummi)
+- Un mismo correo administra varios negocios, cada uno con su plan, su cobro y su baja. `/dashboard?negocio=<id>` elige; `?negocio=nuevo` da de alta otro.
+  NUNCA `maybeSingle()` por `owner_id`. Selector: `SelectorNegocio.js`. Checkout y portal de Stripe regresan con `?negocio=`.
+- Ficha no publicada: su dueño la ve en `/negocio/<slug>` con aviso; los demás reciben 404.
+- Cuentas de `OWNER_EMAILS`: publican sin pagar con `/api/negocio/publicar` (Ocēlōtl). No tocan Stripe ni apartan cupo Fundador.
+- `businesses.reserva_url` (sin campo en el panel): si existe, la ficha muestra "Reservar directo" con UTM `ficha_<slug>` y evento GA4 `reserva_directa_click`.
+- Permisos por columna (`businesses_permisos_columnas.sql`): el cliente no escribe plan, visibilidad ni contadores. Un campo nuevo editable en el panel necesita su `GRANT`.
+- **WhatsApp de la ficha:** SIEMPRE con `enlaceWhatsApp()` (`src/lib/contacto.js`), que agrega el 52. Hasta el 30-dic-2026 los enlaces salían sin
+  lada de país (10 dígitos) y el mensaje no llegaba al negocio: los `whatsapp_clicks` anteriores son toques, no contactos.

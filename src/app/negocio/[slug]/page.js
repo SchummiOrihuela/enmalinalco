@@ -5,6 +5,7 @@ import Link from 'next/link'
 import ReviewsList from '@/app/dashboard/ReviewsList'
 import { getBadge, getPriority } from '@/lib/plans'
 import ReviewForm from '@/app/dashboard/ReviewForm'
+import { enlaceWhatsApp } from '@/lib/contacto'
 import TrackedLink from '@/app/components/TrackedLink'
 import ContarVista from '@/app/components/ContarVista'
 import OpenBadge from '@/app/components/OpenBadge'
@@ -73,7 +74,25 @@ function to12h(t) {
   if (h === 0) h = 12
   return `${h}:${String(M).padStart(2, '0')} ${ap}`
 }
+// Agrega los UTM sin perder el #ancla. Solo https; cualquier otra cosa no se enlaza.
+function conUtm(url, campaign) {
+  if (!url?.startsWith('https://') || !URL.canParse(url)) return null
+  const u = new URL(url)
+  u.searchParams.set('utm_source', 'enmalinalco')
+  u.searchParams.set('utm_medium', 'referral')
+  u.searchParams.set('utm_campaign', campaign)
+  return u.href
+}
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
+
+// Ficha todavía no publicada, solo si quien la abre es su dueño.
+async function fichaPropia(supabase, slug) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return null
+  const { data } = await supabase
+    .from('businesses').select('*').eq('slug', slug).eq('owner_id', user.id).maybeSingle()
+  return data
+}
 
 export default async function NegocioPage({ params, searchParams }) {
   const { slug } = await params
@@ -81,9 +100,11 @@ export default async function NegocioPage({ params, searchParams }) {
   const supabase = await createClient()
 
   // Traer el negocio por slug (visible: activo o en periodo de gracia)
-  const { data: business } = await applyVisible(
+  const { data: visible } = await applyVisible(
     supabase.from('businesses').select('*').eq('slug', slug)
   ).maybeSingle()
+  // Si aún no es pública, solo su dueño con sesión puede verla (vista previa).
+  const business = visible || await fichaPropia(supabase, slug)
 
   if (!business) notFound()
   // Nunca mostrar títulos o descripciones GRITADOS.
@@ -150,9 +171,17 @@ export default async function NegocioPage({ params, searchParams }) {
     ? `$${Number(business.precio_desde).toLocaleString('es-MX')}`
     : (mPrecio ? `$${mPrecio[1].replace(/[.,]$/, '')}` : null)
 
+  // Dice qué lugar y de dónde viene: quien lo recibe puede atender varios.
+  const mensajeWa = esHospedaje
+    ? `Hola, vi *${business.name}* en enmalinalco.com y quiero reservar. ¿Tienen disponibilidad?`
+    : `Hola, vi *${business.name}* en enmalinalco.com y quiero información.`
+
+  // Página propia donde se reserva (`reserva_url`). Los UTM dicen desde qué ficha salió.
+  const reservaUrl = conUtm(business.reserva_url, `ficha_${business.slug}`)
+
   return (
     <PublicShell>
-      <ContarVista bid={business.id} origen={ref} />
+      {visible && <ContarVista bid={business.id} origen={ref} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
     <div style={{ maxWidth: 800, margin: '0 auto', padding: '32px 24px 80px' }}>
@@ -164,7 +193,15 @@ export default async function NegocioPage({ params, searchParams }) {
         .bc-sep{color:rgba(242,237,227,.3)}
         .bc-current{color:rgba(242,237,227,.55);min-width:0;overflow:hidden;
           text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+        .reserva a{text-align:center}
+        @media (max-width:560px){.reserva a{flex:1 1 100%;margin-left:0 !important}}
       `}</style>
+
+      {!visible && (
+        <p role="status" style={{ margin: '0 0 20px', padding: '12px 16px', borderRadius: 12, background: 'rgba(191,80,40,0.18)', border: '1px solid rgba(191,80,40,0.5)', color: '#F6F0E0', fontSize: 14, lineHeight: 1.5 }}>
+          <strong>Vista previa.</strong> Esta ficha todavía no es pública: solo tú la ves con tu sesión.
+        </p>
+      )}
 
       <nav className="bc" aria-label="Ruta de navegación">
         <Link href="/#categorias" className="bc-link">
@@ -200,20 +237,28 @@ export default async function NegocioPage({ params, searchParams }) {
       <PhotoGallery photos={photos || []} />
 
       {business.description && (
-        <p style={{ marginTop: 24 }}>{business.description}</p>
+        <p style={{ marginTop: 24, whiteSpace: 'pre-line' }}>{business.description}</p>
       )}
 
-      {(precioDesde || business.whatsapp) && (
-        <div style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px', borderRadius: 14, background: 'rgba(220,178,74,0.10)', border: '1px solid rgba(220,178,74,0.35)' }}>
+      {(precioDesde || business.whatsapp || reservaUrl) && (
+        <div className="reserva" style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px', borderRadius: 14, background: 'rgba(220,178,74,0.10)', border: '1px solid rgba(220,178,74,0.35)' }}>
           {precioDesde && (
             <div>
               <div style={{ fontSize: 12, color: 'rgba(240,232,212,0.65)', letterSpacing: '.04em' }}>{esHospedaje ? 'Noche desde' : 'Desde'}</div>
               <div style={{ fontSize: 24, fontWeight: 700, color: '#EBC66A' }}>{precioDesde} <span style={{ fontSize: 12, fontWeight: 500, opacity: .7 }}>MXN</span></div>
             </div>
           )}
-          {business.whatsapp && (
-            <TrackedLink bid={business.id} kind="whatsapp" href={`https://wa.me/${business.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola, los vi en enmalinalco.com y quiero ${esHospedaje ? 'reservar' : 'información'} en ${business.name}.`)}`} target="_blank" rel="noopener noreferrer"
+          {reservaUrl && (
+            <TrackedLink event="reserva_directa_click" eventParams={{ origen: `ficha_${business.slug}` }} href={reservaUrl} target="_blank" rel="noopener"
               style={{ marginLeft: 'auto', padding: '11px 20px', borderRadius: 9999, background: 'linear-gradient(180deg,#E7C86A,#DCB24A)', color: '#25201A', fontWeight: 700, textDecoration: 'none' }}>
+              Reservar directo →
+            </TrackedLink>
+          )}
+          {business.whatsapp && (
+            <TrackedLink bid={business.id} kind="whatsapp" href={enlaceWhatsApp(business.whatsapp, mensajeWa)} target="_blank" rel="noopener noreferrer"
+              style={{ padding: '11px 20px', borderRadius: 9999, fontWeight: 700, textDecoration: 'none', ...(reservaUrl
+                ? { border: '1px solid rgba(220,178,74,0.6)', color: '#EBC66A' }
+                : { marginLeft: 'auto', background: 'linear-gradient(180deg,#E7C86A,#DCB24A)', color: '#25201A' }) }}>
               {esHospedaje ? 'Reservar por WhatsApp →' : 'Escribir por WhatsApp →'}
             </TrackedLink>
           )}
@@ -231,7 +276,7 @@ export default async function NegocioPage({ params, searchParams }) {
               : null)
         const chips = []
         if (business.whatsapp) {
-          chips.push({ brand: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/${business.whatsapp.replace(/\D/g, '')}` })
+          chips.push({ brand: 'whatsapp', label: 'WhatsApp', href: enlaceWhatsApp(business.whatsapp, mensajeWa) })
         }
         if (business.instagram && social) {
           const ig = business.instagram.startsWith('http')

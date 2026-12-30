@@ -184,13 +184,12 @@ function mensajeAmigable(error) {
   const t = `${error?.code || ''} ${error?.message || ''}`.toLowerCase()
   if (t.includes('23505') || t.includes('duplicate')) {
     if (t.includes('slug')) return 'esa dirección ya la usa otro negocio. Toca "Cambiar" y prueba otra (por ejemplo, agrega tu colonia).'
-    return 'ya tienes un negocio registrado con esta cuenta.'
   }
   if (t.includes('network') || t.includes('fetch')) return 'no hay conexión. Revisa tu internet e intenta de nuevo.'
   return 'no pudimos guardar. Intenta de nuevo y, si sigue, escríbenos con el botón de ayuda.'
 }
 
-export default function BusinessForm({ business, userId }) {
+export default function BusinessForm({ business, userId, adicional }) {
   const [name, setName] = useState(business?.name || '')
   const [description, setDescription] = useState(business?.description || '')
   const [category, setCategory] = useState(business?.category || '')
@@ -211,21 +210,25 @@ export default function BusinessForm({ business, userId }) {
     if (!finalSlug) { setMsg('Error: el nombre necesita al menos una letra o número.'); return }
     setMsg('Guardando...')
     const datos = { name: nombreBonito(name.trim()), description: textoBonito(description), category, giro: giro.trim() || null, precio_desde: parseInt(precio, 10) > 0 ? parseInt(precio, 10) : null, slug: finalSlug, owner_id: userId }
-    let error
+    let error, creado
     if (business) {
       ({ error } = await supabase
         .from('businesses')
         .update(datos)
         .eq('id', business.id))
     } else {
-      ({ error } = await supabase
+      ({ data: creado, error } = await supabase
         .from('businesses')
-        .insert(datos))
+        .insert(datos)
+        .select('id')
+        .single())
     }
     if (error) {
       setMsg('Error: ' + mensajeAmigable(error))
     } else {
       if (!business) registrarPaso('ficha')
+      // Segundo negocio en adelante: abre el panel de la ficha recién creada.
+      if (adicional) { router.push(`/dashboard?negocio=${creado.id}`); return }
       setSlug(finalSlug)
       setName(datos.name)
       setDescription(datos.description)
@@ -245,7 +248,7 @@ export default function BusinessForm({ business, userId }) {
         color: 'var(--ink)',
         margin: '0 0 20px',
       }}>
-        {business ? 'Editar negocio' : 'Crear negocio'}
+        {business ? 'Editar negocio' : adicional ? 'Agregar otro negocio' : 'Crear negocio'}
       </h2>
 
       <label style={labelStyle}>Nombre</label>

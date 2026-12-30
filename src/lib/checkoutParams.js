@@ -17,11 +17,13 @@ const AVISO = {
 }
 
 export function buildCheckoutParams({ price, periodo = 'mensual', origin, metadata, founderCoupon }) {
+  // Con varios negocios en la cuenta, se regresa al que se estaba pagando.
+  const cual = metadata?.businessId ? `&negocio=${metadata.businessId}` : ''
   const params = {
     mode: 'subscription',
     line_items: [{ price, quantity: 1 }],
-    success_url: `${origin}/dashboard?success=true`,
-    cancel_url: `${origin}/dashboard?canceled=true`,
+    success_url: `${origin}/dashboard?success=true${cual}`,
+    cancel_url: `${origin}/dashboard?canceled=true${cual}`,
     metadata,
     subscription_data: { metadata },
     custom_text: { submit: { message: AVISO[periodo] } },
