@@ -187,6 +187,8 @@ export default async function NegocioPage({ params, searchParams }) {
         .bc-sep{color:rgba(242,237,227,.3)}
         .bc-current{color:rgba(242,237,227,.55);min-width:0;overflow:hidden;
           text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+        .reserva a{text-align:center}
+        @media (max-width:560px){.reserva a{flex:1 1 100%;margin-left:0 !important}}
       `}</style>
 
       {!visible && (
@@ -233,7 +235,7 @@ export default async function NegocioPage({ params, searchParams }) {
       )}
 
       {(precioDesde || business.whatsapp || reservaUrl) && (
-        <div style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px', borderRadius: 14, background: 'rgba(220,178,74,0.10)', border: '1px solid rgba(220,178,74,0.35)' }}>
+        <div className="reserva" style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px', borderRadius: 14, background: 'rgba(220,178,74,0.10)', border: '1px solid rgba(220,178,74,0.35)' }}>
           {precioDesde && (
             <div>
               <div style={{ fontSize: 12, color: 'rgba(240,232,212,0.65)', letterSpacing: '.04em' }}>{esHospedaje ? 'Noche desde' : 'Desde'}</div>
