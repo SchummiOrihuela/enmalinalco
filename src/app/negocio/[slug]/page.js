@@ -173,7 +173,7 @@ export default async function NegocioPage({ params, searchParams }) {
 
   // Dice qué lugar y de dónde viene: quien lo recibe puede atender varios.
   const mensajeWa = esHospedaje
-    ? `Hola, vi *${business.name}* en enmalinalco.com y quiero reservar. ¿Tienen disponibilidad?`
+    ? `¡Hola! Encontré 🏡 *${business.name}* en enmalinalco.com y me encantó 🌿 ¿Me ayudas con disponibilidad y precio para mis fechas?`
     : `Hola, vi *${business.name}* en enmalinalco.com y quiero información.`
 
   // Página propia donde se reserva (`reserva_url`). Los UTM dicen desde qué ficha salió.
