@@ -48,12 +48,21 @@ export function terminaEl(sub) {
 const VIGENTES = ['active', 'trialing', 'past_due', 'unpaid']
 
 // Suscripción vigente del negocio (la más reciente) o null.
+// La búsqueda de Stripe tarda (normalmente menos de un minuto) en incluir una
+// suscripción nueva; por eso también se revisa la lista de la última hora. Sin
+// esto, quien acaba de pagar vería "no tienes ningún cobro" y podría pagar dos veces.
 export async function suscripcionDe(businessId) {
-  const { data } = await getStripe().subscriptions.search({
-    query: `metadata['businessId']:'${businessId}'`,
-    limit: 20,
-  })
-  return data.filter((s) => VIGENTES.includes(s.status)).sort((a, b) => b.created - a.created)[0] || null
+  const { subscriptions } = getStripe()
+  const [busqueda, recientes] = await Promise.all([
+    subscriptions.search({ query: `metadata['businessId']:'${businessId}'`, limit: 20 }),
+    subscriptions.list({ created: { gte: Math.floor(Date.now() / 1000) - 3600 }, limit: 100 }),
+  ])
+  // La lista va primero: si una sale en las dos, su versión es la más fresca.
+  const vistas = new Map()
+  for (const s of [...recientes.data, ...busqueda.data]) {
+    if (s.metadata?.businessId === businessId && !vistas.has(s.id)) vistas.set(s.id, s)
+  }
+  return [...vistas.values()].filter((s) => VIGENTES.includes(s.status)).sort((a, b) => b.created - a.created)[0] || null
 }
 
 // Configuración del portal de clientes, marcada con metadata.uso = "panel".
