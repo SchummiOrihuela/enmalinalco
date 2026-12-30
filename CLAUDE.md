@@ -277,7 +277,8 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   NUNCA `maybeSingle()` por `owner_id`. Selector: `SelectorNegocio.js`. Checkout y portal de Stripe regresan con `?negocio=`.
 - Ficha no publicada: su dueño la ve en `/negocio/<slug>` con aviso; los demás reciben 404.
 - Cuentas de `OWNER_EMAILS`: publican sin pagar con `/api/negocio/publicar` (Ocēlōtl). No tocan Stripe ni apartan cupo Fundador.
-- `businesses.reserva_url` (sin campo en el panel): si existe, la ficha muestra "Reservar directo" con UTM `ficha_<slug>` y evento GA4 `reserva_directa_click`.
+- `businesses.reserva_url` (sin campo en el panel): si existe, bajo el botón de WhatsApp sale el enlace discreto "Conoce más en <sitio>" con UTM
+  `ficha_<slug>` y evento GA4 `reserva_directa_click`. Un SOLO botón de reserva por ficha (Schummi, 29-dic-2026): no volver a poner dos.
 - Permisos por columna (`businesses_permisos_columnas.sql`): el cliente no escribe plan, visibilidad ni contadores. Un campo nuevo editable en el panel necesita su `GRANT`.
 - **WhatsApp de la ficha:** SIEMPRE con `enlaceWhatsApp()` (`src/lib/contacto.js`), que agrega el 52. Hasta el 30-dic-2026 los enlaces salían sin
   lada de país (10 dígitos) y el mensaje no llegaba al negocio: los `whatsapp_clicks` anteriores son toques, no contactos.

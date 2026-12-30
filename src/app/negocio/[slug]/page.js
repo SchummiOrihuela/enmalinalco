@@ -205,8 +205,13 @@ export default async function NegocioPage({ params, searchParams }) {
         .bc-sep{color:rgba(242,237,227,.3)}
         .bc-current{color:rgba(242,237,227,.55);min-width:0;overflow:hidden;
           text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
-        .reserva a{text-align:center}
-        @media (max-width:560px){.reserva a{flex:1 1 100%;margin-left:0 !important}}
+        .reserva-accion{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+        .reserva-btn{width:100%;padding:11px 20px;border-radius:9999px;background:linear-gradient(180deg,#E7C86A,#DCB24A);
+          color:#25201A;font-weight:700;text-decoration:none}
+        .reserva-web{padding:8px 6px 4px;font-size:13px;color:rgba(240,232,212,.72);text-decoration:underline;
+          text-decoration-color:rgba(220,178,74,.5);text-underline-offset:3px}
+        .reserva-web:hover{color:#EBC66A}
+        @media (max-width:560px){.reserva-accion{flex:1 1 100%;margin-left:0}.reserva-web{padding:12px 6px 8px}}
       `}</style>
 
       {!visible && (
@@ -260,19 +265,23 @@ export default async function NegocioPage({ params, searchParams }) {
               <div style={{ fontSize: 24, fontWeight: 700, color: '#EBC66A' }}>{precioDesde} <span style={{ fontSize: 12, fontWeight: 500, opacity: .7 }}>MXN</span></div>
             </div>
           )}
-          {reservaUrl && (
-            <TrackedLink event="reserva_directa_click" eventParams={{ origen: `ficha_${business.slug}` }} href={reservaUrl} target="_blank" rel="noopener"
-              style={{ marginLeft: 'auto', padding: '11px 20px', borderRadius: 9999, background: 'linear-gradient(180deg,#E7C86A,#DCB24A)', color: '#25201A', fontWeight: 700, textDecoration: 'none' }}>
-              Reservar directo →
-            </TrackedLink>
-          )}
-          {business.whatsapp && (
-            <TrackedLink bid={business.id} kind="whatsapp" href={enlaceWhatsApp(business.whatsapp, mensajeWa)} target="_blank" rel="noopener noreferrer"
-              style={{ padding: '11px 20px', borderRadius: 9999, fontWeight: 700, textDecoration: 'none', ...(reservaUrl
-                ? { border: '1px solid rgba(220,178,74,0.6)', color: '#EBC66A' }
-                : { marginLeft: 'auto', background: 'linear-gradient(180deg,#E7C86A,#DCB24A)', color: '#25201A' }) }}>
-              {esHospedaje ? 'Reservar por WhatsApp →' : 'Escribir por WhatsApp →'}
-            </TrackedLink>
+          {(business.whatsapp || reservaUrl) && (
+            <div className="reserva-accion">
+              {business.whatsapp ? (
+                <TrackedLink bid={business.id} kind="whatsapp" href={enlaceWhatsApp(business.whatsapp, mensajeWa)} target="_blank" rel="noopener noreferrer" className="reserva-btn">
+                  {esHospedaje ? 'Reservar por WhatsApp →' : 'Escribir por WhatsApp →'}
+                </TrackedLink>
+              ) : (
+                <TrackedLink event="reserva_directa_click" eventParams={{ origen: `ficha_${business.slug}` }} href={reservaUrl} target="_blank" rel="noopener" className="reserva-btn">
+                  Reservar directo →
+                </TrackedLink>
+              )}
+              {business.whatsapp && reservaUrl && (
+                <TrackedLink event="reserva_directa_click" eventParams={{ origen: `ficha_${business.slug}` }} href={reservaUrl} target="_blank" rel="noopener" className="reserva-web">
+                  Conoce más en {new URL(reservaUrl).hostname.replace(/^www\./, '')}
+                </TrackedLink>
+              )}
+            </div>
           )}
         </div>
       )}
