@@ -727,8 +727,8 @@ export const ARTICULOS = [
     fechaDisplay: '30 de diciembre de 2026',
     autor: 'Equipo En Malinalco',
     lectura: '7 min',
-    imagen: '/img/hero/portada-m.webp',
-    imagenAlt: 'Calle empedrada de Malinalco con luz de la tarde y la torre de la parroquia al fondo',
+    imagen: '/img/articulos/puente-febrero-malinalco.webp',
+    imagenAlt: 'Plaza de Malinalco con su explanada, árboles y un cerro verde al fondo',
     cuerpo: [
       { t: 'p', html: 'El primer puente del año cae justo cuando Malinalco está seco y soleado: buen clima para subir al cerro, comer sin prisa y caminar el pueblo. Tres días alcanzan para todo eso. Aquí va el plan completo, con lo que casi nadie avisa: <strong>qué cierra el lunes</strong>.' },
       { t: 'callout', titulo: 'Las fechas', items: [
