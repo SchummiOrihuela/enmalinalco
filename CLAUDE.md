@@ -246,6 +246,9 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - "No se suma con Fundadores" se dice SOLO en la FAQ (y el aviso del checkout), no junto a los planes. En el panel, "Cancelas cuando quieras" y el
   botón salen solo si hay suscripción en Stripe; sin ella (negocio activo sin cobro en línea) se dice que no hay nada que cancelar. "Mi suscripción" en la barra → `#planes`.
 
+- **Gracia de 7 días (dic 2026):** depende de DOS cosas que deben coincidir: `applyVisible()` y las políticas RLS (`supabase/sql/gracia_visible.sql`).
+  `suscripcionDe()` une la búsqueda de Stripe con la lista de la última hora, porque la búsqueda tarda en ver un pago nuevo.
+
 ## Ciudad de la visita y freno a robots (dic 2026)
 - `events.city` (cabecera `x-vercel-ip-city`, leída con `geoDeCabeceras()`). "¿De dónde vienen?" muestra "Toluca" si es México y
   "Dallas - Estados Unidos" si es de fuera (`lugarDeVisita()`). Lo anterior al cambio no tiene ciudad: sale estado o país hasta

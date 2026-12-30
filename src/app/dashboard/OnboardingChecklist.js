@@ -22,6 +22,8 @@ export default function OnboardingChecklist({ business, photos, hours }) {
   if (business && hechos === pasos.length) return null
   const siguiente = pasos.find((p) => !p.ok)
   const visible = !!business?.is_active
+  // Canceló y terminó lo pagado: su ficha sigue a la vista unos días más.
+  const enGracia = !visible && !!business?.grace_until && new Date(business.grace_until) > new Date()
 
   return (
     <div style={{
@@ -35,8 +37,12 @@ export default function OnboardingChecklist({ business, photos, hours }) {
         }}>
           <span aria-hidden="true">👁️</span>
           <span>
-            <strong>Tu ficha todavía no es visible para los turistas.</strong>{' '}
-            {business
+            <strong>{enGracia
+              ? `Tu plan terminó, pero tu ficha sigue visible hasta el ${new Date(business.grace_until).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'long' })}.`
+              : 'Tu ficha todavía no es visible para los turistas.'}</strong>{' '}
+            {enGracia
+              ? <><a href="#planes" style={{ color: 'var(--terra)', fontWeight: 700 }}>Reactiva tu plan</a> antes de esa fecha y no se oculta.</>
+              : business
               ? <>Completa los pasos y <a href="#planes" style={{ color: 'var(--terra)', fontWeight: 700 }}>activa tu plan</a>: en ese momento sales en el directorio, el buscador y el mapa.</>
               : <>Empieza aquí abajo con el nombre de tu negocio. Son 5 pasos y toman unos 10 minutos.</>}
           </span>
