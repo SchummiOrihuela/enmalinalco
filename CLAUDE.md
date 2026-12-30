@@ -209,6 +209,9 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - `src/lib/paymentsHealth.js` (`runPaymentsHealth`): env, cuenta Stripe (charges/payouts), 3 precios vs `plans.js`,
   cupón Fundadores, Supabase; en modo `deep` además webhook habilitado con eventos `WEBHOOK_EVENTS`, entregas
   fallidas 72 h y un checkout REAL que se expira al instante (`metadata.healthcheck=1`).
+- **Revisión diaria (30-dic-2026, pedido de Schummi):** el mismo cron corre también `runWebHealth()` (`src/lib/webHealth.js`): páginas principales, cada
+  ficha visible con su `wa.me/52…` leído del HTML publicado (sin usar `enlaceWhatsApp()`, para no heredar su error), ingreso y base de datos. Un solo
+  correo, solo si algo falla. Semáforo público `/api/health/web`. `.github/workflows/vigilante.yml` consulta los dos semáforos desde fuera de Vercel.
 - Cron diario `/api/cron/payments-health` (14:00 UTC = 8 am CDMX, `CRON_SECRET`): si falla, correo al dueño vía Resend.
 - Semáforo público `/api/health/pagos` (200/503, sin detalles, caché 10 min) para UptimeRobot/Better Stack.
 - Webhook maneja `invoice.payment_failed` → correo "Cobro rechazado" con link de la factura. El endpoint de Stripe
