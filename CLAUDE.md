@@ -294,3 +294,7 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   (`FaqForm.js`, `#sec-preguntas`) con sugerencias por giro; el ejemplo sale en gris y nunca se guarda solo.
 - En la ficha: botón bajo el precio + ventana (`PreguntasFicha.js`, `<dialog>`). Sin preguntas, no hay botón. Evento GA4 `preguntas_abiertas`. JSON-LD `FAQPage`.
 - En la ficha, todo JSON-LD pasa por `jsonLd()`: escapa `<` porque los textos los escribe el dueño.
+
+## Fotos: cada quien en su carpeta (30-dic-2026, pedido de Schummi)
+- Storage `business-photos`: la ruta es `<id del negocio>/<archivo>` y las políticas solo dejan subir o borrar en negocios propios, visibles o no
+  (`supabase/sql/fotos_carpeta_propia.sql`, ya aplicado). Si cambia la ruta en `PhotosForm.js`, cambia también la política.
