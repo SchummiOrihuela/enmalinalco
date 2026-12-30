@@ -1,0 +1,19 @@
+# Vigilante EXTERNO: si Vercel se cae, su propio cron no puede avisar.
+# Corre 7:40 am hora de México (GitHub puede retrasarlo). Si falla, GitHub manda
+# el correo de "workflow failed" al dueño. El detalle está en los logs de Vercel.
+name: Vigilante diario
+on:
+  schedule:
+    - cron: '40 13 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Web, WhatsApp, ingreso y base de datos
+        run: curl -fsS --retry 2 --retry-delay 20 --retry-all-errors --max-time 60 https://enmalinalco.com/api/health/web
+      - name: Pagos con Stripe
+        if: always()
+        run: curl -fsS --retry 2 --retry-delay 20 --retry-all-errors --max-time 60 https://enmalinalco.com/api/health/pagos

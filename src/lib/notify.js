@@ -102,6 +102,23 @@ export function cambioSuscripcionEmail({ nombre, texto }) {
   }
 }
 
+// Revisión diaria (cron payments-health): `web` y `pagos` son los resultados de
+// runWebHealth y runPaymentsHealth. Primero lo que falla, luego lo que sí está bien.
+export function alertaRevisionEmail({ web, pagos }) {
+  const fallas = [...web.fallas, ...pagos.fallas]
+  const bien = [...web.checks, ...pagos.checks].filter((c) => c.ok)
+  const hora = new Date(web.at).toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })
+  const lista = (cs) => cs.map((c) => `<li><strong>${escapar(c.name)}</strong>: ${escapar(c.detail)}</li>`).join('')
+  return {
+    subject: `🚨 enmalinalco.com: ${fallas.length} falla${fallas.length === 1 ? '' : 's'} en la revisión diaria`,
+    html: `<p>La revisión de las ${hora} (hora de México) encontró esto:</p>
+<ul>${lista(fallas)}</ul>
+${pagos.ok ? '' : '<p>Mientras fallen los pagos, es posible que los negocios no puedan contratar o que su ficha no se active. Mira Stripe → Developers → Webhooks / Logs.</p>'}
+<p>Lo que sí está bien:</p>
+<ul>${lista(bien)}</ul>`,
+  }
+}
+
 // Cobro rechazado (tarjeta vencida, sin fondos…). Stripe reintenta
 // solo, pero si nadie le avisa al negocio, termina en cancelación silenciosa.
 export function pagoFallidoEmail({ nombre, monto, intento, siguienteIntento, factura }) {
