@@ -31,7 +31,7 @@ async function founderSpotAvailable() {
 
 // Lleva al portal de Stripe a confirmar el cambio. Al subir de plan se cobra la
 // diferencia; al bajar (o pasar de anual a mensual) aplica al terminar lo pagado.
-async function cambiarPlan({ actual, price, periodo, origin }) {
+async function cambiarPlan({ actual, price, periodo, origin, businessId }) {
   const item = actual.items.data[0];
   const descuento = actual.discounts?.length > 0;
   if (descuento && periodo === 'anual' && planDePrecio(item.price).periodo === 'mensual') {
@@ -41,7 +41,7 @@ async function cambiarPlan({ actual, price, periodo, origin }) {
     type: 'subscription_update_confirm',
     subscription_update_confirm: { subscription: actual.id, items: [{ id: item.id, price, quantity: 1 }] },
   };
-  const { url } = await abrirPortal({ customer: actual.customer, origin, flujo });
+  const { url } = await abrirPortal({ customer: actual.customer, origin, flujo, businessId });
   return { url, cambio: true };
 }
 
@@ -66,7 +66,7 @@ export async function POST(request) {
 
     // Si ya paga, se CAMBIA su suscripción; un checkout nuevo le cobraría dos.
     const actual = await suscripcionDe(negocio.id);
-    if (actual) return NextResponse.json(await cambiarPlan({ actual, price, periodo, origin }));
+    if (actual) return NextResponse.json(await cambiarPlan({ actual, price, periodo, origin, businessId: negocio.id }));
 
     // Elegibilidad Fundador: pago mensual (el anual ya trae su descuento),
     // tiers elegibles y si aún hay cupo.

@@ -43,7 +43,7 @@ export async function POST(request) {
       ? { type: 'subscription_cancel', subscription_cancel: { subscription: sub.id } }
       : undefined
     const origin = request.headers.get('origin') || new URL(request.url).origin
-    const { url } = await abrirPortal({ customer: sub.customer, origin, flujo })
+    const { url } = await abrirPortal({ customer: sub.customer, origin, flujo, businessId: negocio.id })
     return NextResponse.json({ url })
   } catch (err) {
     console.error('suscripcion POST:', err)
