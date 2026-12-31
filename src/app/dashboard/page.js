@@ -23,6 +23,7 @@ import FeedbackButton from './FeedbackButton'
 import OnboardingChecklist from './OnboardingChecklist'
 import PanelEmbudo from './PanelEmbudo'
 import StatCards from './StatCards'
+import LatidoFicha from './LatidoFicha'
 import SelectorNegocio from './SelectorNegocio'
 import PublicarFicha from './PublicarFicha'
 import {
@@ -270,29 +271,38 @@ export default async function DashboardPage({ searchParams }) {
         flexWrap: 'wrap',
         borderBottom: '1px solid rgba(220,178,74,0.18)',
       }}>
-        <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '11px', textDecoration: 'none' }}>
-          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M2,16 C3,8.5 9,3.5 16,3.5 C23,3.5 29,8.5 30,16 Z" fill="#3F6B4B"/>
-            <path d="M8,18.4 L24,18.4 L28,26.6 L4,26.6 Z" fill="#CBBBA0"/>
-            <path d="M6.6,24.3 L25.4,24.3 M7.5,22 L24.5,22 M8.4,19.9 L23.6,19.9" stroke="#9A8A6E" strokeWidth="0.7" strokeLinecap="round"/>
-            <path d="M8,18.4 L4,26.6 M24,18.4 L28,26.6" stroke="#A99A7E" strokeWidth="0.6"/>
-            <rect x="7.6" y="12.9" width="16.8" height="5.6" fill="#BBAA8D"/>
-            <rect x="9.4" y="14.2" width="2.4" height="4.3" fill="#33281D"/>
-            <rect x="20.2" y="14.2" width="2.4" height="4.3" fill="#33281D"/>
-            <path d="M14,18.5 L14,14.6 C14,13.6 14.9,13.1 16,13.1 C17.1,13.1 18,13.6 18,14.6 L18,18.5 Z" fill="#2A2016"/>
-            <path d="M16,3.2 C18.4,6.8 22,10.6 25,12.9 L7,12.9 C10,10.6 13.6,6.8 16,3.2 Z" fill="#D9A94A"/>
-            <path d="M8.8,11.6 Q16,8.8 23.2,11.6 M10.4,9.6 Q16,7.4 21.6,9.6 M12,7.7 Q16,6.2 20,7.7" stroke="#B0863A" strokeWidth="0.55" fill="none"/>
-            <circle cx="16" cy="3.4" r="0.7" fill="#B0863A"/>
-          </svg>
-          <span style={{
-            fontFamily: "'Cormorant Garamond', Georgia, serif",
-            fontSize: '24px',
-            color: '#F2EDE3',
-            letterSpacing: '-0.01em',
+        <div className="dash-marca">
+          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '11px', textDecoration: 'none' }}>
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M2,16 C3,8.5 9,3.5 16,3.5 C23,3.5 29,8.5 30,16 Z" fill="#3F6B4B"/>
+              <path d="M8,18.4 L24,18.4 L28,26.6 L4,26.6 Z" fill="#CBBBA0"/>
+              <path d="M6.6,24.3 L25.4,24.3 M7.5,22 L24.5,22 M8.4,19.9 L23.6,19.9" stroke="#9A8A6E" strokeWidth="0.7" strokeLinecap="round"/>
+              <path d="M8,18.4 L4,26.6 M24,18.4 L28,26.6" stroke="#A99A7E" strokeWidth="0.6"/>
+              <rect x="7.6" y="12.9" width="16.8" height="5.6" fill="#BBAA8D"/>
+              <rect x="9.4" y="14.2" width="2.4" height="4.3" fill="#33281D"/>
+              <rect x="20.2" y="14.2" width="2.4" height="4.3" fill="#33281D"/>
+              <path d="M14,18.5 L14,14.6 C14,13.6 14.9,13.1 16,13.1 C17.1,13.1 18,13.6 18,14.6 L18,18.5 Z" fill="#2A2016"/>
+              <path d="M16,3.2 C18.4,6.8 22,10.6 25,12.9 L7,12.9 C10,10.6 13.6,6.8 16,3.2 Z" fill="#D9A94A"/>
+              <path d="M8.8,11.6 Q16,8.8 23.2,11.6 M10.4,9.6 Q16,7.4 21.6,9.6 M12,7.7 Q16,6.2 20,7.7" stroke="#B0863A" strokeWidth="0.55" fill="none"/>
+              <circle cx="16" cy="3.4" r="0.7" fill="#B0863A"/>
+            </svg>
+            <span style={{
+              fontFamily: "'Cormorant Garamond', Georgia, serif",
+              fontSize: '24px',
+              color: '#F2EDE3',
+              letterSpacing: '-0.01em',
+            }}>
+              en<em style={{ color: 'var(--verde-lt)', fontStyle: 'italic' }}>malinalco</em>
+            </span>
+          </Link>
+          {/* Cuenta con la que se entró */}
+          <div className="dash-cuenta" title={`Sesión activa: ${user.email}`} style={{
+            marginTop: '2px', fontSize: '12px', lineHeight: 1.3, color: 'rgba(242,237,227,0.72)',
+            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>
-            en<em style={{ color: 'var(--verde-lt)', fontStyle: 'italic' }}>malinalco</em>
-          </span>
-        </Link>
+            {user.email}
+          </div>
+        </div>
         <div className="dash-topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           {business && <TierNav plan={business.plan} isActive={business.is_active} />}
           {business && <PreviewSpace slug={business.slug} />}
@@ -348,18 +358,15 @@ export default async function DashboardPage({ searchParams }) {
               100% { box-shadow: 0 0 0 0 rgba(220,178,74,0); transform: scale(1); }
             }
             .dash-badge-pulse { animation: dashBadgePulse 1.9s ease-out infinite; }
-            .ecg { width: 100%; height: 28px; display: block; margin-bottom: 10px; }
-            .ecg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-            .ecg-base { stroke: rgba(95,184,116,0.22); stroke-width: 2; }
-            .ecg-run {
-              stroke: #5FB874; stroke-width: 2.5;
-              filter: drop-shadow(0 0 4px rgba(95,184,116,0.85));
-            }
             @media (prefers-reduced-motion: reduce) {
               .dash-badge-pulse { animation: none; }
             }
+            .dash-marca { min-width: 0; max-width: 100%; }
+            .dash-cuenta { max-width: 260px; }
             /* Barra superior — distribución en móvil */
             @media (max-width: 600px) {
+              .dash-marca { text-align: center; }
+              .dash-cuenta { max-width: 100%; }
               .dash-header { flex-direction: column; align-items: stretch; gap: 14px; }
               .dash-topbar-actions { width: 100%; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 10px; }
               .dash-topbar-actions > * { max-width: 100%; }
@@ -382,54 +389,29 @@ export default async function DashboardPage({ searchParams }) {
           }}>
             {business ? business.name : agregando ? 'Otro negocio' : 'Tu negocio'}
           </h1>
-          <div style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '12px',
-            alignItems: 'center',
-            fontSize: '14px',
-          }}>
-            <span style={{ color: 'rgba(246,240,224,0.72)' }}>Sesión activa: {user.email}</span>
-            {business && <BotonCancelar businessId={business.id} isActive={business.is_active} />}
-          </div>
+          {business && <BotonCancelar businessId={business.id} isActive={business.is_active} style={{ marginBottom: '16px', textAlign: 'right' }} />}
 
           {business && (() => {
             const tier = getPriority(business.plan)
             // Básico (todos los planes): vistas + contactos directos.
             const stats = [
-              { brand: 'views', label: 'Vistas de tu ficha', total: business.view_count, last: business.views_last_month },
-              { brand: 'whatsapp', label: 'Contactos por WhatsApp', total: business.whatsapp_clicks, last: business.whatsapp_clicks_last_month },
+              { brand: 'views', label: 'Vistas', total: business.view_count, last: business.views_last_month },
+              { brand: 'whatsapp', label: 'WhatsApp', total: business.whatsapp_clicks, last: business.whatsapp_clicks_last_month },
               { brand: 'phone', label: 'Llamadas', total: business.phone_clicks, last: business.phone_clicks_last_month },
-              { brand: 'maps', label: 'Vieron tu ubicación', total: business.maps_clicks, last: business.maps_clicks_last_month },
+              { brand: 'maps', label: 'Ubicación', total: business.maps_clicks, last: business.maps_clicks_last_month },
             ]
             // Inteligencia de redes (Cuāuhtli en adelante).
             if (tier >= 2) {
               stats.push(
-                { brand: 'instagram', label: 'Clics en Instagram', total: business.instagram_clicks, last: business.instagram_clicks_last_month },
-                { brand: 'facebook', label: 'Clics en Facebook', total: business.facebook_clicks, last: business.facebook_clicks_last_month },
+                { brand: 'instagram', label: 'Instagram', total: business.instagram_clicks, last: business.instagram_clicks_last_month },
+                { brand: 'facebook', label: 'Facebook', total: business.facebook_clicks, last: business.facebook_clicks_last_month },
               )
             }
             return (
-              <div style={{ marginTop: '22px' }}>
+              <div>
                 <StatCards stats={stats} />
 
-                <div className="oj-zoom" style={{
-                  margin: '16px 0 0', padding: '14px 18px', borderRadius: '12px',
-                  background: 'rgba(220,178,74,0.10)', borderLeft: '4px solid var(--oro)',
-                }}>
-                  {/* Electro: el "pulso" / salud de tu página */}
-                  <svg className="ecg" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true">
-                    <path className="ecg-base" pathLength="100" d="M0,16 H120 l5,-2 4,2 H140 l3,5 4,-20 4,24 3,-7 4,0 H300" />
-                    <path className="ecg-run" pathLength="100" strokeDasharray="16 84" d="M0,16 H120 l5,-2 4,2 H140 l3,5 4,-20 4,24 3,-7 4,0 H300">
-                      <animate attributeName="stroke-dashoffset" from="100" to="0" dur="2.4s" calcMode="linear" repeatCount="indefinite" />
-                    </path>
-                  </svg>
-                  <p style={{
-                    margin: 0, fontSize: '14px', color: 'rgba(246,240,224,0.92)', lineHeight: 1.6,
-                  }}>
-                    Esto es lo que tu presencia en En Malinalco te genera: <strong>cuánta gente descubre tu negocio y te contacta cada mes</strong> — la razón de ser de tu plan. El número grande es tu total; el <strong style={{ color: '#7FD894' }}>▲</strong>, lo que sumaste este mes.
-                  </p>
-                </div>
+                <LatidoFicha />
 
                 {/* El Pulso de Malinalco — demanda del pueblo (todos los tiers) */}
                 <MalinalcoPulse pulse={pulse} />
