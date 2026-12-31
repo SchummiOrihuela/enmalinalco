@@ -468,7 +468,9 @@ export function heatmap(events = []) {
   const mejorTexto = mejor && mejor.suma > 0
     ? `${DOW[mejor.dow]} de ${mejor.h}:00 a ${mejor.h + 3}:00`
     : null
-  return { grid, max, dias: DOW, mejorTexto }
+  // Versión corta para la entrada del panel; con menos de 3 en la franja no se opina.
+  const mejorCorto = mejor && mejor.suma >= 3 ? `${DOW[mejor.dow]} ${mejor.h}–${mejor.h + 3} h` : null
+  return { grid, max, dias: DOW, mejorTexto, mejorCorto }
 }
 
 // Atribución: cuántas interacciones trajo cada origen (historia/evento/etc).

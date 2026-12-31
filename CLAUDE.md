@@ -36,6 +36,8 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - **ROI visible (nov 2026):** `roiEstimado` ya se renderiza en el panel (tarjeta "Tu
   mensualidad, en perspectiva", Cuāuhtli+ cuando hay contactos del mes) y en el PDF export.
   Antes se calculaba pero no se mostraba (solo salía en el correo mensual).
+- **Entrada al Ojo de Jaguar (31-dic-2026, elegida por Schummi, "Mirada con placa"):** `dashboard/EntradaOjo.js`. Placa de oro con datos reales: acciones de la
+  semana y hora pico (`heatmap().mejorCorto`; desde Cuāuhtli, con 10+ interacciones en 90 días y 3+ en la franja). Sin dato, no aparece.
 - **Oportunidad perdida (nov 2026):** `oportunidadPerdida()` en `insights.js` + tarjeta
   "Lo que se quedó en la mesa" (Cuāuhtli+). Encuadre de pérdida honesto y conservador
   (captura 1 de cada 10, piso de 10 visitas); también en el PDF export. No está en el correo aún.

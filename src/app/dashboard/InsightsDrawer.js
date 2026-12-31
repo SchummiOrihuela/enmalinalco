@@ -12,6 +12,7 @@ import { useState, useEffect, useRef, Fragment } from 'react'
 import { createClient } from '@/lib/supabaseBrowser'
 import OjoJaguar, { ojoJaguarSVG } from '@/app/components/OjoJaguar'
 import { pesos } from '@/lib/insights'
+import EntradaOjo from './EntradaOjo'
 
 const RED_META = {
   instagram: { label: 'Instagram' },
@@ -529,6 +530,9 @@ export default function InsightsDrawer({ insights }) {
     return `${tasa.contactos} contactos de ${tasa.vistas} vistas. Si sumas ~${extra} visitas más, al mismo ritmo serían ~${nuevos} contactos nuevos: súbele a redes.`
   })()
 
+  // Hora pico en la entrada: desde Cuāuhtli (igual que "¿A qué hora te buscan?") y con datos suficientes.
+  const franja = tier >= 2 && fase2?.total >= 10 ? fase2.heatmap?.mejorCorto || null : null
+
   // Vistas vs. mes pasado + a qué se debe.
   const vPct = mom && mom.vistas.pct !== null ? mom.vistas.pct : null
   const vistasRazon = vPct === null ? null
@@ -538,18 +542,12 @@ export default function InsightsDrawer({ insights }) {
 
   return (
     <>
-      {/* Animaciones premium: latido del botón y glow de la lectura */}
+      {/* Animaciones premium: glow de la lectura */}
       <style>{`
-        @keyframes ojoLatido {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(220,178,74,0.0), 0 6px 22px rgba(0,0,0,0.22); transform: scale(1); }
-          50%      { box-shadow: 0 0 26px 3px rgba(220,178,74,0.5), 0 6px 22px rgba(0,0,0,0.22); transform: scale(1.012); }
-        }
-        @keyframes ojoChip { 0%,100% { opacity: .65 } 50% { opacity: 1 } }
         @keyframes ojoGlow {
           0%, 100% { border-color: rgba(124,182,137,0.28); box-shadow: 0 0 0 0 rgba(143,211,160,0); }
           50%      { border-color: rgba(143,211,160,0.65); box-shadow: 0 0 20px -2px rgba(143,211,160,0.35); }
         }
-        .ojo-btn:hover { filter: brightness(1.1); animation-play-state: paused; transform: scale(1.025); }
         @keyframes ventajaShine { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
         @keyframes ventajaGlow {
           0%, 100% { box-shadow: 0 14px 44px rgba(0,0,0,0.35), 0 0 0 0 rgba(220,178,74,0); }
@@ -563,26 +561,7 @@ export default function InsightsDrawer({ insights }) {
         }
       `}</style>
 
-      {/* Botón de acceso premium — palpita e invita con el gancho de IA */}
-      <button onClick={() => setOpen(true)} className="ojo-btn" style={{
-        marginTop: '14px', width: '100%', cursor: 'pointer',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', flexWrap: 'wrap',
-        padding: '17px 18px', borderRadius: '16px', border: '1px solid rgba(220,178,74,0.6)',
-        background: 'linear-gradient(135deg, rgba(220,178,74,0.26), rgba(16,28,18,0.6))',
-        color: '#F6F0E0', fontSize: '16px', fontWeight: 800, fontFamily: 'inherit',
-        letterSpacing: '0.01em', animation: 'ojoLatido 2.2s ease-in-out infinite',
-      }}>
-        <OjoJaguar size={30} style={{ filter: 'drop-shadow(0 2px 6px rgba(220,178,74,0.4))' }} />
-        <span>Ojo de Jaguar</span>
-        <span style={{
-          fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', color: '#25201A',
-          background: 'linear-gradient(180deg,#E7C86A,#DCB24A)', padding: '3px 9px', borderRadius: '9999px',
-          animation: 'ojoChip 1.8s ease-in-out infinite',
-        }}>✨ IA + DATOS</span>
-        <span style={{ width: '100%', textAlign: 'center', fontSize: '12.5px', fontWeight: 500, opacity: 0.82 }}>
-          Google cuenta. Nosotros entendemos. Tú vendes.
-        </span>
-      </button>
+      <EntradaOjo acciones={acciones?.length || 0} franja={franja} onClick={() => setOpen(true)} />
 
       {open && (
         <>
