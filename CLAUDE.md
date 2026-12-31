@@ -305,3 +305,9 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 ## Ubicación desde el enlace de Google Maps (31-dic-2026)
 - `coordsFromText()` lee el punto de la URL; `enZonaMalinalco()` (`src/lib/geo.js`) rechaza lo que caiga fuera de la zona, en el panel y en `/mapa`.
   Sin punto en la URL, el HTML de Google trae el centro según la IP de NUESTRO servidor (así Casa Marne 13 salió en Virginia): nunca aceptarlo sin validar.
+
+## Resumen mensual Ocēlōtl (31-dic-2026)
+- Cron `/api/cron/monthly-report`, día 1 (~3:30 am México): un correo por ficha al correo de la cuenta dueña y luego el corte mensual. Nombra el mes que cerró.
+- El corte no corrió de octubre a diciembre: la API de Supabase carga `safeupdate` y rechaza `UPDATE`/`DELETE` sin `WHERE`, también dentro de funciones. Toda función
+  llamada por la API lleva `WHERE`. SQL en `supabase/sql/corte_mensual.sql`.
+- El SDK de Resend NO lanza errores: los devuelve en `error`. Revisarlo siempre. Si algo del resumen falla, llega aviso a soporte@ (`fallaResumenEmail`).

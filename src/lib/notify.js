@@ -119,6 +119,15 @@ ${pagos.ok ? '' : '<p>Mientras fallen los pagos, es posible que los negocios no 
   }
 }
 
+// Resumen mensual Ocēlōtl (cron monthly-report): lo que no salió bien.
+export function fallaResumenEmail(fallas) {
+  return {
+    subject: `🚨 Resumen mensual: ${fallas.length} falla${fallas.length === 1 ? '' : 's'}`,
+    html: `<p>El resumen mensual de los negocios Ocēlōtl tuvo problemas:</p>
+<ul>${fallas.map((f) => `<li>${escapar(f)}</li>`).join('')}</ul>`,
+  }
+}
+
 // Cobro rechazado (tarjeta vencida, sin fondos…). Stripe reintenta
 // solo, pero si nadie le avisa al negocio, termina en cancelación silenciosa.
 export function pagoFallidoEmail({ nombre, monto, intento, siguienteIntento, factura }) {

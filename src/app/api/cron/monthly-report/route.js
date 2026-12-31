@@ -10,6 +10,7 @@
 import { enviarReporteMensual } from '@/lib/email'
 import { roiEstimado, recomendaciones, tasaContacto, pesos, diagnosticoJaguar, seguimientoJaguar } from '@/lib/insights'
 import { ARTICULOS } from '@/lib/articulos'
+import { sendOwnerEmail, fallaResumenEmail } from '@/lib/notify'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -73,6 +74,7 @@ export async function GET(request) {
   const negocios = await listRes.json()
 
   let sent = 0, skipped = 0, failed = 0
+  const fallas = []
 
   for (const b of negocios) {
     try {
@@ -82,7 +84,7 @@ export async function GET(request) {
         const uRes = await sb(`/auth/v1/admin/users/${b.owner_id}`)
         if (uRes.ok) email = (await uRes.json())?.email || null
       }
-      if (!email) { skipped++; continue }
+      if (!email) { skipped++; fallas.push(`${b.name}: la cuenta no tiene correo`); continue }
 
       const cat = avgByCat[b.category || '']
       let comparativa = null
@@ -107,12 +109,14 @@ export async function GET(request) {
       try {
         const desde = new Date(Date.now() - 90 * 864e5).toISOString()
         const [evR, hrR, bnR, pR, sgR] = await Promise.all([
-          sb(`/rest/v1/events?business_id=eq.${b.id}&created_at=gte.${desde}&select=kind,ref,created_at&limit=5000`),
+          sb(`/rest/v1/events?business_id=eq.${b.id}&es_bot=eq.false&created_at=gte.${desde}&select=kind,ref,created_at&limit=5000`),
           sb(`/rest/v1/business_hours?business_id=eq.${b.id}&select=day_of_week,open_time,close_time,is_closed`),
           sb('/rest/v1/rpc/canales_benchmark', { method: 'POST', body: JSON.stringify({ p_category: b.category || '' }) }),
           sb(`/rest/v1/businesses?is_active=eq.true&category=eq.${encodeURIComponent(b.category || '')}&select=view_count,views_last_month`),
           sb(`/rest/v1/diagnostico_seguimiento?business_id=eq.${b.id}&select=id,red,metrica,valor_base,accion,created_at,cerrado_at,valor_final&order=created_at.desc&limit=40`),
         ])
+        const malas = [evR, hrR, bnR, pR, sgR].filter((x) => !x.ok).map((x) => x.status)
+        if (malas.length) fallas.push(`${b.name}: el diagnóstico salió incompleto (error ${malas.join(', ')})`)
         const ev = evR.ok ? await evR.json() : []
         const dg = diagnosticoJaguar({
           business: b, events: ev, bench: bnR.ok ? await bnR.json() : null,
@@ -154,6 +158,7 @@ export async function GET(request) {
       sent++
     } catch (err) {
       failed++
+      fallas.push(`${b.name}: no se envió (${err?.message})`)
       console.error('[monthly-report] fallo con negocio', b.id, err?.message)
     }
   }
@@ -167,5 +172,12 @@ export async function GET(request) {
     snapshot = `error ${err?.message}`
   }
 
-  return Response.json({ ok: true, ocelotl: negocios.length, sent, skipped, failed, snapshot })
+  if (snapshot !== 'ok') fallas.push(`Corte mensual: ${snapshot}`)
+  if (fallas.length) {
+    console.error('[monthly-report] FALLAS:', JSON.stringify(fallas))
+    const { subject, html } = fallaResumenEmail(fallas)
+    await sendOwnerEmail(subject, html)
+  }
+
+  return Response.json({ ok: fallas.length === 0, ocelotl: negocios.length, sent, skipped, failed, snapshot })
 }
