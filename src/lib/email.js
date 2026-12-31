@@ -111,7 +111,7 @@ export async function enviarInvitacion({
 // stats: { vistas, contactos:[{label,total,mes}], comparativa?:string }
 function filaStat(label, total, mes) {
   const crece = mes > 0
-    ? ` <span style="color:#3A6B47;font-weight:700">▲ +${mes} este mes</span>`
+    ? ` <span style="color:#3A6B47;font-weight:700">▲ +${mes} en el mes</span>`
     : ""
   return `<tr>
     <td style="padding:10px 0;border-bottom:1px solid #EFE7D0;color:#4A4034;font-size:15px">${label}</td>
@@ -125,7 +125,9 @@ export async function enviarReporteMensual({ email, negocio, stats }) {
 
   const resend = new Resend(process.env.RESEND_API_KEY)
   const nombre = negocio?.trim() || "tu negocio"
-  const mesNombre = new Date().toLocaleDateString("es-MX", { month: "long", year: "numeric" })
+  // Sale el día 1: los números son del mes que acaba de cerrar (hora de México).
+  const [anio, mes] = new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" }).split("-").map(Number)
+  const mesNombre = new Date(Date.UTC(anio, mes - 2, 15)).toLocaleDateString("es-MX", { month: "long", year: "numeric", timeZone: "UTC" })
 
   const filas = (stats.contactos || []).map((c) => filaStat(c.label, c.total, c.mes)).join("")
   const comparativa = stats.comparativa
@@ -153,7 +155,7 @@ export async function enviarReporteMensual({ email, negocio, stats }) {
   // Logros: lo que mejoró gracias a los consejos del Jaguar.
   const logros = Array.isArray(stats.logros) && stats.logros.length
     ? `<div style="margin:18px 0 0;padding:16px 18px;background:#EAF4EC;border:1px solid #9FCFAD;border-radius:12px">
-        <p style="margin:0 0 8px;color:#2E6B40;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">🏆 Lo que ya lograste este mes</p>
+        <p style="margin:0 0 8px;color:#2E6B40;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">🏆 Lo que ya lograste</p>
         ${stats.logros.map((l) => `<p style="margin:0 0 6px;color:#1C3B28;font-size:14px;line-height:1.5">✓ ${esc(l)}</p>`).join("")}
       </div>`
     : ""
@@ -199,10 +201,13 @@ export async function enviarReporteMensual({ email, negocio, stats }) {
   </div>
   </body></html>`
 
-  return resend.emails.send({
+  // Resend no lanza el error: lo devuelve. Sin esto, un rechazo contaba como enviado.
+  const { data, error } = await resend.emails.send({
     from: FROM,
     to: email,
     subject: `${nombre}, tus números de ${mesNombre} en En Malinalco 🐆`,
     html,
   })
+  if (error) throw new Error(`Resend: ${error.message || error.name}`)
+  return data
 }
