@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabaseBrowser'
 import { BrandTile } from '@/app/components/BrandIcon'
-import { coordsFromText } from '@/lib/geo'
+import { coordsFromText, enZonaMalinalco } from '@/lib/geo'
 
 const h2Style = {
   fontFamily: "'Cormorant Garamond', Georgia, serif",
@@ -67,6 +67,8 @@ const FIELDS = [
   { key: 'maps_url', brand: 'maps', label: 'Google Maps', placeholder: 'Pega el enlace de tu ubicación en Maps', hint: 'En Google Maps → Compartir → Copiar enlace' },
 ]
 
+const AYUDA_MAPS = 'Abre tu negocio en Google Maps, toca Compartir → Copiar enlace y pégalo de nuevo.'
+
 export default function ContactForm({ business }) {
   const [form, setForm] = useState({
     address: business?.address || '',
@@ -98,6 +100,11 @@ export default function ContactForm({ business }) {
     setGeoBusy(true)
     setGeoMsg('Buscando tu ubicación…')
     let coords = coordsFromText(url)
+    if (coords && !enZonaMalinalco(coords.lat, coords.lng)) {
+      setGeoMsg(`Ese enlace marca un punto fuera de Malinalco. ${AYUDA_MAPS}`)
+      setGeoBusy(false)
+      return
+    }
     if (!coords) {
       try {
         const r = await fetch('/api/geo/from-maps', {
@@ -107,9 +114,9 @@ export default function ContactForm({ business }) {
         })
         const data = await r.json()
         if (r.ok && data.lat != null && data.lng != null) coords = data
-        else setGeoMsg(data.error || 'No pudimos leer ese enlace. Captura las coordenadas a mano.')
+        else setGeoMsg(data.error || `No pudimos leer ese enlace. ${AYUDA_MAPS}`)
       } catch {
-        setGeoMsg('No pudimos leer ese enlace. Captura las coordenadas a mano.')
+        setGeoMsg(`No pudimos leer ese enlace. ${AYUDA_MAPS}`)
       }
     }
     if (coords) {
