@@ -6,6 +6,7 @@ import { getPriority, getBadge } from '@/lib/plans'
 import { LUGARES, GRUPOS_LUGAR } from '@/lib/lugares'
 import { applyVisible } from '@/lib/visibility'
 import { estadoHorario } from '@/lib/hours'
+import { enZonaMalinalco } from '@/lib/geo'
 import MapShell from './MapShell'
 
 const SITE_URL = 'https://enmalinalco.com'
@@ -34,9 +35,9 @@ export default async function MapaPage() {
   const { data: all } = await applyVisible(
     supabase.from('businesses').select('*')
   )
-  // Solo los que tienen coordenadas para pintar en el mapa.
+  // Solo los que tienen coordenadas en la zona: un punto lejano alejaría todo el mapa.
   const businesses = (all || [])
-    .filter((b) => b.lat != null && b.lng != null && isFinite(Number(b.lat)) && isFinite(Number(b.lng)))
+    .filter((b) => enZonaMalinalco(b.lat, b.lng))
     .sort((a, b) => getPriority(b.plan) - getPriority(a.plan))
 
   const ids = businesses.map((b) => b.id)
