@@ -18,6 +18,7 @@ import ContactForm from './ContactForm'
 import PreviewSpace from './PreviewSpace'
 import InsightsDrawer from './InsightsDrawer'
 import MalinalcoPulse from './MalinalcoPulse'
+import ComparaCategoria from './ComparaCategoria'
 import FeedbackButton from './FeedbackButton'
 import OnboardingChecklist from './OnboardingChecklist'
 import PanelEmbudo from './PanelEmbudo'
@@ -408,15 +409,6 @@ export default async function DashboardPage({ searchParams }) {
                 { brand: 'facebook', label: 'Clics en Facebook', total: business.facebook_clicks, last: business.facebook_clicks_last_month },
               )
             }
-            // Comparativa vs. categoría (Cuāuhtli en adelante).
-            let compara = null
-            if (tier >= 2 && catAvg && catAvg.views > 0) {
-              const pct = Math.round(((business.view_count || 0) - catAvg.views) / catAvg.views * 100)
-              const cat = business.category
-              if (pct >= 5) compara = { tone: 'up', text: `Tu ficha recibe ${pct}% más vistas que el promedio de ${cat} en el pueblo.` }
-              else if (pct <= -5) compara = { tone: 'down', text: `Vas ${Math.abs(pct)}% por debajo del promedio de ${cat}. Sumar fotos o una mención suele ayudar.` }
-              else compara = { tone: 'even', text: `Vas en línea con el promedio de ${cat} en el pueblo.` }
-            }
             return (
               <div style={{ marginTop: '22px' }}>
                 <StatCards stats={stats} />
@@ -443,17 +435,8 @@ export default async function DashboardPage({ searchParams }) {
                 <MalinalcoPulse pulse={pulse} />
 
                 {/* Inteligencia comparativa (Cuāuhtli+) */}
-                {compara && (
-                  <div style={{
-                    marginTop: '12px', padding: '12px 16px', borderRadius: '12px',
-                    background: compara.tone === 'down' ? 'rgba(220,120,74,0.10)' : 'rgba(124,182,137,0.12)',
-                    border: `1px solid ${compara.tone === 'down' ? 'rgba(220,120,74,0.3)' : 'rgba(124,182,137,0.3)'}`,
-                    fontSize: '13.5px', color: 'var(--ink)', fontWeight: 600,
-                    display: 'flex', alignItems: 'center', gap: '8px',
-                  }}>
-                    <span aria-hidden="true">{compara.tone === 'down' ? '📉' : '📈'}</span>
-                    <span>{compara.text} <span style={{ fontWeight: 400, opacity: 0.7 }}>({catAvg.n} negocios en tu categoría)</span></span>
-                  </div>
+                {tier >= 2 && catAvg && (
+                  <ComparaCategoria vistas={business.view_count || 0} promedio={catAvg.views} n={catAvg.n} categoria={business.category} />
                 )}
 
                 {/* Inteligencia completa en ventana flotante (salud, tasa, ranking,
