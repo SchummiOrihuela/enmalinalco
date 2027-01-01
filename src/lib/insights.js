@@ -67,7 +67,7 @@ export function saludFicha({ business, photos = [], hoursCount = 0, maxPhotos })
   // Fotos (30): proporcional al máximo del plan.
   const fotoRatio = max > 0 ? Math.min(1, nFotos / max) : 0
   score += Math.round(30 * fotoRatio)
-  if (nFotos < max) faltantes.push(`${max - nFotos} foto(s) más (vas ${nFotos}/${max})`)
+  if (nFotos < max) faltantes.push(`${max - nFotos} ${max - nFotos === 1 ? 'foto' : 'fotos'} más (vas ${nFotos}/${max})`)
 
   // Descripción (12).
   if (business.description && business.description.trim().length >= 40) score += 12
@@ -173,6 +173,10 @@ export function oportunidadPerdida(business, { ticket, cierre, captura = 0.1, mi
 // La idea es que el cliente sienta un comentario de consultor para SU situación,
 // no un folleto genérico: solo se muestran las que su test aprueba.
 
+// ¿La ficha ya enseña un precio? (campo "Precio desde" o un "$X" en la descripción).
+// Si lo tiene, ningún consejo debe pedirle que lo agregue.
+export const tienePrecio = (b) => Number(b?.precio_desde) > 0 || /\$\s?\d/.test(b?.description || '')
+
 // Construye el contexto con todo lo que los tests necesitan.
 export function contextoRecos({ business, salud, tasa }) {
   const b = business
@@ -193,6 +197,7 @@ export function contextoRecos({ business, salud, tasa }) {
     hasIG: !!b.instagram,
     hasFB: !!b.facebook,
     hasWA: !!b.whatsapp,
+    tienePrecio: tienePrecio(b),
     hospedaje: b.category === 'Hospedaje',
     restaurante: b.category === 'Restaurantes',
     // Share WhatsApp entre los canales de contacto (0..1).
@@ -203,7 +208,7 @@ export function contextoRecos({ business, salud, tasa }) {
 
 export const RECOS_CATALOGO = [
   // ───────────── INSTAGRAM (15) ─────────────
-  { red: 'instagram', prio: 95, icon: '📸', test: (c) => !c.hasIG, text: 'Conecta tu Instagram a la ficha: es la vitrina #1 que revisa el turista de CDMX antes de decidir a dónde ir en Malinalco.' },
+  { red: 'instagram', prio: 95, icon: '📸', ir: 'contacto', test: (c) => !c.hasIG, text: 'Conecta tu Instagram a la ficha: es la vitrina #1 que revisa el turista de CDMX antes de decidir a dónde ir en Malinalco.' },
   { red: 'instagram', prio: 90, icon: '📉', test: (c) => c.hasIG && c.igMes < 0, text: 'Tus clics a Instagram bajaron este mes. Sube 1 reel esta semana (recorrido, platillo o atardecer): hoy es el formato con más alcance orgánico.' },
   { red: 'instagram', prio: 70, icon: '🎬', test: (c) => c.hasIG, text: 'Publica 1 reel por semana mostrando la experiencia real: Malinalco entra por los ojos. Los reels superan por mucho a la foto fija en alcance.' },
   { red: 'instagram', prio: 68, icon: '📍', test: (c) => c.hasIG, text: 'Etiqueta la ubicación "Malinalco" en cada post y story: así te encuentran quienes buscan el pueblo por lugar.' },
@@ -230,7 +235,7 @@ export const RECOS_CATALOGO = [
   { red: 'instagram', prio: 30, icon: '📚', test: (c) => c.hasIG, text: 'Arma Guías de Instagram ("Un día en Malinalco", "Dónde comer trucha"): contenido que se guarda y comparte, y te posiciona como experto del pueblo.' },
 
   // ───────────── FACEBOOK (13) ─────────────
-  { red: 'facebook', prio: 93, icon: '👍', test: (c) => !c.hasFB, text: 'Agrega tu Facebook a la ficha: ahí viven los grupos de "escapadas desde CDMX/Edomex" y "qué hacer en Malinalco" donde se decide el fin de semana.' },
+  { red: 'facebook', prio: 93, icon: '👍', ir: 'contacto', test: (c) => !c.hasFB, text: 'Agrega tu Facebook a la ficha: ahí viven los grupos de "escapadas desde CDMX/Edomex" y "qué hacer en Malinalco" donde se decide el fin de semana.' },
   { red: 'facebook', prio: 88, icon: '📉', test: (c) => c.hasFB && c.fbMes < 0, text: 'Tus clics a Facebook bajaron este mes. Publica en 2–3 grupos de la región con una foto fuerte y tu WhatsApp: es tráfico que convierte.' },
   { red: 'facebook', prio: 70, icon: '📅', test: (c) => c.hasFB, text: 'Crea un Evento de Facebook por cada fecha fuerte de Malinalco (puente, Semana Santa, posadas): aparece a los locales y a quien busca planes.' },
   { red: 'facebook', prio: 68, icon: '👥', test: (c) => c.hasFB, text: 'Publica 1–2 veces/semana en grupos de escapadas de CDMX y Edomex. No más: Facebook penaliza el spam.' },
@@ -255,7 +260,7 @@ export const RECOS_CATALOGO = [
   { red: 'facebook', prio: 40, icon: '🛍️', test: (c) => c.hasFB, text: 'Si vendes productos o experiencias, publícalos en Marketplace: es un escaparate extra donde la gente de la región ya está comprando.' },
 
   // ───────────── WHATSAPP (13) ─────────────
-  { red: 'whatsapp', prio: 96, icon: '💬', test: (c) => !c.hasWA, text: 'Agrega tu WhatsApp a la ficha: es tu canal de venta #1. Sin él, el cliente interesado no tiene cómo cerrar contigo en el momento.' },
+  { red: 'whatsapp', prio: 96, icon: '💬', ir: 'contacto', test: (c) => !c.hasWA, text: 'Agrega tu WhatsApp a la ficha: es tu canal de venta #1. Sin él, el cliente interesado no tiene cómo cerrar contigo en el momento.' },
   { red: 'whatsapp', prio: 85, icon: '📍', test: (c) => c.maps >= 10 && c.waShare < 0.4, text: 'Muchos piden "cómo llegar" pero pocos te escriben. Pon un botón de WhatsApp con "¿Hay lugar hoy?" y empuja el contacto antes de que lleguen.' },
   { red: 'whatsapp', prio: 80, icon: '⚡', test: (c) => c.totalContacto >= 8 && c.waShare >= 0.55, text: `WhatsApp es tu canal fuerte. Usa WhatsApp Business con catálogo y respuestas rápidas: le exprimes el canal que tus clientes ya prefieren.` },
   { red: 'whatsapp', prio: 72, icon: '🏪', test: (c) => c.hasWA, text: 'Cámbiate a WhatsApp Business (gratis): catálogo con precios, horario, dirección y perfil del negocio en un solo lugar.' },
@@ -280,20 +285,20 @@ export const RECOS_CATALOGO = [
   { red: 'whatsapp', prio: 40, icon: '🔔', test: (c) => c.hasWA, text: 'Confirma disponibilidad en tiempo real por WhatsApp antes de cerrar: evitas el no-show y el sobrecupo en temporada alta.' },
 
   // ───────────── FICHA (conversión) ─────────────
-  { red: 'ficha', prio: 100, icon: '🧩', test: (c) => c.salud && c.salud.score < 70 && c.salud.faltantes.length > 0, text: null /* se arma dinámico abajo */ },
-  { red: 'ficha', prio: 92, icon: '🪝', test: (c) => c.tasa && c.tasa.vistas >= 20 && c.tasa.pct !== null && c.tasa.pct < 5, text: null },
-  { red: 'ficha', prio: 48, icon: '📸', test: (c) => c.salud && c.salud.nFotos < c.salud.maxFotos, text: null },
+  { red: 'ficha', prio: 100, icon: '🧩', ir: 'negocio', test: (c) => c.salud && c.salud.score < 70 && c.salud.faltantes.length > 0, text: null /* se arma dinámico abajo */ },
+  { red: 'ficha', prio: 92, icon: '🪝', ir: 'fotos', test: (c) => c.tasa && c.tasa.vistas >= 20 && c.tasa.pct !== null && c.tasa.pct < 5, text: null },
+  { red: 'ficha', prio: 48, icon: '📸', ir: 'fotos', test: (c) => c.salud && c.salud.nFotos < c.salud.maxFotos, text: null },
 
   // ───────────── CONTENIDO / temporada (siempre hay algo) ─────────────
   { red: 'contenido', prio: 25, icon: '🗓️', test: () => true, text: 'Mándanos 3 fotos nuevas para tu próxima mención en nuestras redes y para la temporada que viene en Malinalco.' },
-  { red: 'contenido', prio: 18, icon: '📝', test: () => true, text: 'Agrega precios y una descripción con gancho a tu ficha: lo que mejor convierte vista en contacto.' },
+  { red: 'contenido', prio: 18, icon: '📝', ir: 'negocio', test: (c) => !c.tienePrecio, text: 'Agrega precios y una descripción con gancho a tu ficha: lo que mejor convierte vista en contacto.' },
 ]
 
 // Rellena los textos dinámicos (ficha) según el caso.
 function textoReco(item, c) {
   if (item.text) return item.text
   if (item.prio === 100) return `Completa tu ficha (${c.salud.score}/100): te falta ${c.salud.faltantes.slice(0, 2).join(' y ')}. Las fichas completas reciben hasta 3× más contactos.`
-  if (item.prio === 92) return `Te ven (${c.tasa.vistas}) pero pocos te contactan (${c.tasa.pct}%). Cambia tu foto principal y agrega precios: suele ser lo que frena el clic.`
+  if (item.prio === 92) return `Cambia tu foto principal${c.tienePrecio ? '' : ' y agrega tu precio'}: de cada 100 que te ven, ${c.tasa.pct} te ${c.tasa.pct === 1 ? 'contacta' : 'contactan'}. La primera foto es la que decide.`
   if (item.prio === 48) return `Sube tus fotos faltantes (vas ${c.salud.nFotos}/${c.salud.maxFotos}): cada foto extra sube las vistas y el tiempo en tu ficha.`
   return ''
 }
@@ -307,7 +312,7 @@ export function recomendacionesPorRed(ctx, maxPorRed = 12) {
     try { aplica = item.test(ctx) } catch { aplica = false }
     if (!aplica) continue
     const g = (grupos[item.red] = grupos[item.red] || [])
-    g.push({ prio: item.prio, icon: item.icon, text: textoReco(item, ctx) })
+    g.push({ prio: item.prio, icon: item.icon, text: textoReco(item, ctx), ir: item.ir || null })
   }
   for (const k of Object.keys(grupos)) {
     grupos[k] = grupos[k].sort((a, b) => b.prio - a.prio).slice(0, maxPorRed)
@@ -339,7 +344,7 @@ export function recomendaciones(input, max = 3) {
     if (top.includes(r)) continue
     top.push(r)
   }
-  return top.slice(0, max).map(({ icon, text }) => ({ icon, text }))
+  return top.slice(0, max).map(({ icon, text, red, ir }) => ({ icon, text, red, ir }))
 }
 
 // ── 5b) Lectura del Consultor ───────────────────────────────────────────────
@@ -352,9 +357,9 @@ export function lecturaConsultor({ business, salud, tasa, roi, ranking }) {
   const frases = []
 
   // 1) Apertura: el pulso del mes (crecimiento de vistas).
-  if (vistasMes > 0 && b.views_last_month) {
-    const pct = Math.round((vistasMes / Math.max(1, b.views_last_month)) * 100)
-    frases.push(`Este mes tu ficha creció ${pct > 0 ? `un ${pct}%` : ''} en visibilidad: ${vistasMes} personas nuevas te descubrieron en En Malinalco.`)
+  // (`views_last_month` es el acumulado al corte, no las vistas del mes anterior: no da para un "% vs. mes pasado").
+  if (vistasMes > 0) {
+    frases.push(`Este mes tu ficha sumó ${vistasMes} ${vistasMes === 1 ? 'vista' : 'vistas'} en En Malinalco.`)
   } else if ((b.view_count || 0) > 0) {
     frases.push(`Llevas ${b.view_count} personas que han descubierto tu negocio en En Malinalco.`)
   } else {
@@ -363,7 +368,7 @@ export function lecturaConsultor({ business, salud, tasa, roi, ranking }) {
 
   // 2) El cuello de botella: conversión o salud de ficha.
   if (tasa && tasa.pct !== null && tasa.vistas >= 15 && tasa.pct < 5) {
-    frases.push(`Pero ojo: de cada 100 que te ven, solo ${tasa.pct} te contactan. El cuello de botella está en tu ficha —casi siempre es la foto principal o que falta el precio—, no en el alcance.`)
+    frases.push(`Pero ojo: de cada 100 que te ven, solo ${tasa.pct} te contactan. El cuello de botella está en tu ficha —casi siempre es la foto principal${tienePrecio(b) ? '' : ' o que falta el precio'}—, no en el alcance.`)
   } else if (salud && salud.score < 70 && salud.faltantes.length) {
     frases.push(`Tu mayor oportunidad ahora es completar la ficha (vas ${salud.score}/100): te falta ${salud.faltantes.slice(0, 2).join(' y ')}. Las fichas completas convierten hasta 3× más.`)
   } else if (tasa && tasa.pct !== null && tasa.pct >= 7) {
@@ -383,12 +388,48 @@ export function lecturaConsultor({ business, salud, tasa, roi, ranking }) {
   return frases.join(' ')
 }
 
+// Titular del Ojo de Jaguar ("Mirador"): la lectura en dos frases y una línea de apoyo.
+// `completo` = Cuāuhtli en adelante; Malinalli solo ve sus números, sin interpretación.
+export function titularConsultor({ business, salud, tasa, ranking, completo = true }) {
+  const mes = delta(business.view_count, business.views_last_month)
+  const suma = mes > 0 ? `Sumaste ${mes} ${mes === 1 ? 'vista' : 'vistas'} este mes.` : null
+  const dePor100 = tasa && tasa.pct !== null && tasa.vistas >= 20
+    ? `De cada 100 que te ven, ${tasa.pct} te ${tasa.pct === 1 ? 'contacta' : 'contactan'}.` : ''
+  if (!(business.view_count > 0)) {
+    return { a: 'Tu ficha acaba de arrancar.', b: 'Compártela hoy.', sub: 'Con las primeras visitas empiezo a decirte qué funciona y qué ajustar.' }
+  }
+  if (!completo) return { a: suma || 'Empieza un mes nuevo.', b: '', sub: dePor100 }
+  if (dePor100 && tasa.pct < 5) {
+    return {
+      a: ranking?.pos === 1 && mes > 0 ? 'Te ven más que a nadie en tu categoría.' : 'Ya te están viendo.',
+      b: 'Falta que te escriban.', sub: `${dePor100} El freno está en la ficha, no en el alcance.`,
+    }
+  }
+  if (salud && salud.score < 70 && salud.faltantes.length) {
+    return { a: 'Tu ficha va a medias.', b: 'Complétala y te eligen más.', sub: `Te falta ${salud.faltantes.slice(0, 2).join(' y ')}.` }
+  }
+  if (dePor100 && tasa.pct >= 7) return { a: 'Tu ficha convence.', b: 'Falta que más gente la vea.', sub: `${dePor100} Ahora toca moverla en redes.` }
+  return { a: suma || 'Empieza un mes nuevo.', b: 'Ahora, a moverla en redes.', sub: dePor100 }
+}
+
+// Parte un consejo en título y detalle: el catálogo está escrito "Haz esto: por esta razón".
+export function partirConsejo(texto) {
+  const t = String(texto || '').trim()
+  const m = t.match(/^(.+?)(?::|\.)\s+(.+)$/s)
+  if (!m) return { titulo: t.replace(/\.$/, ''), detalle: '' }
+  return { titulo: m[1], detalle: m[2].replace(/^./, (c) => c.toUpperCase()) }
+}
+
+// Mes en curso en Malinalco, para el encabezado ("Diciembre").
+export const mesActual = () =>
+  new Intl.DateTimeFormat('es-MX', { month: 'long', timeZone: 'America/Mexico_City' }).format(new Date()).replace(/^./, (c) => c.toUpperCase())
+
 // ── 5c) Alertas proactivas ──────────────────────────────────────────────────
 // Detecta lo urgente del mes y lo pone al frente. Tono 'alta' = atender ya.
 export function alertas(ctx, max = 3) {
   const c = ctx
   const out = []
-  const push = (prio, tono, icon, text) => out.push({ prio, tono, icon, text })
+  const push = (prio, tono, icon, text, clave = null) => out.push({ prio, tono, icon, text, clave })
 
   const caida = (mes, base, nombre, consejo) => {
     if (base >= 8 && mes < 0 && Math.abs(mes) / base >= 0.25) {
@@ -402,7 +443,7 @@ export function alertas(ctx, max = 3) {
 
   if (!c.hasWA) push(95, 'alta', '📵', 'No tienes WhatsApp en tu ficha: es tu canal de venta #1. Agrégalo hoy.')
   if (c.tasa && c.tasa.pct !== null && c.tasa.vistas >= 20 && c.tasa.pct < 4) {
-    push(80, 'alta', '🪫', `Te ven mucho pero casi nadie te contacta (${c.tasa.pct}%). Atiende tu foto principal y agrega precios.`)
+    push(80, 'alta', '🪫', `Te ven mucho pero casi nadie te contacta (${c.tasa.pct}%). Atiende tu foto principal${c.tienePrecio ? '' : ' y agrega precios'}.`, 'tasa')
   }
   if (c.salud && c.salud.score < 50) {
     push(70, 'media', '🧩', `Tu ficha está a medias (${c.salud.score}/100). Completarla es lo que más rápido sube tus contactos.`)
@@ -426,17 +467,11 @@ export function metaProgreso(business) {
   return { meta, actual, sugerida, pct: Math.min(100, Math.round((actual / meta) * 100)) }
 }
 
-// ── 5e) Mes vs. mes ─────────────────────────────────────────────────────────
-export function mesVsMes(business) {
-  const vMes = delta(business.view_count, business.views_last_month)
-  const cMes = contactosMes(business)
-  const vBase = business.views_last_month || 0
-  const cBase =
-    (business.whatsapp_clicks_last_month || 0) + (business.phone_clicks_last_month || 0) + (business.maps_clicks_last_month || 0)
-  return {
-    vistas: { mes: vMes, pct: vBase > 0 ? Math.round((vMes / vBase) * 100) : null },
-    contactos: { mes: cMes, pct: cBase > 0 ? Math.round((cMes / cBase) * 100) : null },
-  }
+// ── 5e) Lo sumado este mes ──────────────────────────────────────────────────
+// Solo el número del mes. El corte guarda el ACUMULADO, así que dividir entre él daba
+// un "% vs. mes pasado" falso (dic 2026).
+export function sumadoMes(business) {
+  return { vistas: delta(business.view_count, business.views_last_month), contactos: contactosMes(business) }
 }
 
 // ── 6) Agregadores de Fase 2 (sobre la tabla `events`) ──────────────────────
@@ -445,32 +480,40 @@ export function mesVsMes(business) {
 
 const DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 
-// Mapa de calor día (0=Dom..6=Sáb) × hora (0..23) de las interacciones.
-export function heatmap(events = []) {
-  const grid = Array.from({ length: 7 }, () => new Array(24).fill(0))
-  let max = 0
-  for (const e of events) {
-    const d = new Date(e.created_at)
-    if (isNaN(d)) continue
-    const dow = d.getDay()
-    const h = d.getHours()
-    grid[dow][h] += 1
-    if (grid[dow][h] > max) max = grid[dow][h]
-  }
-  // Mejor franja (día + bloque de 3h) para la recomendación.
+const DOW_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+const horaCorta = (h) => `${h % 12 || 12} ${h % 24 < 12 ? 'am' : 'pm'}`
+
+// El bloque fijo de 3 horas (0–3, 3–6…) con más movimiento. Son los mismos bloques que se
+// dibujan en el mapa: así el texto siempre señala un cuadro que se ve encendido.
+function mejorBloque(grid) {
   let mejor = null
-  for (let dow = 0; dow < 7; dow++) {
-    for (let h = 0; h <= 21; h++) {
-      const suma = grid[dow][h] + grid[dow][h + 1] + grid[dow][h + 2]
-      if (!mejor || suma > mejor.suma) mejor = { dow, h, suma }
-    }
+  for (let dow = 0; dow < 7; dow++) for (let h = 0; h < 24; h += 3) {
+    const suma = grid[dow][h] + grid[dow][h + 1] + grid[dow][h + 2]
+    if (!mejor || suma > mejor.suma) mejor = { dow, h, suma }
   }
-  const mejorTexto = mejor && mejor.suma > 0
-    ? `${DOW[mejor.dow]} de ${mejor.h}:00 a ${mejor.h + 3}:00`
-    : null
+  return mejor
+}
+function gridHoras(events) {
+  const grid = Array.from({ length: 7 }, () => new Array(24).fill(0))
+  for (const e of events) {
+    if (isNaN(new Date(e.created_at))) continue
+    const { dow, h } = horaMx(e.created_at)
+    grid[dow][h] += 1
+  }
+  return grid
+}
+
+// Mapa de calor día (0=Dom..6=Sáb) × bloque de 3 horas, en hora de México (nunca
+// getHours(): el servidor de Vercel corre en UTC y todo salía 6 horas corrido).
+export function heatmap(events = []) {
+  const grid = gridHoras(events)
+  const bloques = grid.map((f) => Array.from({ length: 8 }, (_, i) => f[i * 3] + f[i * 3 + 1] + f[i * 3 + 2]))
+  const mejor = mejorBloque(grid)
+  const hay = mejor && mejor.suma > 0
+  const mejorTexto = hay ? `${DOW_LARGO[mejor.dow]} de ${horaCorta(mejor.h)} a ${horaCorta(mejor.h + 3)}` : null
   // Versión corta para la entrada del panel; con menos de 3 en la franja no se opina.
   const mejorCorto = mejor && mejor.suma >= 3 ? `${DOW[mejor.dow]} ${mejor.h}–${mejor.h + 3} h` : null
-  return { grid, max, dias: DOW, mejorTexto, mejorCorto }
+  return { bloques, max: hay ? mejor.suma : 0, dias: DOW, mejorTexto, mejorCorto }
 }
 
 // Atribución: cuántas interacciones trajo cada origen (historia/evento/etc).
@@ -579,21 +622,19 @@ export function origenGeografico(events = []) {
   return { total, filas: filas.slice(0, 6) }
 }
 
-// Serie de tiempo: interacciones por día (últimos `dias` días).
+// Serie de tiempo: interacciones por día (últimos `dias` días, con el día de México).
+const FMT_DIA = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' })
 export function serieTiempo(events = [], dias = 30) {
-  const hoy = new Date()
-  hoy.setHours(0, 0, 0, 0)
+  const hoy = new Date(`${FMT_DIA.format(new Date())}T12:00:00Z`).getTime()
   const buckets = []
   const idx = {}
   for (let i = dias - 1; i >= 0; i--) {
-    const d = new Date(hoy)
-    d.setDate(d.getDate() - i)
-    const key = d.toISOString().slice(0, 10)
+    const key = new Date(hoy - i * 864e5).toISOString().slice(0, 10)
     idx[key] = buckets.length
     buckets.push({ dia: key, vistas: 0, contactos: 0 })
   }
   for (const e of events) {
-    const key = new Date(e.created_at).toISOString().slice(0, 10)
+    const key = FMT_DIA.format(new Date(e.created_at))
     if (idx[key] === undefined) continue
     if (e.kind === 'view') buckets[idx[key]].vistas += 1
     else buckets[idx[key]].contactos += 1
@@ -645,9 +686,9 @@ export function refDeOrigen(referer, utm) {
 const NOMBRE_CANAL = { facebook: 'Facebook', instagram: 'Instagram', google: 'Google', historias: 'Historias' }
 const DIA_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
 
+const FMT_HORA = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: '2-digit', hour12: false })
 function horaMx(iso) {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', weekday: 'short', hour: '2-digit', hour12: false })
-    .formatToParts(new Date(iso))
+  const parts = FMT_HORA.formatToParts(new Date(iso))
   const map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
   return { dow: map[parts.find((p) => p.type === 'weekday')?.value] ?? 0, h: (parseInt(parts.find((p) => p.type === 'hour')?.value, 10) || 0) % 24 }
 }
@@ -700,13 +741,8 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
 
   // 2) Te ven pero no te escriben: tu hora pico contra tu horario y tu tasa contra la categoría.
   if (V >= 10) {
-    const grid = {}
-    for (const e of vistas) { const { dow, h } = horaMx(e.created_at); const k = `${dow}-${h}`; grid[k] = (grid[k] || 0) + 1 }
-    let pico = null
-    for (let d = 0; d < 7; d++) for (let h = 0; h <= 21; h++) {
-      const s = (grid[`${d}-${h}`] || 0) + (grid[`${d}-${h + 1}`] || 0) + (grid[`${d}-${h + 2}`] || 0)
-      if (!pico || s > pico.s) pico = { d, h, s }
-    }
+    const mejor = mejorBloque(gridHoras(vistas))
+    const pico = { d: mejor.dow, h: mejor.h, s: mejor.suma }
     const hoy = hours.find((x) => x.day_of_week === pico?.d)
     const cerradoEnPico = pico && pico.s >= 3 && (!hoy || hoy.is_closed || (toMin(hoy.close_time) != null && toMin(hoy.close_time) <= pico.h * 60 + 60))
     const miTasa = V > 0 ? contactos.length / V : 0
@@ -731,7 +767,7 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
         red: 'whatsapp', tag: 'WhatsApp',
         titulo: 'Te ven, pero no te escriben.',
         texto: `De cada 100 que te ven, ${Math.round(miTasa * 100)} te contactan; en tu categoría son ${Math.round(tasaCat * 100)}.`,
-        accion: business.whatsapp ? 'Pon tu precio “desde” y una foto de lo que más vendes en la primera posición: es lo que hace que escriban.' : 'Agrega tu WhatsApp: es el botón que más convierte en el pueblo.',
+        accion: business.whatsapp ? tienePrecio(business) ? 'Cambia la foto de la primera posición por la de lo que más vendes: es lo que hace que escriban.' : 'Pon tu precio “desde” y una foto de lo que más vendes en la primera posición: es lo que hace que escriban.' : 'Agrega tu WhatsApp: es el botón que más convierte en el pueblo.',
         impacto: `≈ ${faltan} contactos más · ${pesos(faltan * c * t)} al mes`, prio: 80,
         metrica: 'tasa', base: Math.round(miTasa * 1000) / 10,
         post: postPorRed('whatsapp', business, link('whatsapp')),

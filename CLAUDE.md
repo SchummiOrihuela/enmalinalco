@@ -33,6 +33,12 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   ranking, ROI, catálogo de ~60 recomendaciones por red con `test(ctx)`, lectura del
   consultor (reglas), alertas, meta del mes, y agregadores Fase 2 (serie, heatmap, atribución, geo).
 - UI en `src/app/dashboard/InsightsDrawer.js`; se arma en `dashboard/page.js`.
+- **Reporte "Mirador" (31-dic-2026, elegido por Schummi):** 4 pestañas (Hoy · Clientes · Dinero · Qué publicar), estilos en `mirador.css`, el ojo mide la salud
+  de la ficha (`OjoVivo` de `EntradaOjo.js`). Sin emojis ni párrafos: `titularConsultor()` da la lectura en dos frases y `partirConsejo()` parte cada consejo en
+  título y detalle ("Haz esto: por esta razón"; escribir así los nuevos). PDF y distinción viven en `reporteJaguar.js`. Las notas de abajo sobre tarjetas del drawer son historia.
+- **Hora y mes, siempre de México:** `heatmap()` y `serieTiempo()` usan `America/Mexico_City` (Vercel corre en UTC; antes todo salía 6 h corrido). La franja pico son
+  los bloques fijos de 3 h que se dibujan. `*_last_month` es el ACUMULADO al corte: nunca calcular con él un "% vs. mes pasado"; solo "sumaste N este mes".
+- `tienePrecio()`: si la ficha ya enseña precio, ningún consejo le pide agregarlo.
 - **ROI visible (nov 2026):** `roiEstimado` ya se renderiza en el panel (tarjeta "Tu
   mensualidad, en perspectiva", Cuāuhtli+ cuando hay contactos del mes) y en el PDF export.
   Antes se calculaba pero no se mostraba (solo salía en el correo mensual).

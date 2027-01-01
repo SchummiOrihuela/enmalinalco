@@ -106,6 +106,37 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .eo, .eo-halo, .eo-pupila { animation: none; transition: none; } }
 `
 
+// El ojo dibujado. También lo usa el medidor del reporte (InsightsDrawer); `id` evita gradientes repetidos.
+export function OjoVivo({ id }) {
+  return (
+    <svg className="eo-ojo" viewBox="0 0 400 200" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id={`${id}-iris`} cx=".5" cy=".55" r=".55">
+          <stop stopColor="#FFF6CC" /><stop offset=".4" stopColor="#F2CE5E" /><stop offset=".78" stopColor="#C08A22" /><stop offset="1" stopColor="#3E2606" />
+        </radialGradient>
+        <linearGradient id={`${id}-oro`}><stop stopColor="#8A6217" /><stop offset=".5" stopColor="#F8E7A8" /><stop offset="1" stopColor="#A87A1B" /></linearGradient>
+        <radialGradient id={`${id}-luz`}><stop offset=".45" stopColor="#E7B93F" stopOpacity=".55" /><stop offset="1" stopColor="#E7B93F" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`${id}-sombra`} x2="0" y2="1"><stop stopColor="#040805" /><stop offset=".42" stopColor="#040805" stopOpacity="0" /></linearGradient>
+        <clipPath id={`${id}-corte`}><path d={PARPADO} /></clipPath>
+      </defs>
+      <ellipse className="eo-halo" cx="203" cy="100" rx="235" ry="122" fill={`url(#${id}-luz)`} />
+      <path d={PARPADO} fill="#060C08" />
+      <g clipPath={`url(#${id}-corte)`}>
+        <circle cx="200" cy="100" r="64" fill={`url(#${id}-iris)`} />
+        <path d={IRIS.oscuras} stroke="#5A3808" strokeWidth="1.1" opacity=".5" />
+        <path d={IRIS.claras} stroke="#FFF0B0" strokeWidth="1" opacity=".5" />
+        <circle cx="200" cy="100" r="64" stroke="#2A1804" strokeWidth="5" />
+        <path className="eo-pupila" d="M200 44C216 72 216 128 200 156C184 128 184 72 200 44Z" fill="#050805" />
+        <path d={PARPADO} fill={`url(#${id}-sombra)`} />
+        <ellipse cx="180" cy="74" rx="9" ry="6.5" fill="#FFFDF2" transform="rotate(-25 180 74)" />
+        <circle cx="222" cy="128" r="3" fill="#FFFDF2" opacity=".6" />
+      </g>
+      <path d={PARPADO} stroke={`url(#${id}-oro)`} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M12 92C70 28 140 4 207 6C285 8 345 42 392 74" stroke={`url(#${id}-oro)`} strokeWidth="1.4" opacity=".55" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export default function EntradaOjo({ acciones = 0, franja = null, onClick }) {
   return (
     <>
@@ -117,31 +148,7 @@ export default function EntradaOjo({ acciones = 0, franja = null, onClick }) {
             <path d={PIEL.grueso} strokeWidth="8.5" />
           </svg>
           <span className="eo-velo" />
-          <svg className="eo-ojo" viewBox="0 0 400 200" fill="none" aria-hidden="true">
-            <defs>
-              <radialGradient id="eo-iris" cx=".5" cy=".55" r=".55">
-                <stop stopColor="#FFF6CC" /><stop offset=".4" stopColor="#F2CE5E" /><stop offset=".78" stopColor="#C08A22" /><stop offset="1" stopColor="#3E2606" />
-              </radialGradient>
-              <linearGradient id="eo-oro"><stop stopColor="#8A6217" /><stop offset=".5" stopColor="#F8E7A8" /><stop offset="1" stopColor="#A87A1B" /></linearGradient>
-              <radialGradient id="eo-luz"><stop offset=".45" stopColor="#E7B93F" stopOpacity=".55" /><stop offset="1" stopColor="#E7B93F" stopOpacity="0" /></radialGradient>
-              <linearGradient id="eo-sombra" x2="0" y2="1"><stop stopColor="#040805" /><stop offset=".42" stopColor="#040805" stopOpacity="0" /></linearGradient>
-              <clipPath id="eo-corte"><path d={PARPADO} /></clipPath>
-            </defs>
-            <ellipse className="eo-halo" cx="203" cy="100" rx="235" ry="122" fill="url(#eo-luz)" />
-            <path d={PARPADO} fill="#060C08" />
-            <g clipPath="url(#eo-corte)">
-              <circle cx="200" cy="100" r="64" fill="url(#eo-iris)" />
-              <path d={IRIS.oscuras} stroke="#5A3808" strokeWidth="1.1" opacity=".5" />
-              <path d={IRIS.claras} stroke="#FFF0B0" strokeWidth="1" opacity=".5" />
-              <circle cx="200" cy="100" r="64" stroke="#2A1804" strokeWidth="5" />
-              <path className="eo-pupila" d="M200 44C216 72 216 128 200 156C184 128 184 72 200 44Z" fill="#050805" />
-              <path d={PARPADO} fill="url(#eo-sombra)" />
-              <ellipse cx="180" cy="74" rx="9" ry="6.5" fill="#FFFDF2" transform="rotate(-25 180 74)" />
-              <circle cx="222" cy="128" r="3" fill="#FFFDF2" opacity=".6" />
-            </g>
-            <path d={PARPADO} stroke="url(#eo-oro)" strokeWidth="4" strokeLinejoin="round" />
-            <path d="M12 92C70 28 140 4 207 6C285 8 345 42 392 74" stroke="url(#eo-oro)" strokeWidth="1.4" opacity=".55" strokeLinecap="round" />
-          </svg>
+          <OjoVivo id="eo" />
           <span className="eo-texto">
             <span className="eo-sobre">IA y datos de tu negocio</span>
             <span className="eo-nombre">Ojo de Jaguar</span>
