@@ -23,7 +23,7 @@ export default function PublicarFicha({ businessId, slug }) {
   }
 
   return (
-    <div role="status" style={{ marginBottom: '22px', padding: '16px 18px', borderRadius: '14px', background: 'var(--surf)', color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', fontSize: '14px', lineHeight: 1.5 }}>
+    <div role="status" className="vt" style={{ marginBottom: '22px', padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', fontSize: '14px', lineHeight: 1.5 }}>
       <span style={{ flex: '1 1 320px' }}>
         <strong>Esta ficha está oculta al público.</strong> Revísala y publícala cuando te guste. Sin cobro, en Ocēlōtl.
         {estado && <span style={{ display: 'block', color: 'var(--terra)' }}>{estado}</span>}

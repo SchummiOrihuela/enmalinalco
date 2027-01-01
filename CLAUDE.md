@@ -315,3 +315,10 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - El corte no corrió de octubre a diciembre: la API de Supabase carga `safeupdate` y rechaza `UPDATE`/`DELETE` sin `WHERE`, también dentro de funciones. Toda función
   llamada por la API lleva `WHERE`. SQL en `supabase/sql/corte_mensual.sql`.
 - El SDK de Resend NO lanza errores: los devuelve en `error`. Revisarlo siempre. Si algo del resumen falla, llega aviso a soporte@ (`fallaResumenEmail`).
+
+## Formularios del panel en "Vitrina" (31-dic-2026, elegido por Schummi)
+- Cada sección donde el dueño llena su ficha va en `dashboard/Vitrina.js` (encabezado con medallón + `<Placa>` de oro con el botón de guardar). Los colores
+  viven en `vitrina.css`: `.vt` redefine `--ink/--parch/--surf…` en oscuro, así que adentro nunca poner textos oscuros fijos.
+- `VistaPrevia.js`: resumen de la ficha que cambia al escribir; precio con `precioFicha()` (`texto.js`), el mismo de la ficha pública. Foto y horario se
+  actualizan al guardar (`router.refresh()`).
+- Horarios en barras: lógica pura en `src/lib/horarioBarra.js`. Lunes primero en pantalla; `day_of_week` sigue siendo 0 = domingo.

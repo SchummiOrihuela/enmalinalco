@@ -15,7 +15,7 @@ import { BrandTile } from '@/app/components/BrandIcon'
 import { applyVisible } from '@/lib/visibility'
 import PublicShell from '@/app/components/PublicShell'
 import PhotoGallery from '@/app/components/PhotoGallery'
-import { nombreBonito, textoBonito } from '@/lib/texto'
+import { nombreBonito, textoBonito, precioFicha } from '@/lib/texto'
 import { refDeOrigen } from '@/lib/insights'
 import { leerFaq } from '@/lib/faq'
 import PreguntasFicha from '@/app/components/PreguntasFicha'
@@ -169,11 +169,7 @@ export default async function NegocioPage({ params, searchParams }) {
   }
 
   const esHospedaje = slugDeCategoria(business.category) === 'hospedaje'
-  // Precio: campo precio_desde; si falta, se lee de la descripción ("Noche desde $1,500").
-  const mPrecio = (business.description || '').match(/desde\s*\$\s?([\d.,]+)/i)
-  const precioDesde = business.precio_desde
-    ? `$${Number(business.precio_desde).toLocaleString('es-MX')}`
-    : (mPrecio ? `$${mPrecio[1].replace(/[.,]$/, '')}` : null)
+  const precioDesde = precioFicha(business.precio_desde, business.description)
 
   // Dice qué lugar y de dónde viene: quien lo recibe puede atender varios.
   const mensajeWa = esHospedaje

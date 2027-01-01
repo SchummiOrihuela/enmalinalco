@@ -24,3 +24,11 @@ export function textoBonito(t) {
   if (!t || !estaGritado(t)) return t
   return t.toLowerCase().replace(/(^\s*|[.!?¡¿]\s+)([a-záéíóúüñ])/g, (m, p, c) => p + c.toUpperCase())
 }
+
+// Precio visible de la ficha: el campo precio_desde; si falta, se lee de la descripción
+// ("Noche desde $1,500"). Lo usan la ficha pública y la vista previa del panel.
+export function precioFicha(precioDesde, descripcion) {
+  if (Number(precioDesde) > 0) return `$${Number(precioDesde).toLocaleString('es-MX')}`
+  const m = (descripcion || '').match(/desde\s*\$\s?([\d.,]+)/i)
+  return m ? `$${m[1].replace(/[.,]$/, '')}` : null
+}

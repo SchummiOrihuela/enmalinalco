@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabaseBrowser'
 import { FAQ_MAX, LARGO_PREGUNTA, LARGO_RESPUESTA, leerFaq, sugerenciasFaq } from '@/lib/faq'
 import PreguntasFicha from '@/app/components/PreguntasFicha'
+import { Placa } from './Vitrina'
 
 let serie = 0
 const fila = (p = '', r = '', ej = '') => ({ id: ++serie, p, r, ej })
@@ -61,9 +62,9 @@ export default function FaqForm({ business }) {
   }
 
   return (
-    <div className="fq">
+    <>
+    <div className="fq vt-cu">
       <style>{CSS}</style>
-      <h2>Preguntas frecuentes</h2>
       <p className="fq-intro">
         Contesta aquí lo que siempre te preguntan por WhatsApp. Tu cliente lo lee en tu ficha y te escribe ya decidido.
       </p>
@@ -102,33 +103,28 @@ export default function FaqForm({ business }) {
         </div>
       )}
 
-      {(filas.length > 0 || sucio) && (
-        <button type="button" className="fq-guardar" onClick={guardar} disabled={guardando}>Guardar preguntas</button>
-      )}
-      {sucio && !msg && <p className="fq-msg">Tienes cambios sin guardar.</p>}
-      {msg && <p className="fq-msg" role="status" style={{ color: msg.startsWith('Error') ? 'var(--terra)' : 'var(--verde)' }}>{msg}</p>}
     </div>
+    {(filas.length > 0 || sucio) && (
+      <Placa msg={msg} texto={sucio ? 'Tienes cambios sin guardar.' : <><b>{filas.length === 1 ? '1 pregunta' : `${filas.length} preguntas`}</b> en tu ficha</>}>
+        <button type="button" className="vt-btn" onClick={guardar} disabled={guardando}>Guardar preguntas</button>
+      </Placa>
+    )}
+    </>
   )
 }
 
 const CSS = `
-.fq>h2{margin:0 0 6px;font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:400;color:var(--ink)}
 .fq-intro{margin:0 0 22px;font-size:13.5px;line-height:1.55;color:var(--ink);opacity:.7}
-.fq fieldset{position:relative;margin:0 0 14px;padding:14px 16px 16px;border:1.5px solid rgba(128,128,128,.22);border-radius:14px;min-width:0}
+.fq fieldset{position:relative;margin:0 0 14px;padding:14px 16px 16px;border:1px solid rgba(220,178,74,.3);border-radius:14px;min-width:0}
 .fq legend{float:left;padding:0;font-size:13px;font-weight:700;line-height:32px;color:var(--ink);opacity:.7}
 .fq-acc{display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px}
-.fq-acc button{min-height:32px;padding:0 12px;border:1px solid rgba(37,32,26,.22);border-radius:999px;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
-.fq input,.fq textarea{display:block;clear:both;width:100%;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--parch);border:1.5px solid rgba(128,128,128,.25);border-radius:10px;outline:none}
+.fq-acc button{min-height:32px;padding:0 12px;border:1px solid var(--borde);border-radius:999px;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.fq input,.fq textarea{display:block;clear:both;width:100%;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--parch);border:1px solid var(--borde);border-radius:10px}
 .fq input{margin-bottom:8px;font-weight:600}.fq textarea{resize:vertical;line-height:1.5}
-.fq input:focus,.fq textarea:focus{border-color:var(--oro)}
-.fq button:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
 .fq fieldset small{display:block;margin-top:5px;font-size:12px;color:var(--ink);opacity:.7}
 .fq-ideas p,.fq-vista>p,.fq-tope{margin:18px 0 10px;font-size:13.5px;font-weight:600;color:var(--ink);opacity:.8}
 .fq-ideas div{display:flex;flex-wrap:wrap;gap:8px}
-.fq-ideas button{min-height:40px;padding:8px 14px;border:1px solid rgba(58,107,71,.4);border-radius:999px;background:rgba(58,107,71,.07);font:inherit;font-size:13.5px;font-weight:600;color:var(--selva);text-align:left;cursor:pointer}
+.fq-ideas button{min-height:40px;padding:8px 14px;border:1px solid rgba(154,219,169,.45);border-radius:999px;background:rgba(154,219,169,.08);font:inherit;font-size:13.5px;font-weight:600;color:var(--selva);text-align:left;cursor:pointer}
 .fq-ideas .fq-propia{border-style:dashed;border-color:var(--oro);background:none;color:var(--ink)}
 .fq-vista .pf-btn{margin-top:0}
-.fq-guardar{margin-top:20px;padding:12px 28px;border:0;border-radius:9999px;background:var(--ink);color:var(--parch);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.fq-guardar:disabled{opacity:.6;cursor:wait}
-.fq-msg{margin:14px 0 0;font-size:14px;color:var(--ink)}
 `

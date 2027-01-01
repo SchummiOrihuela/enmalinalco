@@ -1,12 +1,14 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { DndContext, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { createClient } from '@/lib/supabaseBrowser'
 import { getMaxPhotos, PLANS } from '@/lib/plans'
 import { prepararFoto } from '@/lib/prepararFoto'
+import { Placa } from './Vitrina'
 
 // Sugerencia del siguiente plan cuando el negocio llena sus fotos.
 const NEXT_PLAN = { malinalli: 'cuauhtli', cuauhtli: 'ocelotl' }
@@ -41,26 +43,6 @@ function IconBtn({ children, label, disabled, onClick }) {
       </svg>
     </button>
   )
-}
-
-const h2Style = {
-  fontFamily: "'Cormorant Garamond', Georgia, serif",
-  fontSize: '24px',
-  fontWeight: 400,
-  color: 'var(--ink)',
-  margin: 0,
-}
-
-const counterStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  padding: '3px 12px',
-  fontSize: '13px',
-  fontWeight: 600,
-  color: 'var(--ink)',
-  background: 'var(--parch)',
-  border: '1.5px solid rgba(128,128,128,0.2)',
-  borderRadius: '9999px',
 }
 
 // Tarjeta de una foto. Se arrastra desde la imagen; las flechas siguen para teclado.
@@ -103,8 +85,8 @@ function FotoCard({ p, idx, total, onMove, onPrimary, onDelete }) {
             fontSize: '11px',
             fontWeight: 700,
             letterSpacing: '0.02em',
-            color: 'var(--ink)',
-            background: 'var(--oro, #C59B1C)',
+            color: '#21180A',
+            background: 'var(--oro)',
             borderRadius: '9999px',
             boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
           }}>
@@ -182,6 +164,7 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
   const [alerta, setAlerta] = useState(null) // ventana flotante: { titulo, texto, lista }
   const [subiendo, setSubiendo] = useState(null) // { n, total } mientras sube
   const supabase = createClient()
+  const router = useRouter() // al guardar, refresca la vista previa y la guía de arranque
 
   // La lista al día, sin esperar al render: se puede ordenar o borrar mientras otras suben.
   const actual = useRef(initialPhotos || [])
@@ -257,7 +240,10 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
     input.value = ''
 
     const listas = caben.length - fallas.length
-    if (listas) setMsg({ ok: true, texto: listas === 1 ? 'Foto agregada.' : `${listas} fotos agregadas.` })
+    if (listas) {
+      setMsg({ ok: true, texto: listas === 1 ? 'Foto agregada.' : `${listas} fotos agregadas.` })
+      router.refresh()
+    }
     if (sobran) {
       fallas.push(`${sobran === 1 ? '1 foto ya no cupo' : `${sobran} fotos ya no cupieron`}: tu plan muestra hasta ${maxPhotos}`)
     }
@@ -279,7 +265,7 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
     // Si se borró la principal, la primera que queda toma su lugar
     // para que siempre haya exactamente una foto "Principal".
     if (rest.length && !rest.some((p) => p.is_primary)) ordenar(rest)
-    else poner(rest)
+    else { poner(rest); router.refresh() }
   }
 
   // Aplica un orden nuevo: sort_order 0..n, la primera es la principal, y se guarda.
@@ -302,6 +288,7 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
       }))
       const error = res.find(Boolean)
       if (error) setMsg({ texto: 'Error al guardar el orden: ' + error.message })
+      else if (cambios.length) router.refresh()
     }).catch(() => setMsg({ texto: 'No se guardó el orden: revisa tu conexión y vuelve a mover la foto.' }))
   }
 
@@ -328,13 +315,9 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
   }
 
   return (
-    <div>
-      {/* Encabezado con contador */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '6px' }}>
-        <h2 style={h2Style}>Fotos</h2>
-        <span style={counterStyle}>{photos.length} / {maxPhotos}</span>
-      </div>
-      <p style={{ fontSize: '13px', color: 'var(--ink)', opacity: 0.55, margin: '0 0 20px' }}>
+    <>
+    <div className="vt-cu">
+      <p style={{ fontSize: '13px', lineHeight: 1.55, color: 'var(--ink)', opacity: 0.75, margin: '0 0 20px' }}>
         Elige varias a la vez (JPG, PNG o WEBP); si pesan mucho, las ajustamos solas. Para ordenarlas, arrastra cada foto a su lugar (en celular, mantenla presionada y muévela). La primera es la principal: la portada de tu ficha y la que se ve en el directorio.
       </p>
 
@@ -345,11 +328,9 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
           textAlign: 'center',
           fontSize: '14px',
           color: 'var(--ink)',
-          opacity: 0.5,
           background: 'var(--parch)',
-          border: '1.5px dashed rgba(128,128,128,0.28)',
+          border: '1px dashed var(--borde)',
           borderRadius: '12px',
-          marginBottom: '20px',
         }}>
           Aún no has subido fotos.
         </div>
@@ -357,7 +338,7 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
         <DndContext id="fotos" sensors={sensors} collisionDetection={closestCenter}
           onDragEnd={handleDragEnd} accessibility={{ announcements: avisos }}>
         <SortableContext items={photos.map((p) => p.id)} strategy={rectSortingStrategy}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
           {photos.map((p, idx) => (
             <FotoCard
               key={p.id}
@@ -374,9 +355,10 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
         </DndContext>
       )}
 
-      {/* Uploader — o mensaje cálido de límite con sugerencia de plan */}
-      {atLimit && !subiendo ? (
+      {/* Mensaje cálido de límite con sugerencia de plan */}
+      {atLimit && !subiendo && (
         <div style={{
+          marginTop: '20px',
           padding: '18px 20px',
           background: 'linear-gradient(135deg, rgba(220,178,74,0.14), rgba(220,178,74,0.04))',
           border: '1px solid rgba(220,178,74,0.28)',
@@ -398,41 +380,6 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
             </p>
           )}
         </div>
-      ) : (
-        <label style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '12px 26px',
-          fontSize: '15px',
-          fontWeight: 600,
-          fontFamily: 'inherit',
-          color: 'var(--parch)',
-          background: 'var(--ink)',
-          border: 'none',
-          borderRadius: '9999px',
-          cursor: subiendo ? 'not-allowed' : 'pointer',
-          opacity: subiendo ? 0.6 : 1,
-          transition: 'opacity .2s ease',
-        }}>
-          <span role="status">
-            {!subiendo ? '＋ Subir fotos' : subiendo.total === 1 ? 'Subiendo…' : `Subiendo ${subiendo.n} de ${subiendo.total}…`}
-          </span>
-          <input
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleUpload}
-            disabled={!!subiendo}
-            style={{ display: 'none' }}
-          />
-        </label>
-      )}
-
-      {msg && (
-        <p style={{ marginTop: '14px', fontSize: '14px', color: msg.ok ? 'var(--verde)' : 'var(--terra)' }}>
-          {msg.texto}
-        </p>
       )}
 
       {/* Ventana flotante: fotos que no se pudieron subir y por qué. */}
@@ -504,5 +451,24 @@ export default function PhotosForm({ businessId, initialPhotos, plan }) {
         </div>
       )}
     </div>
+
+    <Placa msg={msg && (msg.ok || msg.texto.startsWith('Error') ? msg.texto : `Error: ${msg.texto}`)} texto={<><b>{photos.length} de {maxPhotos}</b> fotos</>}>
+      {(!atLimit || subiendo) && (
+        <label className={subiendo ? 'vt-btn ocupado' : 'vt-btn'}>
+          <span role="status">
+            {!subiendo ? '＋ Subir fotos' : subiendo.total === 1 ? 'Subiendo…' : `Subiendo ${subiendo.n} de ${subiendo.total}…`}
+          </span>
+          <input
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleUpload}
+            disabled={!!subiendo}
+            className="sr-only"
+          />
+        </label>
+      )}
+    </Placa>
+    </>
   )
 }
