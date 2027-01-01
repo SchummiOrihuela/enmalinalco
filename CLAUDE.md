@@ -328,3 +328,13 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - `VistaPrevia.js`: resumen de la ficha que cambia al escribir; precio con `precioFicha()` (`texto.js`), el mismo de la ficha pública. Foto y horario se
   actualizan al guardar (`router.refresh()`).
 - Horarios en barras: lógica pura en `src/lib/horarioBarra.js`. Lunes primero en pantalla; `day_of_week` sigue siendo 0 = domingo.
+
+## Mapa "Brújula" (31-dic-2026, elegido por Schummi)
+- `/mapa`: `Brujula.js` (buscador, filtros, lista y detalle; su HTML sí sale del servidor) + `MapView.js` (solo Leaflet, `ssr:false`). Reglas puras en
+  `src/lib/mapaPuntos.js`: a qué filtro va cada categoría, búsqueda que nunca sale vacía, agrupación y qué nombres caben.
+- Puntos a menos de 34 px se juntan en uno con contador que abre su lista: Cantera, Calma y Magia comparten coordenada y antes solo una se podía tocar.
+- Celular: el mapa queda `sticky` y la lista sube encima con el scroll normal. `--pico` (brujula.css) y `PICO` (MapView.js) son el mismo número: cambiarlos juntos.
+- Miniaturas: lugares en `public/img/mapa/` (`<id>-m.webp` y `<id>.webp`, con `foto: true` en `lugares.js`; solo fotos de ese lugar); negocios con `miniatura()`
+  (`/_next/image`). Un dominio de fotos nuevo va en `next.config.mjs` y en `HOSTS` de `miniatura.js`.
+- Los puntos palpitan (pedido de Schummi, 31-dic-2026): `bjLate` en brujula.css, cada uno con su retraso `--d`. Solo `transform`/`opacity`; se apaga con "reducir movimiento".
+- "Cómo llegar" de un negocio suma a su contador `maps` con origen `mapa`. En hospedaje el horario se lee como "Recepción", sin punto rojo.

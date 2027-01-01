@@ -6,9 +6,18 @@
 //
 // Coordenadas: OpenStreetMap (ODbL) y Wikidata (panteón), consultadas el 12-dic-2026.
 // Descripciones: solo datos que ya publicamos en las historias.
+//
+// `corto` y `breve` son lo que se lee en el mapa y en la lista; `palabras` alimenta el
+// buscador (sin acentos). `foto: true` = existen /img/mapa/<id>.webp (820×440) y
+// /img/mapa/<id>-m.webp (200×200). Solo fotos del lugar o de su historia: sin foto
+// propia se muestra el ícono, nunca la foto de otro sitio.
 export const LUGARES = [
   {
     id: 'zona-arqueologica',
+    corto: 'Zona arqueológica',
+    breve: 'Templo tallado en la roca del cerro',
+    palabras: 'piramide ruinas templo monolitico cuauhcalli inah',
+    foto: true,
     nombre: 'Zona arqueológica · Cuauhcalli',
     tipo: 'Arqueología',
     grupo: 'arqueologia',
@@ -18,6 +27,10 @@ export const LUGARES = [
   },
   {
     id: 'convento',
+    corto: 'Ex convento agustino',
+    breve: 'Murales del siglo XVI',
+    palabras: 'iglesia parroquia divino salvador murales',
+    foto: true,
     nombre: 'Ex convento agustino del Divino Salvador',
     tipo: 'Historia',
     grupo: 'templos',
@@ -27,6 +40,10 @@ export const LUGARES = [
   },
   {
     id: 'jardin',
+    corto: 'Jardín principal',
+    breve: 'El corazón del pueblo',
+    palabras: 'centro zocalo plaza kiosco',
+    foto: true,
     nombre: 'Jardín principal',
     tipo: 'Pueblo',
     grupo: 'pueblo',
@@ -36,6 +53,9 @@ export const LUGARES = [
   },
   {
     id: 'mercado',
+    corto: 'Mercado municipal',
+    breve: 'Pan, quesos, mole y fondas',
+    palabras: 'comida comer fonda desayuno tianguis',
     nombre: 'Mercado municipal',
     tipo: 'Sabores',
     grupo: 'pueblo',
@@ -45,6 +65,10 @@ export const LUGARES = [
   },
   {
     id: 'museo',
+    corto: 'Museo Schneider',
+    breve: 'De camino a la zona arqueológica',
+    palabras: 'cultura uaem',
+    foto: true,
     nombre: 'Museo Universitario Dr. Luis Mario Schneider',
     tipo: 'Cultura',
     grupo: 'pueblo',
@@ -54,6 +78,9 @@ export const LUGARES = [
   },
   {
     id: 'san-juan',
+    corto: 'Capilla de San Juan',
+    breve: 'Al pie del cerro',
+    palabras: 'iglesia',
     nombre: 'Capilla de San Juan',
     tipo: 'Barrio',
     grupo: 'templos',
@@ -63,6 +90,9 @@ export const LUGARES = [
   },
   {
     id: 'santa-monica',
+    corto: 'Capilla de Santa Mónica',
+    breve: 'Mira hacia la parroquia',
+    palabras: 'iglesia',
     nombre: 'Capilla de Santa Mónica',
     tipo: 'Barrio',
     grupo: 'templos',
@@ -72,6 +102,9 @@ export const LUGARES = [
   },
   {
     id: 'santa-maria',
+    corto: 'Capilla de Santa María',
+    breve: 'Cuatro heroínas bíblicas en su fachada',
+    palabras: 'iglesia',
     nombre: 'Capilla de Santa María',
     tipo: 'Barrio',
     grupo: 'templos',
@@ -81,6 +114,9 @@ export const LUGARES = [
   },
   {
     id: 'san-martin',
+    corto: 'Capilla de San Martín',
+    breve: 'Siete serpientes en su cúpula',
+    palabras: 'iglesia',
     nombre: 'Capilla de San Martín',
     tipo: 'Barrio',
     grupo: 'templos',
@@ -90,6 +126,9 @@ export const LUGARES = [
   },
   {
     id: 'caritas',
+    corto: 'Las Caritas',
+    breve: 'Rostros grabados en la roca',
+    palabras: 'petrograbados petroglifos',
     nombre: 'Petrograbados Las Caritas',
     tipo: 'Arqueología',
     grupo: 'arqueologia',
@@ -99,6 +138,10 @@ export const LUGARES = [
   },
   {
     id: 'truchas',
+    corto: 'Criaderos de trucha',
+    breve: 'Pesca tu trucha y cómela ahí',
+    palabras: 'comida comer pescar mezcal ninos',
+    foto: true,
     nombre: 'Rumbo a los criaderos de trucha',
     tipo: 'Naturaleza',
     grupo: 'naturaleza',
@@ -109,6 +152,10 @@ export const LUGARES = [
   },
   {
     id: 'cerro',
+    corto: 'Cerro de los Ídolos',
+    breve: 'Miradores hacia todo el valle',
+    palabras: 'mirador texcaltepec senderismo caminata',
+    foto: true,
     nombre: 'Cima del Cerro de los Ídolos',
     tipo: 'Naturaleza',
     grupo: 'naturaleza',
@@ -118,6 +165,10 @@ export const LUGARES = [
   },
   {
     id: 'balnearios',
+    corto: 'Albercas y palapas',
+    breve: 'El plan en familia con calor',
+    palabras: 'balneario alberca nadar ninos',
+    foto: true,
     nombre: 'Zona de albercas y palapas',
     tipo: 'Naturaleza',
     grupo: 'naturaleza',
@@ -127,6 +178,10 @@ export const LUGARES = [
   },
   {
     id: 'panteon',
+    corto: 'Panteón municipal',
+    breve: 'Se ilumina en Día de Muertos',
+    palabras: 'cementerio dia de muertos',
+    foto: true,
     nombre: 'Panteón Municipal San Jorge',
     tipo: 'Tradición',
     grupo: 'templos',
@@ -136,6 +191,10 @@ export const LUGARES = [
   },
   {
     id: 'san-guillermo',
+    corto: 'Capilla de San Guillermo',
+    breve: 'Al sur, rumbo a las truchas',
+    palabras: 'iglesia',
+    foto: true,
     nombre: 'Capilla de San Guillermo',
     tipo: 'Templo',
     grupo: 'templos',
@@ -145,6 +204,9 @@ export const LUGARES = [
   },
   {
     id: 'info',
+    corto: 'Información turística',
+    breve: 'A unos pasos del jardín',
+    palabras: 'modulo ayuda turismo',
     nombre: 'Módulo de información turística',
     tipo: 'Servicio',
     grupo: 'pueblo',
@@ -152,12 +214,4 @@ export const LUGARES = [
     desc: 'A unos pasos del jardín principal: buen primer punto si es tu primera vez en el pueblo.',
     historia: 'que-hacer-malinalco',
   },
-]
-
-// Grupos para los filtros de la capa de lugares.
-export const GRUPOS_LUGAR = [
-  { id: 'arqueologia', nombre: 'Arqueología' },
-  { id: 'templos', nombre: 'Templos y tradición' },
-  { id: 'pueblo', nombre: 'Pueblo y sabores' },
-  { id: 'naturaleza', nombre: 'Naturaleza' },
 ]

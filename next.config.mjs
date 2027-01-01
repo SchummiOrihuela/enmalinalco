@@ -1,5 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Miniaturas del mapa (src/lib/miniatura.js): las fotos de los negocios pesan hasta 2 MB.
+  // Los mismos dominios van en HOSTS de ese archivo.
+  images: {
+    remotePatterns: [
+      { protocol: 'https', hostname: 'gxazwahgmxqjzulylmnd.supabase.co', pathname: '/storage/v1/object/public/**' },
+      { protocol: 'https', hostname: 'www.canteraycalma.com', pathname: '/images/**' },
+    ],
+  },
   // 301 permanente de www -> apex para evitar contenido duplicado en Google.
   async redirects() {
     return [

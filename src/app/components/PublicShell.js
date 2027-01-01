@@ -39,11 +39,11 @@ export default function PublicShell({ children }) {
       <header style={{
         position: 'relative', zIndex: 2,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '16px clamp(20px, 5vw, 48px)',
+        padding: '16px clamp(14px, 4.4vw, 48px)',
         background: 'linear-gradient(180deg, #1C3B28 0%, #213A26 100%)',
         borderBottom: '1px solid rgba(220,178,74,0.18)',
       }}>
-        <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 11, textDecoration: 'none' }}>
+        <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 'clamp(7px, 2vw, 11px)', textDecoration: 'none' }}>
           <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M2,16 C3,8.5 9,3.5 16,3.5 C23,3.5 29,8.5 30,16 Z" fill="#3F6B4B"/>
             <path d="M8,18.4 L24,18.4 L28,26.6 L4,26.6 Z" fill="#CBBBA0"/>
@@ -57,11 +57,11 @@ export default function PublicShell({ children }) {
             <path d="M8.8,11.6 Q16,8.8 23.2,11.6 M10.4,9.6 Q16,7.4 21.6,9.6 M12,7.7 Q16,6.2 20,7.7" stroke="#B0863A" strokeWidth="0.55" fill="none"/>
             <circle cx="16" cy="3.4" r="0.7" fill="#B0863A"/>
           </svg>
-          <span style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 24, color: '#F2EDE3', letterSpacing: '-0.01em' }}>
+          <span style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 'clamp(21px, 5.8vw, 24px)', color: '#F2EDE3', letterSpacing: '-0.01em' }}>
             en<em style={{ color: '#A8D6B0', fontStyle: 'italic' }}>malinalco</em>
           </span>
         </Link>
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 'clamp(14px, 4vw, 26px)' }}>
+        <nav style={{ display: 'flex', alignItems: 'center', gap: 'clamp(11px, 3.4vw, 26px)' }}>
           <Link href="/historias" style={{ fontSize: 13, fontWeight: 600, color: 'rgba(242,237,227,0.8)', textDecoration: 'none' }}>
             Historias
           </Link>

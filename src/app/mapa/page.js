@@ -1,13 +1,15 @@
 import { createClient } from '@/lib/supabaseServer'
 import Link from 'next/link'
 import PublicShell from '@/app/components/PublicShell'
-import { CATEGORIAS, slugDeCategoria } from '@/lib/categorias'
+import { slugDeCategoria, normaliza, CATEGORIA_POR_SLUG } from '@/lib/categorias'
 import { getPriority, getBadge } from '@/lib/plans'
-import { LUGARES, GRUPOS_LUGAR } from '@/lib/lugares'
+import { LUGARES } from '@/lib/lugares'
 import { applyVisible } from '@/lib/visibility'
 import { estadoHorario } from '@/lib/hours'
 import { enZonaMalinalco } from '@/lib/geo'
-import MapShell from './MapShell'
+import { nombreBonito, textoBonito, precioFicha } from '@/lib/texto'
+import Icono from './Icono'
+import Brujula from './Brujula'
 
 const SITE_URL = 'https://enmalinalco.com'
 
@@ -64,24 +66,47 @@ export default async function MapaPage() {
     for (const h of hrs || []) (hoursByBiz[h.business_id] ||= []).push(h)
   }
 
-  const items = businesses.map((b) => {
+  const negocios = businesses.map((b) => {
     const e = estadoHorario(hoursByBiz[b.id] || [])
+    const categorySlug = slugDeCategoria(b.category || '')
+    const nombre = nombreBonito(b.name)
+    const desc = textoBonito(b.description || '')
+    // En hospedaje el horario es el de recepción: "cerrado" no quiere decir que no haya lugar.
+    const recepcion = categorySlug === 'hospedaje' && e.label
     return {
+      negocio: true,
       id: b.id,
-      name: b.name,
       slug: b.slug,
-      category: b.category || '',
-      giro: b.giro || '',
-      badge: getBadge(b.plan),
-      categorySlug: slugDeCategoria(b.category || ''),
+      nombre,
+      corto: nombre,
+      insignia: getBadge(b.plan) || null,
+      tipo: b.giro || b.category || 'Negocio',
+      categorySlug,
       lat: Number(b.lat),
       lng: Number(b.lng),
+      precio: precioFicha(b.precio_desde, b.description),
       photo: firstPhoto[b.id] || null,
-      estado: { open: !!e.open, opensSoon: !!e.opensSoon, label: e.label || '' },
+      desc: desc.length > 260 ? `${desc.slice(0, 260).replace(/\s+\S*$/, '')}…` : desc,
+      texto: normaliza([nombre, b.giro, b.category, b.address, b.description, ...(CATEGORIA_POR_SLUG[categorySlug]?.sinonimos || [])].join(' ')),
+      estado: {
+        recepcion: !!recepcion,
+        open: !!e.open,
+        opensSoon: !!e.opensSoon,
+        label: recepcion ? `Recepción: ${e.label === 'Abierto ahora' ? 'abierta ahora' : e.label.toLowerCase()}` : e.label || '',
+      },
     }
   })
-
-  const categorias = CATEGORIAS.map((c) => ({ slug: c.slug, nombre: c.nombre }))
+  const lugares = LUGARES.map((l) => ({
+    id: l.id, nombre: l.nombre, corto: l.corto, tipo: l.tipo, breve: l.breve, desc: l.desc, grupo: l.grupo,
+    lat: l.lat, lng: l.lng, historia: l.historia, foto: !!l.foto,
+    texto: normaliza([l.nombre, l.corto, l.tipo, l.desc, l.palabras].join(' ')),
+  }))
+  // Intercalados: los negocios (por plan) se ven junto a los lugares que la gente ya viene a buscar.
+  const puntos = []
+  for (let i = 0; i < Math.max(lugares.length, negocios.length); i++) {
+    if (lugares[i]) puntos.push(lugares[i])
+    if (negocios[i]) puntos.push(negocios[i])
+  }
 
   // Datos estructurados: los lugares del pueblo como atracciones con coordenadas.
   const ld = {
@@ -108,14 +133,23 @@ export default async function MapaPage() {
     <PublicShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <style>{`
+        .lg-todos{margin-top:34px;border-top:1px solid rgba(220,178,74,.25);border-bottom:1px solid rgba(220,178,74,.25)}
+        .lg-todos summary{position:relative;list-style:none;cursor:pointer;padding:20px 40px 20px 0}
+        .lg-todos summary::-webkit-details-marker{display:none}
+        .lg-todos summary::after{content:'+';position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:28px;font-weight:300;color:${gold}}
+        .lg-todos[open] summary::after{content:'–'}
+        .lg-todos summary:focus-visible{outline:2px solid ${gold};outline-offset:3px}
+        .lg-todos h2{font-family:${serif};font-size:28px;font-weight:500;color:#F6F0E0;line-height:1.1;margin:0 0 5px}
+        .lg-todos summary span{font-size:13px;color:rgba(242,237,227,.7)}
+        .lg-todos .lg-grid{padding:6px 0 4px}
+        .lg-todos>p{margin-bottom:20px}
         .lg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
         .lg-card{position:relative;display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:16px;
           background:linear-gradient(160deg,rgba(28,59,40,.75),rgba(23,45,33,.55));border:1px solid rgba(220,178,74,.2);
           transition:border-color .2s ease,transform .2s ease}
         .lg-card:hover{border-color:rgba(220,178,74,.55);transform:translateY(-2px)}
         .lg-n{flex:0 0 34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-          background:radial-gradient(circle at 35% 30%,#F6E3A6,#DCB24A 55%,#A8801F);color:#1C3B28;
-          font-family:${serif};font-weight:700;font-size:18px;font-variant-numeric:lining-nums;box-shadow:0 0 0 2px rgba(246,240,224,.15)}
+          background:radial-gradient(circle at 35% 30%,#F6E3A6,#DCB24A 55%,#A8801F);color:#1C3B28;box-shadow:0 0 0 2px rgba(246,240,224,.15)}
         .lg-tipo{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:${gold}}
         .lg-nom{font-family:${serif};font-size:21px;font-weight:600;color:#F6F0E0;line-height:1.15;margin:2px 0 6px}
         .lg-desc{font-size:13.5px;line-height:1.55;color:rgba(242,237,227,.72);margin:0 0 10px}
@@ -136,39 +170,18 @@ export default async function MapaPage() {
         .mp-b2b-btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(220,178,74,.3)}
         .mp-b2b-note{display:block;margin-top:12px;font-size:12.5px;color:rgba(242,237,227,.55)}
       `}</style>
-      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '36px 24px 64px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 8 }}>
-          <Link href="/directorio" style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            fontSize: 14, fontWeight: 600, color: gold, textDecoration: 'none',
-          }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-            Ver como lista
-          </Link>
-        </div>
+      <Brujula puntos={puntos} />
 
-        <h1 style={{
-          margin: '0 0 8px', fontFamily: serif,
-          fontSize: 44, fontWeight: 500, color: '#F6F0E0', lineHeight: 1.05,
-        }}>
-          Mapa de Malinalco
-        </h1>
-        <p style={{ color: 'rgba(242,237,227,.78)', margin: '0 0 24px', maxWidth: '60ch', lineHeight: 1.6 }}>
-          Todo el pueblo en un mapa: la zona arqueológica, el convento, el jardín, el mercado, las capillas de los barrios,
-          el panteón y la zona de albercas y palapas, junto con los negocios verificados y su horario en vivo. Ideal para decidir a dónde ir según dónde estés.
-        </p>
-
-        <MapShell items={items} categorias={categorias} lugares={LUGARES} grupos={GRUPOS_LUGAR} />
-
-        <section style={{ marginTop: 48 }} aria-labelledby="lugares-h">
-          <p className="lg-tipo" style={{ margin: 0 }}>Lugares del pueblo</p>
-          <h2 id="lugares-h" style={{ fontFamily: serif, fontSize: 32, fontWeight: 500, color: '#F6F0E0', margin: '6px 0 18px', lineHeight: 1.1 }}>
-            Lo que tienes que ubicar en Malinalco
-          </h2>
+      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '8px 24px 64px' }}>
+        <details className="lg-todos">
+          <summary>
+            <h2>Lo que tienes que ubicar en Malinalco</h2>
+            <span>{LUGARES.length} lugares, con su historia</span>
+          </summary>
           <div className="lg-grid">
-            {LUGARES.map((l, i) => (
+            {LUGARES.map((l) => (
               <article key={l.id} className="lg-card">
-                <span className="lg-n" aria-hidden="true">{i + 1}</span>
+                <span className="lg-n"><Icono n={l.grupo} s={18} /></span>
                 <div>
                   <div className="lg-tipo">{l.tipo}</div>
                   <h3 className="lg-nom">{l.nombre}</h3>
@@ -184,7 +197,7 @@ export default async function MapaPage() {
           <p style={{ fontSize: 12, color: 'rgba(242,237,227,.45)', marginTop: 14 }}>
             Ubicaciones: © colaboradores de OpenStreetMap.
           </p>
-        </section>
+        </details>
 
         <aside className="mp-b2b">
           <span className="mp-b2b-eye">Para negocios de Malinalco</span>
