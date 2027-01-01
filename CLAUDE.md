@@ -321,6 +321,8 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - El corte no corrió de octubre a diciembre: la API de Supabase carga `safeupdate` y rechaza `UPDATE`/`DELETE` sin `WHERE`, también dentro de funciones. Toda función
   llamada por la API lleva `WHERE`. SQL en `supabase/sql/corte_mensual.sql`.
 - El SDK de Resend NO lanza errores: los devuelve en `error`. Revisarlo siempre. Si algo del resumen falla, llega aviso a soporte@ (`fallaResumenEmail`).
+- **Números claros (1-ene-2027, pedido de Schummi):** en el correo y el PDF todo número dice de cuándo es (mes o total). El dinero sale de `valorEnClaro()`: clientes ENTEROS
+  (contactos → clientes → pesos); si no suma ni un cliente, no se da total del mes. No comparar con el precio del plan. El nombre del mes sale de `mesCerrado()`.
 
 ## Formularios del panel en "Vitrina" (31-dic-2026, elegido por Schummi)
 - Cada sección donde el dueño llena su ficha va en `dashboard/Vitrina.js` (encabezado con medallón + `<Placa>` de oro con el botón de guardar). Los colores

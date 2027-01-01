@@ -8,7 +8,7 @@
 //
 // Requiere: CRON_SECRET, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY.
 import { enviarReporteMensual } from '@/lib/email'
-import { roiEstimado, recomendaciones, tasaContacto, pesos, diagnosticoJaguar, seguimientoJaguar } from '@/lib/insights'
+import { roiEstimado, valorEnClaro, mesCerrado, recomendaciones, tasaContacto, diagnosticoJaguar, seguimientoJaguar } from '@/lib/insights'
 import { ARTICULOS } from '@/lib/articulos'
 import { sendOwnerEmail, fallaResumenEmail } from '@/lib/notify'
 
@@ -41,16 +41,18 @@ export async function GET(request) {
     return Response.json({ ok: false, error: 'missing_supabase_config' }, { status: 503 })
   }
 
-  // 1) Promedio de vistas por categoría (para la comparativa), sobre activos.
+  const { mes: nombreMes } = mesCerrado()
+
+  // 1) Promedio de vistas DEL MES por categoría (para la comparativa), sobre activos.
   const avgByCat = {}
   try {
-    const res = await sb('/rest/v1/businesses?is_active=eq.true&select=category,view_count')
+    const res = await sb('/rest/v1/businesses?is_active=eq.true&select=category,view_count,views_last_month')
     const all = res.ok ? await res.json() : []
     const acc = {}
     for (const b of all) {
       const k = b.category || ''
       acc[k] = acc[k] || { sum: 0, n: 0 }
-      acc[k].sum += b.view_count || 0
+      acc[k].sum += mes(b.view_count, b.views_last_month)
       acc[k].n += 1
     }
     for (const k of Object.keys(acc)) avgByCat[k] = { avg: acc[k].sum / acc[k].n, n: acc[k].n }
@@ -88,22 +90,15 @@ export async function GET(request) {
 
       const cat = avgByCat[b.category || '']
       let comparativa = null
-      if (cat && cat.n >= 3 && cat.avg > 0) {
-        const pct = Math.round(((b.view_count || 0) - cat.avg) / cat.avg * 100)
-        if (pct >= 5) comparativa = `Tu ficha recibe ${pct}% más vistas que el promedio de ${b.category} en el pueblo.`
-        else if (pct <= -5) comparativa = `Vas ${Math.abs(pct)}% por debajo del promedio de ${b.category}. Sumar fotos o una mención suele ayudar.`
-        else comparativa = `Vas en línea con el promedio de ${b.category} en el pueblo.`
+      if (cat && cat.n >= 3 && cat.avg >= 10) {
+        const pct = Math.round((mes(b.view_count, b.views_last_month) - cat.avg) / cat.avg * 100)
+        if (pct >= 5) comparativa = `En ${nombreMes}, tu ficha recibió ${pct}% más vistas que el promedio de ${b.category} en el pueblo.`
+        else if (pct <= -5) comparativa = `En ${nombreMes}, tu ficha recibió ${Math.abs(pct)}% menos vistas que el promedio de ${b.category}. Sumar fotos o una mención suele ayudar.`
+        else comparativa = `En ${nombreMes}, tus vistas fueron parecidas al promedio de ${b.category} en el pueblo.`
       }
 
       // Valor estimado (ROI) y recomendaciones del mes (Fase 1).
-      const roi = roiEstimado(b)
-      const valor = roi.contactos > 0
-        ? {
-            ingreso: pesos(roi.ingreso),
-            retorno: roi.retorno >= 1 ? roi.retorno : null,
-            detalle: `${roi.contactos} contactos × ${roi.cierreTexto} cerrado × ${pesos(roi.ticket)} ticket (estimado). Tu plan: ${pesos(roi.precio)}.`,
-          }
-        : null
+      const valor = valorEnClaro(roiEstimado(b))
       // Diagnóstico del Jaguar + "¿funcionó?" (mismo motor que el panel).
       let diagnostico = [], logros = []
       try {
@@ -123,7 +118,9 @@ export async function GET(request) {
           hours: hrR.ok ? await hrR.json() : [], peers: pR.ok ? await pR.json() : null,
           tituloHistoria: (sl) => ARTICULOS.find((a) => a.slug === sl)?.titulo,
         })
-        diagnostico = dg.items.map(({ tag, titulo, texto, accion, impacto, post }) => ({ tag, titulo, texto, accion, impacto, post }))
+        // Se lee el día 1: "este mes" sería el que empieza, no el que se está contando.
+        const enMes = (x) => x.replace(/este mes/g, `en ${nombreMes}`)
+        diagnostico = dg.items.map(({ tag, titulo, texto, accion, impacto, post }) => ({ tag, titulo, texto: enMes(texto), accion, impacto, post }))
         const seg = sgR.ok ? await sgR.json() : []
         const hace35 = Date.now() - 35 * 864e5
         logros = [
@@ -144,11 +141,11 @@ export async function GET(request) {
           valor,
           recomendaciones: recos,
           contactos: [
-            { label: '💬 Contactos por WhatsApp', total: b.whatsapp_clicks || 0, mes: mes(b.whatsapp_clicks, b.whatsapp_clicks_last_month) },
-            { label: '📞 Llamadas', total: b.phone_clicks || 0, mes: mes(b.phone_clicks, b.phone_clicks_last_month) },
+            { label: '💬 Tocaron tu botón de WhatsApp', total: b.whatsapp_clicks || 0, mes: mes(b.whatsapp_clicks, b.whatsapp_clicks_last_month) },
+            { label: '📞 Tocaron para llamarte', total: b.phone_clicks || 0, mes: mes(b.phone_clicks, b.phone_clicks_last_month) },
             { label: '📍 Pidieron cómo llegar', total: b.maps_clicks || 0, mes: mes(b.maps_clicks, b.maps_clicks_last_month) },
-            { label: '📸 Clics a tu Instagram', total: b.instagram_clicks || 0, mes: mes(b.instagram_clicks, b.instagram_clicks_last_month) },
-            { label: '👍 Clics a tu Facebook', total: b.facebook_clicks || 0, mes: mes(b.facebook_clicks, b.facebook_clicks_last_month) },
+            { label: '📸 Abrieron tu Instagram', total: b.instagram_clicks || 0, mes: mes(b.instagram_clicks, b.instagram_clicks_last_month) },
+            { label: '👍 Abrieron tu Facebook', total: b.facebook_clicks || 0, mes: mes(b.facebook_clicks, b.facebook_clicks_last_month) },
           ],
           comparativa,
           diagnostico,

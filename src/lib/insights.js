@@ -139,6 +139,43 @@ export function roiEstimado(business, { ticket, cierre } = {}) {
   }
 }
 
+// Contactos → clientes → pesos, para el correo mensual y el PDF. Siempre clientes ENTEROS, para que
+// la cuenta cierre a la vista (2 × $350 = $700) y nunca salga "$88" con una venta de $350.
+// Si no alcanza ni para un cliente, no se da un monto del mes: se dice cuánto vale una venta.
+export function valorEnClaro({ contactos, ticket, cierre }) {
+  if (!(contactos > 0)) return null
+  const de = Math.max(1, Math.round(1 / cierre))
+  const clientes = Math.floor(contactos / de)
+  const nota = `Es una estimación, no ventas registradas. Suponemos que compra 1 de cada ${de} contactos y que cada compra es de ${pesos(ticket)}. Cuenta como contacto quien tocó WhatsApp, llamar o cómo llegar.`
+  const tuviste = `Tuviste ${contactos} ${contactos === 1 ? 'contacto' : 'contactos'}`
+  if (clientes < 1) {
+    return {
+      clientes, ingreso: 0, nota,
+      titulo: `Cada cliente nuevo: cerca de ${pesos(ticket)}`,
+      texto: `${tuviste}. Calculamos 1 cliente por cada ${de} contactos, así que aún es pronto para estimar un total del mes. ${contactos === 1 ? 'Si esa persona te compra' : 'Si uno de ellos te compra'}, sería una venta de cerca de ${pesos(ticket)}.`,
+    }
+  }
+  const ingreso = clientes * ticket
+  return {
+    clientes, ingreso, nota,
+    titulo: `${clientes} ${clientes === 1 ? 'posible cliente nuevo' : 'posibles clientes nuevos'}: cerca de ${pesos(ingreso)}`,
+    texto: `${tuviste}. Si te compra 1 de cada ${de}, ${clientes === 1 ? 'sería 1 cliente nuevo' : `serían ${clientes} clientes nuevos`}: ${clientes} × ${pesos(ticket)} = ${pesos(ingreso)}.`,
+  }
+}
+// "≈ 5 contactos más al mes · 1 posible cliente (~$350)". Sin dinero si no suma un cliente.
+function impactoContactos(n, ticket, cierre) {
+  const v = valorEnClaro({ contactos: n, ticket, cierre })
+  const base = `≈ ${n} ${n === 1 ? 'contacto más' : 'contactos más'} al mes`
+  return v?.clientes ? `${base} · ${v.clientes} ${v.clientes === 1 ? 'posible cliente' : 'posibles clientes'} (~${pesos(v.ingreso)})` : base
+}
+
+// El mes que acaba de cerrar y el que empieza, en hora de México (para el correo del día 1).
+export function mesCerrado(ahora = new Date()) {
+  const [a, m] = ahora.toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }).split('-').map(Number)
+  const nom = (i, op) => new Date(Date.UTC(a, i, 15)).toLocaleDateString('es-MX', { ...op, timeZone: 'UTC' })
+  return { mes: nom(m - 2, { month: 'long' }), largo: nom(m - 2, { month: 'long', year: 'numeric' }), sigue: nom(m - 1, { month: 'long' }) }
+}
+
 // ── 4b) Oportunidad perdida — "lo que se quedó en la mesa" ───────────────────
 // La cara opuesta del ROI (encuadre de pérdida). De las visitas del mes que NO
 // te contactaron, qué ingreso se fue SI solo una fracción pequeña te hubiera
@@ -298,7 +335,7 @@ export const RECOS_CATALOGO = [
 function textoReco(item, c) {
   if (item.text) return item.text
   if (item.prio === 100) return `Completa tu ficha (${c.salud.score}/100): te falta ${c.salud.faltantes.slice(0, 2).join(' y ')}. Las fichas completas reciben hasta 3× más contactos.`
-  if (item.prio === 92) return `Cambia tu foto principal${c.tienePrecio ? '' : ' y agrega tu precio'}: de cada 100 que te ven, ${c.tasa.pct} te ${c.tasa.pct === 1 ? 'contacta' : 'contactan'}. La primera foto es la que decide.`
+  if (item.prio === 92) return `Cambia tu foto principal${c.tienePrecio ? '' : ' y agrega tu precio'}: desde que abriste tu ficha, ${c.tasa.pct} de cada 100 vistas ${c.tasa.pct === 1 ? 'terminó' : 'terminaron'} en contacto. La primera foto es la que decide.`
   if (item.prio === 48) return `Sube tus fotos faltantes (vas ${c.salud.nFotos}/${c.salud.maxFotos}): cada foto extra sube las vistas y el tiempo en tu ficha.`
   return ''
 }
@@ -361,14 +398,14 @@ export function lecturaConsultor({ business, salud, tasa, roi, ranking }) {
   if (vistasMes > 0) {
     frases.push(`Este mes tu ficha sumó ${vistasMes} ${vistasMes === 1 ? 'vista' : 'vistas'} en En Malinalco.`)
   } else if ((b.view_count || 0) > 0) {
-    frases.push(`Llevas ${b.view_count} personas que han descubierto tu negocio en En Malinalco.`)
+    frases.push(`Tu ficha lleva ${b.view_count} ${b.view_count === 1 ? 'vista' : 'vistas'} en total en En Malinalco.`)
   } else {
     frases.push('Tu ficha acaba de arrancar. En cuanto empiece a recibir visitas, aquí te diré exactamente qué está funcionando y qué ajustar.')
   }
 
   // 2) El cuello de botella: conversión o salud de ficha.
   if (tasa && tasa.pct !== null && tasa.vistas >= 15 && tasa.pct < 5) {
-    frases.push(`Pero ojo: de cada 100 que te ven, solo ${tasa.pct} te contactan. El cuello de botella está en tu ficha —casi siempre es la foto principal${tienePrecio(b) ? '' : ' o que falta el precio'}—, no en el alcance.`)
+    frases.push(`Pero ojo: desde que abriste tu ficha, solo ${tasa.pct} de cada 100 vistas ${tasa.pct === 1 ? 'terminó' : 'terminaron'} en contacto. El cuello de botella está en tu ficha —casi siempre es la foto principal${tienePrecio(b) ? '' : ' o que falta el precio'}—, no en el alcance.`)
   } else if (salud && salud.score < 70 && salud.faltantes.length) {
     frases.push(`Tu mayor oportunidad ahora es completar la ficha (vas ${salud.score}/100): te falta ${salud.faltantes.slice(0, 2).join(' y ')}. Las fichas completas convierten hasta 3× más.`)
   } else if (tasa && tasa.pct !== null && tasa.pct >= 7) {
@@ -757,7 +794,7 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
             : !hoy ? `no tienes horario para el ${DIA_LARGO[pico.d]}.`
               : 'a esa hora tu ficha dice “cerrado”.'}`,
         accion: !hours.length ? 'Publica tu horario en tu panel (2 minutos) y activa “pedidos por WhatsApp” para tu hora pico.' : `Extiende tu horario del ${DIA_LARGO[pico.d]} o activa “pedidos por WhatsApp” para esa franja.`,
-        impacto: `≈ ${perdidos} contactos más · ${pesos(perdidos * c * t)} al mes`, prio: 85,
+        impacto: impactoContactos(perdidos, t, c), prio: 85,
         metrica: 'tasa', base: Math.round(miTasa * 1000) / 10,
         post: postPorRed('whatsapp', business, link('whatsapp')),
       })
@@ -768,7 +805,7 @@ export function diagnosticoJaguar({ business, events = [], bench = null, hours =
         titulo: 'Te ven, pero no te escriben.',
         texto: `De cada 100 que te ven, ${Math.round(miTasa * 100)} te contactan; en tu categoría son ${Math.round(tasaCat * 100)}.`,
         accion: business.whatsapp ? tienePrecio(business) ? 'Cambia la foto de la primera posición por la de lo que más vendes: es lo que hace que escriban.' : 'Pon tu precio “desde” y una foto de lo que más vendes en la primera posición: es lo que hace que escriban.' : 'Agrega tu WhatsApp: es el botón que más convierte en el pueblo.',
-        impacto: `≈ ${faltan} contactos más · ${pesos(faltan * c * t)} al mes`, prio: 80,
+        impacto: impactoContactos(faltan, t, c), prio: 80,
         metrica: 'tasa', base: Math.round(miTasa * 1000) / 10,
         post: postPorRed('whatsapp', business, link('whatsapp')),
       })
