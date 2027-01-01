@@ -29,8 +29,8 @@ import SelectorNegocio from './SelectorNegocio'
 import PublicarFicha from './PublicarFicha'
 import {
   saludFicha, tasaContacto, rankingCategoria, roiEstimado, oportunidadPerdida,
-  contextoRecos, recomendacionesPorRed, recomendaciones, lecturaConsultor,
-  alertas, metaProgreso, mesVsMes,
+  contextoRecos, recomendacionesPorRed, recomendaciones, lecturaConsultor, titularConsultor, mesActual,
+  alertas, metaProgreso, sumadoMes,
   heatmap, atribucion, origenGeografico, serieTiempo, diagnosticoJaguar, seguimientoJaguar, medirMetrica,
 } from '@/lib/insights'
 import { ARTICULOS } from '@/lib/articulos'
@@ -157,7 +157,8 @@ export default async function DashboardPage({ searchParams }) {
     const acciones = recomendaciones(ctx, tierP >= 2 ? 3 : 1)
     const avisos = tierP >= 2 ? alertas(ctx) : null
     const meta = tierP >= 2 ? metaProgreso(business) : null
-    const mom = mesVsMes(business)
+    const delMes = sumadoMes(business)
+    const titular = titularConsultor({ business, salud, tasa, ranking, completo: tierP >= 2 })
 
     // Fase 2: eventos de los últimos 90 días (TODOS los tiers; RLS filtra por dueño).
     // El drawer decide qué secciones mostrar por nivel: tendencia a todos; "a qué
@@ -220,7 +221,7 @@ export default async function DashboardPage({ searchParams }) {
         geo: origenGeografico(ev),
       }
     }
-    insights = { tier: tierP, diagnostico, seguimiento, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, acciones, avisos, meta, mom, negocioId: business.id, negocio: business.name, categoria: business.category }
+    insights = { tier: tierP, diagnostico, seguimiento, salud, tasa, ranking, roi, oportunidad, recosPorRed, fase2, lectura, titular, mes: mesActual(), acciones, avisos, meta, delMes, negocioId: business.id, negocio: business.name, categoria: business.category }
   }
 
   // El Pulso de Malinalco: demanda del PUEBLO entero (todos los tiers lo ven).
