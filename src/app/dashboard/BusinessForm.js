@@ -5,48 +5,8 @@ import { createClient } from '@/lib/supabaseBrowser'
 import { CATEGORIAS } from '@/lib/categorias'
 import { nombreBonito, textoBonito } from '@/lib/texto'
 import { registrarPaso } from '@/lib/embudo'
-
-const labelStyle = {
-  display: 'block',
-  fontSize: '13px',
-  fontWeight: 600,
-  color: 'var(--ink)',
-  opacity: 0.7,
-  marginBottom: '6px',
-}
-
-const inputStyle = {
-  width: '100%',
-  padding: '12px 14px',
-  fontSize: '15px',
-  fontFamily: 'inherit',
-  color: 'var(--ink)',
-  background: 'var(--parch)',
-  border: '1.5px solid rgba(128,128,128,0.25)',
-  borderRadius: '10px',
-  outline: 'none',
-  marginBottom: '6px',
-}
-
-const helpStyle = {
-  fontSize: '12.5px',
-  lineHeight: 1.5,
-  color: 'var(--ink)',
-  opacity: 0.55,
-  margin: '0 0 18px',
-}
-
-const btnStyle = {
-  padding: '12px 28px',
-  fontSize: '15px',
-  fontWeight: 600,
-  fontFamily: 'inherit',
-  color: 'var(--parch)',
-  background: 'var(--ink)',
-  border: 'none',
-  borderRadius: '9999px',
-  cursor: 'pointer',
-}
+import { Placa } from './Vitrina'
+import VistaPrevia from './VistaPrevia'
 
 // Normaliza a slug amable: minúsculas, sin acentos, guiones.
 function toSlug(text) {
@@ -102,13 +62,16 @@ function CategorySelect({ value, onChange }) {
   }, [])
 
   return (
-    <div ref={ref} style={{ position: 'relative', marginBottom: '18px' }}>
+    <div ref={ref} style={{ position: 'relative' }}>
       <button
         type="button"
+        className="vt-in"
+        aria-expanded={open}
+        aria-labelledby="ficha-categoria ficha-categoria-valor"
         onClick={() => setOpen((o) => !o)}
         style={{
-          ...inputStyle,
-          marginBottom: 0,
+          paddingTop: 0,
+          paddingBottom: 0,
           display: 'flex',
           alignItems: 'center',
           gap: '10px',
@@ -117,11 +80,11 @@ function CategorySelect({ value, onChange }) {
         }}
       >
         {selected
-          ? <><CatIcon cat={selected} /><span style={{ fontWeight: 500 }}>{selected.nombre}</span></>
-          : <span style={{ opacity: 0.5 }}>Selecciona una categoría…</span>}
+          ? <><CatIcon cat={selected} /><span id="ficha-categoria-valor" style={{ minWidth: 0, lineHeight: 1.25 }}>{selected.nombre}</span></>
+          : <span id="ficha-categoria-valor" style={{ opacity: 0.65 }}>Elige una…</span>}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--oro)"
           strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-          style={{ marginLeft: 'auto', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s ease' }}>
+          style={{ flexShrink: 0, marginLeft: 'auto', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s ease' }}>
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
@@ -131,14 +94,14 @@ function CategorySelect({ value, onChange }) {
           position: 'absolute',
           top: 'calc(100% + 6px)',
           left: 0,
-          right: 0,
+          width: 'max(100%, 290px)',
           zIndex: 20,
           maxHeight: '288px',
           overflowY: 'auto',
           background: 'var(--surf)',
-          border: '1px solid rgba(128,128,128,0.2)',
+          border: '1px solid var(--borde)',
           borderRadius: '12px',
-          boxShadow: '0 12px 32px rgba(0,0,0,0.22)',
+          boxShadow: '0 12px 32px rgba(0,0,0,0.55)',
           padding: '6px',
         }}>
           {CATEGORIAS.map((c) => {
@@ -169,7 +132,7 @@ function CategorySelect({ value, onChange }) {
               >
                 <CatIcon cat={c} />
                 <span>{c.nombre}</span>
-                <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'var(--ink)', opacity: 0.45 }}>{c.hint}</span>
+                <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'var(--ink)', opacity: 0.66, textAlign: 'right' }}>{c.hint}</span>
               </button>
             )
           })}
@@ -189,7 +152,7 @@ function mensajeAmigable(error) {
   return 'no pudimos guardar. Intenta de nuevo y, si sigue, escríbenos con el botón de ayuda.'
 }
 
-export default function BusinessForm({ business, userId, adicional }) {
+export default function BusinessForm({ business, userId, adicional, foto, horario }) {
   const [name, setName] = useState(business?.name || '')
   const [description, setDescription] = useState(business?.description || '')
   const [category, setCategory] = useState(business?.category || '')
@@ -239,94 +202,69 @@ export default function BusinessForm({ business, userId, adicional }) {
     }
   }
 
+  const direccion = toSlug(slug || name) || 'tu-negocio'
+
   return (
-    <div>
-      <h2 style={{
-        fontFamily: "'Cormorant Garamond', Georgia, serif",
-        fontSize: '24px',
-        fontWeight: 400,
-        color: 'var(--ink)',
-        margin: '0 0 20px',
-      }}>
-        {business ? 'Editar negocio' : adicional ? 'Agregar otro negocio' : 'Crear negocio'}
-      </h2>
+    <>
+      <div className="vt-cu vt-dos">
+        <VistaPrevia name={name} description={description} category={category} giro={giro} precio={precio} foto={foto} horario={horario} />
 
-      <label style={labelStyle}>Nombre</label>
-      <input
-        value={name}
-        onChange={(e) => { setName(e.target.value); if (!slugManual) setSlug(toSlug(e.target.value)) }}
-        style={{ ...inputStyle, marginBottom: '18px' }}
-      />
+        <div className="vt-campos">
+          <div className="vt-f ancho">
+            <label htmlFor="ficha-nombre">Nombre</label>
+            <input id="ficha-nombre" className="vt-in" value={name}
+              onChange={(e) => { setName(e.target.value); if (!slugManual) setSlug(toSlug(e.target.value)) }} />
+          </div>
 
-      <label style={labelStyle}>Descripción</label>
-      <textarea
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        rows={3}
-        placeholder="Cuenta en una o dos líneas qué hace especial a tu negocio. Ej. Hospedaje con encanto en el corazón de Malinalco, casa restaurada con vista al cerro."
-        style={{ ...inputStyle, marginBottom: '18px', resize: 'vertical', minHeight: '80px', lineHeight: 1.5 }}
-      />
+          <div className="vt-f ancho">
+            <label htmlFor="ficha-descripcion">Descripción</label>
+            <textarea id="ficha-descripcion" className="vt-in" value={description} rows={4}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Cuenta en una o dos líneas qué hace especial a tu negocio. Ej. Hospedaje con encanto en el corazón de Malinalco, casa restaurada con vista al cerro." />
+          </div>
 
-      <label style={labelStyle}>Categoría</label>
-      <CategorySelect value={category} onChange={setCategory} />
+          <div className="vt-f">
+            <label id="ficha-categoria">Categoría</label>
+            <CategorySelect value={category} onChange={setCategory} />
+          </div>
 
-      <label style={labelStyle}>Giro (opcional)</label>
-      <input
-        value={giro}
-        onChange={(e) => setGiro(e.target.value.slice(0, 40))}
-        placeholder="Ej. Carnicería, Barbería, Mezcalería, Jardín para bodas"
-        style={inputStyle}
-      />
-      <p style={helpStyle}>Lo que eres exactamente. Aparece junto a tu categoría y hace que te encuentren cuando buscan esa palabra.</p>
+          <div className="vt-f">
+            <label htmlFor="ficha-precio">Precio desde<i>opcional</i></label>
+            <div className="vt-precio">
+              <span aria-hidden="true">$</span>
+              <input id="ficha-precio" className="vt-in" inputMode="numeric" value={precio} placeholder="1500"
+                onChange={(e) => setPrecio(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+              <span aria-hidden="true">MXN</span>
+            </div>
+            <p className="vt-ayuda">La noche, el platillo, el tour. El turista decide más rápido cuando ve un precio.</p>
+          </div>
 
-      <label style={labelStyle}>Precio desde (opcional, MXN)</label>
-      <input
-        inputMode="numeric"
-        value={precio}
-        onChange={(e) => setPrecio(e.target.value.replace(/\D/g, '').slice(0, 6))}
-        placeholder="Ej. 1500 (la noche, el platillo, el tour)"
-        style={inputStyle}
-      />
-      <p style={helpStyle}>El turista decide más rápido cuando ve un precio. Sale destacado en tu ficha junto al botón de WhatsApp.</p>
+          <div className="vt-f ancho">
+            <label htmlFor="ficha-giro">Giro<i>opcional</i></label>
+            <input id="ficha-giro" className="vt-in" value={giro} onChange={(e) => setGiro(e.target.value.slice(0, 40))}
+              placeholder="Ej. Carnicería, Barbería, Mezcalería" />
+            <p className="vt-ayuda">Lo que eres exactamente. Hace que te encuentren cuando buscan esa palabra.</p>
+          </div>
 
-      <p style={helpStyle}>
-        Tu ficha vivirá en:{' '}
-        <span style={{ color: 'var(--verde)', fontWeight: 600, wordBreak: 'break-all' }}>
-          enmalinalco.com/negocio/{toSlug(slug || name) || 'tu-negocio'}
-        </span>{' '}
-        {!editSlug && (
-          <button type="button" onClick={() => setEditSlug(true)} style={{
-            background: 'none', border: 'none', padding: 0, color: 'var(--oro)', fontWeight: 700, cursor: 'pointer', fontSize: 'inherit',
-          }}>Cambiar</button>
-        )}
-      </p>
-      {editSlug && (
-        <>
-          <label style={labelStyle}>Dirección de tu ficha</label>
-          <input
-            value={slug}
-            onChange={(e) => { setSlugManual(true); setSlug(e.target.value) }}
-            onBlur={() => slug && setSlug(toSlug(slug))}
-            placeholder="papeleria-la-bugambilia"
-            style={inputStyle}
-          />
-          <p style={helpStyle}>Es el enlace que compartes con tus clientes. Puedes usar letras, números y guiones.</p>
-        </>
-      )}
+          {editSlug && (
+            <div className="vt-f ancho">
+              <label htmlFor="ficha-slug">Dirección de tu ficha</label>
+              <input id="ficha-slug" className="vt-in" value={slug} autoFocus
+                onChange={(e) => { setSlugManual(true); setSlug(e.target.value) }}
+                onBlur={() => slug && setSlug(toSlug(slug))}
+                placeholder="papeleria-la-bugambilia" />
+              <p className="vt-ayuda">Es el enlace que compartes con tus clientes. Puedes usar letras, números y guiones.</p>
+            </div>
+          )}
+        </div>
+      </div>
 
-      <button onClick={handleSave} style={btnStyle}>
-        Guardar
-      </button>
-
-      {msg && (
-        <p style={{
-          marginTop: '14px',
-          fontSize: '14px',
-          color: msg.startsWith('Error') ? 'var(--terra)' : 'var(--verde)',
-        }}>
-          {msg}
-        </p>
-      )}
-    </div>
+      <Placa msg={msg} texto={<>
+        {business ? 'Tu ficha vive en' : 'Tu ficha vivirá en'} <b>enmalinalco.com/negocio/{direccion}</b>{' '}
+        {!editSlug && <button type="button" className="vt-liga" onClick={() => setEditSlug(true)}>Cambiar</button>}
+      </>}>
+        <button type="button" onClick={handleSave} className="vt-btn">Guardar</button>
+      </Placa>
+    </>
   )
 }

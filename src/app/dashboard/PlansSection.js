@@ -9,14 +9,6 @@ import { useSuscripcion } from './useSuscripcion'
 
 const ORDER = ['malinalli', 'cuauhtli', 'ocelotl']
 
-const h2Style = {
-  fontFamily: "'Cormorant Garamond', Georgia, serif",
-  fontSize: '24px',
-  fontWeight: 400,
-  color: 'var(--ink)',
-  margin: '0 0 6px',
-}
-
 function Check() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--verde)"
@@ -88,8 +80,7 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
         .plan-pulse { animation: planPulse 2s ease-out infinite; }
         @media (prefers-reduced-motion: reduce) { .plan-pulse { animation: none; } }
       `}</style>
-      <h2 style={h2Style}>Tu suscripción</h2>
-      <p style={{ fontSize: '15px', color: 'var(--ink)', opacity: 0.75, marginBottom: '22px' }}>
+      <p style={{ fontSize: '15px', color: 'var(--ink)', opacity: 0.75, margin: '0 0 22px' }}>
         {currentName
           ? <>Estás en el plan{' '}
               <strong style={{
@@ -127,7 +118,7 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
           <button key={k} type="button" aria-pressed={periodo === k} onClick={() => setPeriodo(k)} style={{
             flex: k === 'anual' ? '1.6 1 0' : '1 1 0', minHeight: '42px', border: 0, borderRadius: '9999px', cursor: 'pointer',
             fontFamily: 'inherit', fontSize: '14px', fontWeight: 700,
-            background: periodo === k ? 'var(--ink)' : 'transparent', color: periodo === k ? 'var(--parch)' : 'var(--ink)',
+            background: periodo === k ? 'linear-gradient(100deg, #D2A33C, #F7E6A8 60%, #DDB453)' : 'transparent', color: periodo === k ? '#21180A' : 'var(--ink)',
           }}>{texto}</button>
         ))}
       </div>
@@ -170,7 +161,7 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
             }}>
               {/* Cinta de estado (solo el plan activo la lleva; así las 3 alinean) */}
               {isCurrent && (
-                <span style={ribbon('var(--oro)', 'var(--ink)')}>{activePlan ? 'Tu plan actual' : 'Tu elección'}</span>
+                <span style={ribbon('var(--oro)', '#21180A')}>{activePlan ? 'Tu plan actual' : 'Tu elección'}</span>
               )}
 
               {/* Nombre */}
@@ -197,7 +188,7 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
                   <>
                     <span style={{ fontSize: '30px', fontWeight: 700, color: 'var(--ink)' }}>${fmtPrecio(p.priceAnual)}</span>
                     <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--ink)', opacity: 0.5 }}> /año MXN</span>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#9A7419', marginTop: 4 }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--oro)', marginTop: 4 }}>
                       Te ahorras ${fmtPrecio(p.price * 12 - p.priceAnual)} al año
                     </div>
                   </>
@@ -206,7 +197,7 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
                     <span style={{ fontSize: '15px', color: 'var(--ink)', opacity: 0.45, textDecoration: 'line-through', marginRight: 8 }}>${p.price}</span>
                     <span style={{ fontSize: '30px', fontWeight: 700, color: 'var(--ink)' }}>${fmtPrecio(precioFundador(tier))}</span>
                     <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--ink)', opacity: 0.5 }}> /mes MXN</span>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#9A7419', marginTop: 4 }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--oro)', marginTop: 4 }}>
                       🌵 Fundadores −{FOUNDERS.descuento}% × {FOUNDERS.mesesDescuento} meses · luego ${p.price}
                     </div>
                   </>
@@ -228,13 +219,13 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
                   return (
                     <li key={i} style={{
                       display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '13px', lineHeight: 1.45,
-                      color: esOjo ? '#6E4A0E' : 'var(--ink)', opacity: esOjo ? 1 : 0.82,
+                      color: esOjo ? '#F3E3AE' : 'var(--ink)', opacity: esOjo ? 1 : 0.82,
                       fontWeight: esOjo ? 600 : 400,
                     }}>
                       {esOjo ? <OjoJaguar size={17} style={{ flexShrink: 0, marginTop: '1px' }} /> : <Check />}
                       {esOjo ? (
                         <span style={{ minWidth: 0 }}>
-                          <strong style={{ fontWeight: 800, color: '#8A5E16' }}>{ojoLabel}</strong>
+                          <strong style={{ fontWeight: 800, color: 'var(--oro)' }}>{ojoLabel}</strong>
                           {ojoDesc && <span style={{ fontWeight: 400, color: 'var(--ink)', opacity: 0.85 }}>{' — ' + ojoDesc}</span>}
                         </span>
                       ) : b}
@@ -253,8 +244,8 @@ export default function PlansSection({ businessId, currentPlan, isActive }) {
                   padding: '12px',
                   borderRadius: '9999px',
                   border: isActivo ? '1.5px solid var(--oro)' : 'none',
-                  background: isActivo ? 'transparent' : 'var(--ink)',
-                  color: isActivo ? 'var(--oro)' : 'var(--parch)',
+                  background: isActivo ? 'transparent' : 'linear-gradient(100deg, #D2A33C, #F7E6A8 60%, #DDB453)',
+                  color: isActivo ? 'var(--oro)' : '#21180A',
                   fontSize: '14px',
                   fontWeight: 600,
                   fontFamily: 'inherit',

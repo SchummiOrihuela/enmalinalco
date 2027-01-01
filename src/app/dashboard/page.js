@@ -11,6 +11,7 @@ import FaqForm from './FaqForm'
 import ReviewsList from './ReviewsList'
 import PlansSection from './PlansSection'
 import BotonCancelar from './BotonCancelar'
+import Vitrina from './Vitrina'
 import FoundersWelcome from './FoundersWelcome'
 import OjoJaguar from '@/app/components/OjoJaguar'
 import BackToTop from './BackToTop'
@@ -34,6 +35,7 @@ import {
 } from '@/lib/insights'
 import { ARTICULOS } from '@/lib/articulos'
 import { nombreBonito } from '@/lib/texto'
+import { resumenHorario } from '@/lib/horarioBarra'
 import ScrollProgress from '@/app/components/ScrollProgress'
 
 export default async function DashboardPage({ searchParams }) {
@@ -468,44 +470,35 @@ export default async function DashboardPage({ searchParams }) {
           )}
         </div>
 
-        {/* Secciones — cada tarjeta envuelve un componente hijo */}
+        {/* Secciones de la ficha ("Vitrina") */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <Section id="sec-negocio">
-            <BusinessForm business={business} userId={user.id} adicional={agregando} />
-          </Section>
-          {business && (
-            <Section id="sec-contacto">
+          <Vitrina id="sec-negocio" icono="negocio" ceja="Edita y mira cómo queda"
+            titulo={business ? 'Tu negocio' : agregando ? 'Agrega otro negocio' : 'Crea tu negocio'}>
+            <BusinessForm business={business} userId={user.id} adicional={agregando}
+              foto={(photos.find((p) => p.is_primary) || photos[0])?.url} horario={resumenHorario(hours)} />
+          </Vitrina>
+          {business && <>
+            <Vitrina id="sec-contacto" icono="contacto" ceja="Que te escriban y sepan llegar" titulo="Contacto y ubicación">
               <ContactForm business={business} />
-            </Section>
-          )}
-          {business && (
-            <Section id="sec-horario">
-              <HoursForm businessId={business.id} initialHours={hours} />
-              <ClosuresForm businessId={business.id} initialClosures={closures} />
-            </Section>
-          )}
-          {business && (
-            <Section id="sec-fotos">
+            </Vitrina>
+            <Vitrina id="sec-horario" icono="horario" ceja="Tu semana de un vistazo" titulo="Horarios">
+              <HoursForm businessId={business.id} initialHours={hours}>
+                <ClosuresForm businessId={business.id} initialClosures={closures} />
+              </HoursForm>
+            </Vitrina>
+            <Vitrina id="sec-fotos" icono="fotos" ceja="Lo que enamora al turista" titulo="Fotos">
               <PhotosForm businessId={business.id} initialPhotos={photos} plan={business.plan} />
-            </Section>
-          )}
-          {business && (
-            <Section id="sec-preguntas">
+            </Vitrina>
+            <Vitrina id="sec-preguntas" icono="preguntas" ceja="Que te escriban ya decididos" titulo="Preguntas frecuentes">
               <FaqForm business={business} />
-            </Section>
-          )}
-          {business && (
-            <Section>
-              <ReviewsList businessId={business.id} />
-            </Section>
-          )}
-          {business && (
-            <div id="planes" style={{ scrollMarginTop: '24px' }}>
-              <Section>
-                <PlansSection businessId={business.id} currentPlan={business.plan} isActive={business.is_active} />
-              </Section>
-            </div>
-          )}
+            </Vitrina>
+            <Vitrina icono="resenas" ceja="Lo que dicen de ti" titulo="Reseñas">
+              <div className="vt-cu"><ReviewsList businessId={business.id} /></div>
+            </Vitrina>
+            <Vitrina id="planes" icono="planes" ceja="Tu plan y tus pagos" titulo="Tu suscripción">
+              <div className="vt-cu"><PlansSection businessId={business.id} currentPlan={business.plan} isActive={business.is_active} /></div>
+            </Vitrina>
+          </>}
         </div>
         {business && <BotonCancelar businessId={business.id} isActive={business.is_active} style={{ marginTop: '28px', textAlign: 'center' }} />}
       </main>
@@ -557,21 +550,5 @@ function TierNav({ plan, isActive }) {
       <span style={{ opacity: 0.85 }}>Plan {cur.name}</span>
       <span>· Sube a <strong>{next.name}</strong> {ARG[nextKey]} →</span>
     </a>
-  )
-}
-
-/* Tarjeta contenedora reutilizable */
-function Section({ children, id }) {
-  return (
-    <div id={id} style={{
-      scrollMarginTop: '24px',
-      background: 'var(--surf)',
-      borderRadius: '18px',
-      padding: '28px',
-      border: '1px solid rgba(220,178,74,0.10)',
-      boxShadow: '0 1px 3px rgba(0,0,0,0.18), 0 12px 34px rgba(0,0,0,0.14)',
-    }}>
-      {children}
-    </div>
   )
 }

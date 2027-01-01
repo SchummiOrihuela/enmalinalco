@@ -3,62 +3,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabaseBrowser'
 import { BrandTile } from '@/app/components/BrandIcon'
 import { coordsFromText, enZonaMalinalco } from '@/lib/geo'
-
-const h2Style = {
-  fontFamily: "'Cormorant Garamond', Georgia, serif",
-  fontSize: '24px',
-  fontWeight: 400,
-  color: 'var(--ink)',
-  margin: '0 0 6px',
-}
-
-const labelStyle = {
-  display: 'block',
-  fontSize: '13px',
-  fontWeight: 600,
-  color: 'var(--ink)',
-  opacity: 0.7,
-  marginBottom: '6px',
-}
-
-const inputBase = {
-  width: '100%',
-  padding: '12px 14px',
-  fontSize: '15px',
-  fontFamily: 'inherit',
-  color: 'var(--ink)',
-  background: 'var(--parch)',
-  border: '1.5px solid rgba(128,128,128,0.25)',
-  borderRadius: '10px',
-  outline: 'none',
-}
-
-// Campos de coordenadas: solo lectura, en gris (se llenan con el botón).
-const coordInputStyle = {
-  width: '100%',
-  padding: '12px 14px',
-  fontSize: '15px',
-  fontFamily: 'inherit',
-  color: 'rgba(60,60,60,0.75)',
-  background: 'rgba(128,128,128,0.12)',
-  border: '1.5px solid rgba(128,128,128,0.22)',
-  borderRadius: '10px',
-  outline: 'none',
-  cursor: 'not-allowed',
-}
-
-const btnStyle = {
-  padding: '12px 28px',
-  fontSize: '15px',
-  fontWeight: 600,
-  fontFamily: 'inherit',
-  color: 'var(--parch)',
-  background: 'var(--ink)',
-  border: 'none',
-  borderRadius: '9999px',
-  cursor: 'pointer',
-  marginTop: '20px',
-}
+import { Placa } from './Vitrina'
 
 const FIELDS = [
   { key: 'whatsapp', brand: 'whatsapp', label: 'WhatsApp', placeholder: '55 1234 5678', hint: 'Solo el número, con lada' },
@@ -149,39 +94,40 @@ export default function ContactForm({ business }) {
   }
 
   return (
-    <div>
-      <h2 style={h2Style}>Ubicación y Redes Sociales</h2>
-      <p style={{ fontSize: '13.5px', lineHeight: 1.55, color: 'var(--ink)', opacity: 0.6, margin: '0 0 22px' }}>
-        Deja que tus clientes te encuentren y te escriban con un solo toque.
-      </p>
+    <>
+    <div className="vt-cu">
 
       {/* Dirección (ancho completo) */}
-      <label style={labelStyle}>Dirección</label>
-      <div style={{ display: 'flex', gap: '11px', alignItems: 'center', marginBottom: '18px' }}>
+      <div className="vt-f" style={{ marginBottom: '18px' }}>
+      <label htmlFor="ct-address">Dirección</label>
+      <div style={{ display: 'flex', gap: '11px', alignItems: 'center' }}>
         <BrandTile brand="address" />
         <input
+          id="ct-address"
+          className="vt-in"
           value={form.address}
           onChange={(e) => set('address', e.target.value)}
           placeholder="Calle, número, colonia, Malinalco"
-          style={inputBase}
         />
+      </div>
       </div>
 
       {/* Redes y Maps */}
       {FIELDS.map((f) => (
-        <div key={f.key} style={{ marginBottom: '18px' }}>
-          <label style={labelStyle}>{f.label}</label>
+        <div key={f.key} className="vt-f" style={{ marginBottom: '18px' }}>
+          <label htmlFor={`ct-${f.key}`}>{f.label}</label>
           <div style={{ display: 'flex', gap: '11px', alignItems: 'center' }}>
             <BrandTile brand={f.brand} />
             <input
+              id={`ct-${f.key}`}
+              className="vt-in"
               value={form[f.key]}
               onChange={(e) => set(f.key, e.target.value)}
               placeholder={f.placeholder}
-              style={inputBase}
             />
           </div>
           {f.hint && (
-            <p style={{ fontSize: '12px', color: 'var(--ink)', opacity: 0.5, margin: '5px 0 0 51px' }}>
+            <p className="vt-ayuda" style={{ marginLeft: '51px' }}>
               {f.hint}
             </p>
           )}
@@ -191,10 +137,9 @@ export default function ContactForm({ business }) {
       {/* Ubicación en el mapa (coordenadas) */}
       <div style={{
         marginTop: '6px',
-        marginBottom: '18px',
         padding: '16px 18px',
-        background: 'rgba(28,59,40,0.05)',
-        border: '1.5px solid rgba(220,178,74,0.35)',
+        background: 'rgba(220,178,74,0.07)',
+        border: '1px solid rgba(220,178,74,0.42)',
         borderRadius: '12px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '8px' }}>
@@ -219,7 +164,7 @@ export default function ContactForm({ business }) {
           style={{
             display: 'inline-flex', alignItems: 'center', gap: '8px',
             padding: '10px 18px', fontSize: '14px', fontWeight: 700, fontFamily: 'inherit',
-            color: 'var(--ink)', background: 'rgba(220,178,74,0.9)',
+            color: '#21180A', background: 'linear-gradient(100deg, #D2A33C, #F7E6A8 60%, #DDB453)',
             border: 'none', borderRadius: '9999px',
             cursor: geoBusy ? 'wait' : 'pointer', opacity: geoBusy ? 0.7 : 1,
             marginBottom: '12px',
@@ -237,45 +182,41 @@ export default function ContactForm({ business }) {
         )}
 
         <div style={{ display: 'flex', gap: '11px', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1 1 140px' }}>
-            <label style={labelStyle}>Latitud</label>
+          <div className="vt-f" style={{ flex: '1 1 140px' }}>
+            <label htmlFor="ct-lat">Latitud</label>
             <input
+              id="ct-lat"
+              className="vt-in"
               value={form.lat}
               readOnly
               tabIndex={-1}
               placeholder="Se llena solo"
-              style={coordInputStyle}
+              style={{ background: 'transparent', borderStyle: 'dashed', cursor: 'not-allowed' }}
             />
           </div>
-          <div style={{ flex: '1 1 140px' }}>
-            <label style={labelStyle}>Longitud</label>
+          <div className="vt-f" style={{ flex: '1 1 140px' }}>
+            <label htmlFor="ct-lng">Longitud</label>
             <input
+              id="ct-lng"
+              className="vt-in"
               value={form.lng}
               readOnly
               tabIndex={-1}
               placeholder="Se llena solo"
-              style={coordInputStyle}
+              style={{ background: 'transparent', borderStyle: 'dashed', cursor: 'not-allowed' }}
             />
           </div>
         </div>
-        <p style={{ fontSize: '11.5px', lineHeight: 1.5, color: 'var(--ink)', opacity: 0.5, margin: '8px 0 0' }}>
+        <p className="vt-ayuda">
           Estos campos se llenan automáticamente con el botón de arriba.
         </p>
       </div>
 
-      <button onClick={handleSave} style={btnStyle}>
-        Guardar datos
-      </button>
-
-      {msg && (
-        <p style={{
-          marginTop: '14px',
-          fontSize: '14px',
-          color: msg.startsWith('Error') ? 'var(--terra)' : 'var(--verde)',
-        }}>
-          {msg}
-        </p>
-      )}
     </div>
+
+    <Placa msg={msg} texto="Que te encuentren y te escriban con un solo toque.">
+      <button type="button" onClick={handleSave} className="vt-btn">Guardar datos</button>
+    </Placa>
+    </>
   )
 }

@@ -26,14 +26,11 @@ export default function OnboardingChecklist({ business, photos, hours }) {
   const enGracia = !visible && !!business?.grace_until && new Date(business.grace_until) > new Date()
 
   return (
-    <div style={{
-      margin: '0 0 22px', padding: '20px', borderRadius: '16px',
-      background: 'var(--surf)', color: 'var(--ink)', boxShadow: '0 10px 30px rgba(0,0,0,0.18)',
-    }}>
+    <div className="vt" style={{ margin: '0 0 22px', padding: '20px' }}>
       {!visible && (
         <div role="status" style={{
           display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '12px 14px', marginBottom: '16px',
-          borderRadius: '10px', background: 'rgba(191,80,40,0.10)', border: '1px solid rgba(191,80,40,0.35)', fontSize: '14px', lineHeight: 1.5,
+          borderRadius: '10px', background: 'rgba(255,155,120,0.10)', border: '1px solid rgba(255,155,120,0.4)', fontSize: '14px', lineHeight: 1.5,
         }}>
           <span aria-hidden="true">👁️</span>
           <span>
@@ -50,7 +47,7 @@ export default function OnboardingChecklist({ business, photos, hours }) {
       )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap' }}>
-        <h2 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '26px', fontWeight: 500, margin: 0 }}>
+        <h2 style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: '25px', fontWeight: 600, color: '#F3E3AE', margin: 0 }}>
           Arranca tu ficha
         </h2>
         <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--verde)' }}>{hechos} de {pasos.length} listos</span>
@@ -75,8 +72,8 @@ export default function OnboardingChecklist({ business, photos, hours }) {
                 <span aria-hidden="true" style={{
                   flex: 'none', width: '26px', height: '26px', borderRadius: '50%', display: 'grid', placeItems: 'center',
                   fontSize: '13px', fontWeight: 700,
-                  background: p.ok ? 'var(--verde)' : 'transparent', color: p.ok ? '#fff' : 'var(--ink)',
-                  border: p.ok ? 'none' : '2px solid rgba(37,32,26,0.25)',
+                  background: p.ok ? 'var(--verde)' : 'transparent', color: p.ok ? '#0D1510' : 'var(--ink)',
+                  border: p.ok ? 'none' : '2px solid rgba(246,240,224,0.4)',
                 }}>{p.ok ? '✓' : i + 1}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', fontWeight: 600, fontSize: '15px', textDecoration: p.ok ? 'line-through' : 'none', opacity: p.ok ? 0.6 : 1 }}>{p.titulo}</span>

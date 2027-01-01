@@ -3,14 +3,6 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabaseBrowser'
 
-const h2Style = {
-  fontFamily: "'Cormorant Garamond', Georgia, serif",
-  fontSize: '24px',
-  fontWeight: 400,
-  color: 'var(--ink)',
-  margin: '0 0 6px',
-}
-
 const labelStyle = {
   display: 'block',
   fontSize: '13px',
@@ -24,11 +16,11 @@ const inputStyle = {
   display: 'block',
   width: '100%',
   padding: '12px 14px',
-  fontSize: '15px',
+  fontSize: '16px',
   fontFamily: 'inherit',
   color: 'var(--ink)',
   background: 'var(--surf)',
-  border: '1.5px solid rgba(128,128,128,0.25)',
+  border: '1px solid var(--borde)',
   borderRadius: '10px',
   outline: 'none',
   marginBottom: '18px',
@@ -39,8 +31,8 @@ const btnStyle = {
   fontSize: '15px',
   fontWeight: 600,
   fontFamily: 'inherit',
-  color: 'var(--parch)',
-  background: 'var(--ink)',
+  color: '#21180A',
+  background: 'linear-gradient(100deg, #D2A33C, #F7E6A8 60%, #DDB453)',
   border: 'none',
   borderRadius: '9999px',
   cursor: 'pointer',
@@ -51,9 +43,9 @@ const ghostBtn = {
   fontSize: '14px',
   fontWeight: 600,
   fontFamily: 'inherit',
-  color: 'var(--ink)',
+  color: '#F1D887',
   background: 'transparent',
-  border: '1.5px solid rgba(128,128,128,0.3)',
+  border: '1px solid var(--borde)',
   borderRadius: '9999px',
   cursor: 'pointer',
 }
@@ -115,12 +107,12 @@ export default function ClosuresForm({ businessId, initialClosures }) {
     <div style={{
       marginTop: '24px',
       paddingTop: '24px',
-      borderTop: '1px solid rgba(128,128,128,0.18)',
+      borderTop: '1px solid rgba(220,178,74,0.2)',
     }}>
-      <h2 style={h2Style}>Cierres por temporada</h2>
-      <p style={{ fontSize: '13.5px', lineHeight: 1.55, color: 'var(--ink)', opacity: 0.6, margin: '0 0 18px' }}>
+      <h3 style={{ margin: '0 0 6px', fontSize: '18px', lineHeight: 1.2 }}>Cierres por temporada</h3>
+      <p style={{ fontSize: '13.5px', lineHeight: 1.55, color: 'var(--ink)', opacity: 0.75, margin: '0 0 16px' }}>
         ¿Vas a cerrar unos días o semanas por vacaciones, mantenimiento o una temporada?
-        Prográmalo y cuéntale a tus clientes el porqué — lo verán en tu ficha.
+        Prográmalo y cuéntale a tus clientes el porqué: lo verán en tu ficha.
       </p>
 
       {/* Cierres ya programados */}
@@ -140,7 +132,7 @@ export default function ClosuresForm({ businessId, initialClosures }) {
               {fmt(c.start_date)} — {fmt(c.end_date)}
             </div>
             {c.message && (
-              <div style={{ fontSize: '13.5px', color: 'var(--ink)', opacity: 0.6, marginTop: '3px', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '13.5px', color: 'var(--ink)', opacity: 0.75, marginTop: '3px', lineHeight: 1.45 }}>
                 {c.message}
               </div>
             )}
@@ -168,7 +160,7 @@ export default function ClosuresForm({ businessId, initialClosures }) {
           padding: '20px',
           background: 'var(--parch)',
           borderRadius: '14px',
-          border: '1px solid rgba(128,128,128,0.16)',
+          border: '1px solid var(--borde)',
         }}>
           <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 160px' }}>
@@ -190,7 +182,7 @@ export default function ClosuresForm({ businessId, initialClosures }) {
             style={{ ...inputStyle, resize: 'vertical', minHeight: '76px' }}
           />
 
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
             <button onClick={handleAdd} style={btnStyle}>Guardar cierre</button>
             <button onClick={() => { setOpen(false); resetForm(); setMsg(null) }} style={ghostBtn}>
               Cancelar

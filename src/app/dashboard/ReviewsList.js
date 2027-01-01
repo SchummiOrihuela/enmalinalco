@@ -64,7 +64,7 @@ export default function ReviewsList({ businessId, publico = false }) {
   }, [businessId]);
 
   if (loading) {
-    return <p style={{ fontSize: "14px", color: "var(--ink)", opacity: 0.5 }}>Cargando reseñas...</p>;
+    return <p style={{ fontSize: "14px", color: "var(--ink)", opacity: 0.7, margin: 0 }}>Cargando reseñas...</p>;
   }
 
   const avg =
@@ -74,10 +74,10 @@ export default function ReviewsList({ businessId, publico = false }) {
 
   return (
     <div>
-      <h3 style={h3Style}>Reseñas</h3>
+      {publico && <h3 style={h3Style}>Reseñas</h3>}
 
       {reviews.length === 0 ? (
-        <p style={{ fontSize: "14px", color: "var(--ink)", opacity: 0.5 }}>
+        <p style={{ fontSize: "14px", color: "var(--ink)", opacity: 0.7, margin: 0 }}>
           {publico
             ? "Aún no hay reseñas. ¿Ya lo visitaste? Sé el primero en contar cómo te fue."
             : "Aún no hay reseñas. En cuanto tus clientes te califiquen, aparecerán aquí."}
