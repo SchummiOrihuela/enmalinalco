@@ -17,9 +17,10 @@
 //                  para enlaces de alta intención que no son un negocio del directorio
 //                  (como el botón de reserva directa a canteraycalma.com).
 //   - eventParams→ parámetros extra para ese evento.
+//   - origen     → ref por omisión si la URL no trae ?ref= (p. ej. 'mapa').
 //
 // El tracking NUNCA rompe el clic: si algo falla, el enlace navega igual.
-export default function TrackedLink({ bid, kind, event, eventParams, children, ...props }) {
+export default function TrackedLink({ bid, kind, event, eventParams, origen, children, ...props }) {
   const onClick = () => {
     // 1) Evento a GA4 (visible en Analytics). gtag lo inyecta @next/third-parties.
     try {
@@ -39,7 +40,7 @@ export default function TrackedLink({ bid, kind, event, eventParams, children, .
     if (bid && kind) {
       try {
         // Arrastra el ?ref= de la URL (si vino de una historia/evento) para atribuir.
-        let ref = null
+        let ref = origen || null
         try {
           const p = new URLSearchParams(window.location.search).get('ref')
           if (p) ref = p.slice(0, 80)
