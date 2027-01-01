@@ -338,3 +338,5 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
   (`/_next/image`). Un dominio de fotos nuevo va en `next.config.mjs` y en `HOSTS` de `miniatura.js`.
 - Los puntos palpitan (pedido de Schummi, 31-dic-2026): `bjLate` en brujula.css, cada uno con su retraso `--d`. Solo `transform`/`opacity`; se apaga con "reducir movimiento".
 - "Cómo llegar" de un negocio suma a su contador `maps` con origen `mapa`. En hospedaje el horario se lee como "Recepción", sin punto rojo.
+- **Números claros (1-ene-2027, pedido de Schummi):** en el correo y el PDF todo número dice de cuándo es (mes o total). El dinero sale de `valorEnClaro()`: clientes ENTEROS
+  (contactos → clientes → pesos); si no suma ni un cliente, no se da total del mes. No comparar con el precio del plan. El nombre del mes sale de `mesCerrado()`.

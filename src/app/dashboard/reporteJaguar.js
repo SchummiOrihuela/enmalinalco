@@ -1,6 +1,6 @@
 // Lo que el dueño se lleva del Ojo de Jaguar: el reporte en PDF (Ocēlōtl) y la distinción para compartir.
 import { ojoJaguarSVG } from '@/app/components/OjoJaguar'
-import { pesos } from '@/lib/insights'
+import { pesos, valorEnClaro } from '@/lib/insights'
 
 // Exporta el reporte COMPLETO a una ventana imprimible (PDF). Premium y sólido:
 // consultor, alertas, acciones, KPIs, ROI, oportunidad, meta, recomendaciones por
@@ -16,24 +16,28 @@ export function exportarReporte({ negocio, tier, diagnostico, lectura, acciones,
   // entre tarjetas, nunca a la mitad de una.
   const blk = (t, c, largo = false) => c ? `<section class="${largo ? 'largo' : 'junto'}">${sec(t)}${c}</section>` : ''
   const diagHtml = diagItems.length ? blk('Diagnóstico del Jaguar · lo que Google jamás te dirá', diagItems.map((d) => `<div class="item" style="border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:14px;line-height:1.5;color:#223"><span style="display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7A5A10;background:#F3E9CC;border-radius:6px;padding:2px 8px;margin-bottom:4px">${escD(d.tag)}</span><br><strong>${escD(d.titulo)}</strong> ${escD(d.texto)}<div style="margin-top:4px;color:#2E5A3A;font-weight:600">→ ${escD(d.accion)}</div><div style="margin-top:6px"><span style="display:inline-block;font-size:11.5px;font-weight:800;color:#1C3B28;background:#D8EEDD;border-radius:999px;padding:2px 10px">${escD(d.impacto)}</span></div></div>`).join(''), true) : ''
-  const kpi = (l, v, c = '#1C3B28') => `<div style="flex:1 1 0;min-width:0;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;background:#FBF7EA"><div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8A7A4F;font-weight:700">${l}</div><div style="font-family:Georgia,serif;font-size:24px;color:${c};font-weight:700;margin-top:2px">${v}</div></div>`
+  const kpi = (l, v, c = '#1C3B28', pie = '') => `<div style="flex:1 1 0;min-width:0;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:12px 14px;background:#FBF7EA"><div style="font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8A7A4F;font-weight:700">${l}</div><div style="font-family:Georgia,serif;font-size:24px;color:${c};font-weight:700;margin-top:2px">${v}</div>${pie ? `<div style="font-size:11px;line-height:1.35;color:#6B6052;margin-top:3px">${pie}</div>` : ''}</div>`
   const kpis = [
     salud ? kpi('Salud de ficha', `${salud.score}/100`, salud.score >= 85 ? '#2E7D4F' : salud.score >= 60 ? '#B98A16' : '#BF5028') : '',
-    tasa && tasa.pct !== null ? kpi('Tasa de contacto', `${tasa.pct}%`) : '',
-    ranking ? kpi('Lugar en categoría', `#${ranking.pos} de ${ranking.n}`) : '',
-    delMes ? kpi('Vistas este mes', `+${delMes.vistas}`) : '',
+    tasa && tasa.pct !== null ? kpi('Te contactan', `${tasa.pct} de cada 100`, '#1C3B28', `en total: ${tasa.contactos} contactos de ${tasa.vistas} vistas`) : '',
+    ranking ? kpi('Lugar en categoría', `#${ranking.pos} de ${ranking.n}`, '#1C3B28', 'por vistas de este mes') : '',
+    delMes ? kpi('Vistas este mes', delMes.vistas, '#1C3B28', tasa ? `${tasa.vistas} en total` : '') : '',
   ].join('')
   const avisosHtml = (avisos && avisos.length)
     ? blk('Atiende esto ya', avisos.map((a) => `<div class="item" style="background:${a.tono === 'alta' ? '#FBEAE0' : '#FBF4DD'};border:1px solid ${a.tono === 'alta' ? '#E8C3AE' : '#E4D7B4'};border-radius:10px;padding:10px 14px;margin:0 0 7px;font-size:13.5px;color:#2A2016">${a.icon} ${a.text}</div>`).join(''))
     : ''
   const accs = (acciones || []).map((a) => `<li style="margin:0 0 8px;font-size:14px;color:#2A2016;line-height:1.5">${a.icon} ${a.text}</li>`).join('')
-  const roiHtml = roi && roi.contactos > 0
-    ? blk('Tu mensualidad, en perspectiva',
-      `<div style="background:#FBF4DD;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;color:#2A2016">Este mes generaste <strong>${roi.contactos} contacto(s)</strong>. Si cierras <strong>${roi.cierreTexto}</strong> con un ticket de <strong>${pesos(roi.ticket)}</strong>, son <strong>~${pesos(roi.ingreso)} potenciales</strong>. Tu plan cuesta <strong>${pesos(roi.precio)}</strong>${roi.retorno >= 1 ? ` → <strong>${roi.retorno}× de retorno.</strong>` : '.'}</div>`)
+  // Contactos → posibles clientes → pesos, con la misma cuenta que el correo mensual.
+  const valor = roi ? valorEnClaro(roi) : null
+  const roiHtml = valor
+    ? blk('Lo que va del mes puede valer en ventas',
+      `<div style="background:#FBF4DD;border:1px solid #E4D7B4;border-left:4px solid #B98A16;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;color:#2A2016"><strong style="font-family:Georgia,serif;font-size:18px;color:#1C3B28">${valor.titulo}</strong><br>${valor.texto}<div style="margin-top:6px;font-size:12px;line-height:1.5;color:#6B6052">${valor.nota}</div></div>`)
     : ''
-  const oportHtml = oportunidad
+  const masContactos = oportunidad ? Math.round(oportunidad.noContacto * oportunidad.captura) : 0
+  const masValor = masContactos > 0 ? valorEnClaro({ contactos: masContactos, ticket: oportunidad.ticket, cierre: oportunidad.cierre }) : null
+  const oportHtml = masValor
     ? blk('Lo que se quedó en la mesa',
-      `<div style="background:#FBEAE0;border:1px solid #E8C3AE;border-left:4px solid #BF5028;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;color:#2A2016">Este mes <strong>${oportunidad.visitas}</strong> personas te vieron y <strong>${oportunidad.noContacto}</strong> no te escribieron. Si solo <strong>${oportunidad.capturaTexto}</strong> lo hubiera hecho y cerraras <strong>${oportunidad.cierreTexto}</strong>, son <strong>~${pesos(oportunidad.ingreso)}</strong> que se fueron con alguien más. Casi siempre se recupera con una mejor foto principal.</div>`)
+      `<div style="background:#FBEAE0;border:1px solid #E8C3AE;border-left:4px solid #BF5028;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;color:#2A2016">De <strong>${oportunidad.visitas} vistas</strong> este mes, <strong>${oportunidad.noContacto}</strong> no terminaron en contacto. Si ${oportunidad.capturaTexto} lo hubiera hecho, tendrías <strong>${masContactos} ${masContactos === 1 ? 'contacto' : 'contactos'} más</strong>${masValor.clientes ? `: cerca de <strong>${masValor.clientes} ${masValor.clientes === 1 ? 'cliente' : 'clientes'}</strong> y <strong>${pesos(masValor.ingreso)}</strong>` : ''}. Casi siempre se recupera con una mejor foto principal.</div>`)
     : ''
   const metaHtml = meta && meta.meta
     ? blk('Meta del mes',

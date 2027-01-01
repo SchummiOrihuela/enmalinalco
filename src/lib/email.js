@@ -5,6 +5,7 @@ import { Resend } from "resend";
 import { readFileSync } from "fs";
 import path from "path";
 import { PLANS, DEFAULT_PLAN, FOUNDERS } from "./plans";
+import { mesCerrado } from "./insights";
 
 // Remitente: debe pertenecer a un dominio verificado en Resend.
 const FROM = "Emmanuel de enMalinalco <hola@enmalinalco.com>";
@@ -108,45 +109,44 @@ export async function enviarInvitacion({
 
 // ── Reporte mensual (beneficio Ocēlōtl) ──────────────────────────────
 // Construye el HTML del reporte con los números del mes y lo envía.
-// stats: { vistas, contactos:[{label,total,mes}], comparativa?:string }
+// stats: { vistas, contactos:[{label,total,mes}], valor, comparativa?:string }
+// Dos columnas con nombre: el mes (grande) y el acumulado (chico). Nunca un número sin decir de cuándo es.
 function filaStat(label, total, mes) {
-  const crece = mes > 0
-    ? ` <span style="color:#3A6B47;font-weight:700">▲ +${mes} en el mes</span>`
-    : ""
+  const n = (x) => Number(x || 0).toLocaleString("es-MX")
+  const td = "padding:10px 0;border-bottom:1px solid #EFE7D0;"
   return `<tr>
-    <td style="padding:10px 0;border-bottom:1px solid #EFE7D0;color:#4A4034;font-size:15px">${label}</td>
-    <td style="padding:10px 0;border-bottom:1px solid #EFE7D0;text-align:right;color:#2A2016;font-size:18px;font-weight:700">${total}${crece}</td>
+    <td style="${td}color:#4A4034;font-size:15px;line-height:1.35">${label}</td>
+    <td style="${td}text-align:right;color:#1C3B28;font-size:20px;font-weight:700;width:84px">${n(mes)}</td>
+    <td style="${td}text-align:right;color:#6B6052;font-size:14px;width:84px">${n(total)}</td>
   </tr>`
 }
 
-export async function enviarReporteMensual({ email, negocio, stats }) {
-  if (!process.env.RESEND_API_KEY) throw new Error("Falta RESEND_API_KEY")
-  if (!email) throw new Error("Falta el email del destinatario")
-
-  const resend = new Resend(process.env.RESEND_API_KEY)
+// Arma el correo sin enviarlo (sirve también para previsualizarlo).
+export function renderReporteMensual({ negocio, stats }) {
   const nombre = negocio?.trim() || "tu negocio"
   // Sale el día 1: los números son del mes que acaba de cerrar (hora de México).
-  const [anio, mes] = new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" }).split("-").map(Number)
-  const mesNombre = new Date(Date.UTC(anio, mes - 2, 15)).toLocaleDateString("es-MX", { month: "long", year: "numeric", timeZone: "UTC" })
+  const { mes: nombreMes, largo: mesNombre, sigue } = mesCerrado()
+  const th = "padding:0 0 6px;border-bottom:2px solid #DCB24A;color:#6B6052;font-size:12px;font-weight:700;text-align:right;vertical-align:bottom;"
 
   const filas = (stats.contactos || []).map((c) => filaStat(c.label, c.total, c.mes)).join("")
   const comparativa = stats.comparativa
     ? `<p style="margin:18px 0 0;padding:14px 16px;background:#F0F5F1;border:1px solid #CFE3D4;border-radius:10px;color:#2A2016;font-size:14px">📈 ${stats.comparativa}</p>`
     : ""
 
-  // Valor estimado del mes (ROI): contactos → pesos potenciales vs. precio del plan.
+  // Contactos → posibles clientes → pesos (valorEnClaro en insights.js). Sin comparar con el precio del plan.
   const valor = stats.valor
     ? `<div style="margin:18px 0 0;padding:16px 18px;background:#EAF4EC;border:1px solid #CFE3D4;border-radius:10px">
-        <p style="margin:0 0 4px;color:#B0863A;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Valor estimado del mes</p>
-        <p style="margin:0;color:#1C3B28;font-size:22px;font-weight:700;font-family:Georgia,serif">${stats.valor.ingreso}${stats.valor.retorno ? ` <span style="font-size:14px;color:#3A6B47">· ${stats.valor.retorno}× tu plan</span>` : ""}</p>
-        <p style="margin:6px 0 0;color:#4A4034;font-size:13px;line-height:1.5">${stats.valor.detalle}</p>
+        <p style="margin:0 0 6px;color:#2E6B40;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Lo que ${nombreMes} puede valer en ventas</p>
+        <p style="margin:0;color:#1C3B28;font-size:21px;line-height:1.3;font-weight:700;font-family:Georgia,serif">${stats.valor.titulo}</p>
+        <p style="margin:8px 0 0;color:#2A2016;font-size:14px;line-height:1.5">${stats.valor.texto}</p>
+        <p style="margin:8px 0 0;color:#6B6052;font-size:12px;line-height:1.5">${stats.valor.nota}</p>
       </div>`
     : ""
 
   // Recomendaciones del mes (motor Fase 1).
   const recos = Array.isArray(stats.recomendaciones) && stats.recomendaciones.length
     ? `<div style="margin:18px 0 0;padding:16px 18px;background:#FBF7EC;border:1px solid #EFE2C2;border-radius:10px">
-        <p style="margin:0 0 8px;color:#B0863A;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Tus recomendaciones de este mes</p>
+        <p style="margin:0 0 8px;color:#B0863A;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Qué hacer en ${sigue}</p>
         ${stats.recomendaciones.map((r) => `<p style="margin:0 0 8px;color:#2A2016;font-size:14px;line-height:1.5">${r.icon} ${r.text}</p>`).join("")}
       </div>`
     : ""
@@ -183,13 +183,19 @@ export async function enviarReporteMensual({ email, negocio, stats }) {
     <h1 style="font-family:Georgia,serif;font-size:26px;color:#1C3B28;margin:0 0 4px">${nombre}</h1>
     <p style="color:#6B6052;font-size:14px;margin:0 0 20px">Tus números de ${mesNombre}</p>
     <table style="width:100%;border-collapse:collapse">
-      ${filaStat("👁️ Vistas de tu ficha", stats.vistas.total, stats.vistas.mes)}
+      <tr>
+        <th style="${th}text-align:left">Lo que pasó en tu ficha</th>
+        <th style="${th}color:#1C3B28">En ${nombreMes}</th>
+        <th style="${th}">Total desde que abriste</th>
+      </tr>
+      ${filaStat("👁️ Vieron tu ficha", stats.vistas.total, stats.vistas.mes)}
       ${filas}
     </table>
+    <p style="margin:8px 0 0;color:#6B6052;font-size:12px;line-height:1.5">Contamos veces, no personas: alguien puede ver tu ficha dos veces. Tocar WhatsApp abre el chat, pero no siempre envían el mensaje.</p>
+    ${valor}
+    ${comparativa}
     ${logros}
     ${diag}
-    ${comparativa}
-    ${valor}
     ${recos}
     <p style="margin:22px 0 0;color:#4A4034;font-size:14px;line-height:1.6">
       Gracias por ser <strong>Ocēlōtl</strong>, el plan de referencia del pueblo. Entra a tu panel para ver el detalle y actualizar tus fotos, horarios y promociones.
@@ -201,11 +207,21 @@ export async function enviarReporteMensual({ email, negocio, stats }) {
   </div>
   </body></html>`
 
+  return { html, subject: `${nombre}, tus números de ${mesNombre} en En Malinalco 🐆` }
+}
+
+export async function enviarReporteMensual({ email, negocio, stats }) {
+  if (!process.env.RESEND_API_KEY) throw new Error("Falta RESEND_API_KEY")
+  if (!email) throw new Error("Falta el email del destinatario")
+
+  const resend = new Resend(process.env.RESEND_API_KEY)
+  const { html, subject } = renderReporteMensual({ negocio, stats })
+
   // Resend no lanza el error: lo devuelve. Sin esto, un rechazo contaba como enviado.
   const { data, error } = await resend.emails.send({
     from: FROM,
     to: email,
-    subject: `${nombre}, tus números de ${mesNombre} en En Malinalco 🐆`,
+    subject,
     html,
   })
   if (error) throw new Error(`Resend: ${error.message || error.name}`)
