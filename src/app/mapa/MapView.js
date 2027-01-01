@@ -62,6 +62,8 @@ export default function MapView({ puntos, encuadre, sel, yo, onPunto, onGrupo, o
         else datos.current.onPunto(a.id)
       })
       m.addTo(capaRef.current)
+      // Cada punto palpita a su tiempo: juntos se verían como una alarma.
+      m.getElement()?.style.setProperty('--d', `${((i * 0.83) % 3.6).toFixed(2)}s`)
     })
   }, [])
 
