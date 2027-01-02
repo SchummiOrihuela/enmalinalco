@@ -6,6 +6,7 @@ import { readFileSync } from "fs";
 import path from "path";
 import { PLANS, DEFAULT_PLAN, FOUNDERS } from "./plans";
 import { mesCerrado } from "./insights";
+import { filaIcono, nombreIcono } from "./iconosOro";
 
 // Remitente: debe pertenecer a un dominio verificado en Resend.
 const FROM = "Emmanuel de enMalinalco <hola@enmalinalco.com>";
@@ -111,11 +112,11 @@ export async function enviarInvitacion({
 // Construye el HTML del reporte con los números del mes y lo envía.
 // stats: { vistas, contactos:[{label,total,mes}], valor, comparativa?:string }
 // Dos columnas con nombre: el mes (grande) y el acumulado (chico). Nunca un número sin decir de cuándo es.
-function filaStat(label, total, mes) {
+function filaStat(icono, label, total, mes) {
   const n = (x) => Number(x || 0).toLocaleString("es-MX")
   const td = "padding:10px 0;border-bottom:1px solid #EFE7D0;"
   return `<tr>
-    <td style="${td}color:#4A4034;font-size:15px;line-height:1.35">${label}</td>
+    <td style="${td}color:#4A4034;font-size:15px;line-height:1.35">${filaIcono(icono, label)}</td>
     <td style="${td}text-align:right;color:#1C3B28;font-size:20px;font-weight:700;width:84px">${n(mes)}</td>
     <td style="${td}text-align:right;color:#6B6052;font-size:14px;width:84px">${n(total)}</td>
   </tr>`
@@ -128,9 +129,9 @@ export function renderReporteMensual({ negocio, stats }) {
   const { mes: nombreMes, largo: mesNombre, sigue } = mesCerrado()
   const th = "padding:0 0 6px;border-bottom:2px solid #DCB24A;color:#6B6052;font-size:12px;font-weight:700;text-align:right;vertical-align:bottom;"
 
-  const filas = (stats.contactos || []).map((c) => filaStat(c.label, c.total, c.mes)).join("")
+  const filas = (stats.contactos || []).map((c) => filaStat(c.icono, c.label, c.total, c.mes)).join("")
   const comparativa = stats.comparativa
-    ? `<p style="margin:18px 0 0;padding:14px 16px;background:#F0F5F1;border:1px solid #CFE3D4;border-radius:10px;color:#2A2016;font-size:14px">📈 ${stats.comparativa}</p>`
+    ? `<div style="margin:18px 0 0;padding:14px 16px;background:#F0F5F1;border:1px solid #CFE3D4;border-radius:10px;color:#2A2016;font-size:14px;line-height:1.5">${filaIcono("comparativa", stats.comparativa)}</div>`
     : ""
 
   // Contactos → posibles clientes → pesos (valorEnClaro en insights.js). Sin comparar con el precio del plan.
@@ -147,7 +148,7 @@ export function renderReporteMensual({ negocio, stats }) {
   const recos = Array.isArray(stats.recomendaciones) && stats.recomendaciones.length
     ? `<div style="margin:18px 0 0;padding:16px 18px;background:#FBF7EC;border:1px solid #EFE2C2;border-radius:10px">
         <p style="margin:0 0 8px;color:#B0863A;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">Qué hacer en ${sigue}</p>
-        ${stats.recomendaciones.map((r) => `<p style="margin:0 0 8px;color:#2A2016;font-size:14px;line-height:1.5">${r.icon} ${r.text}</p>`).join("")}
+        ${stats.recomendaciones.map((r) => `<div style="margin:0 0 14px;color:#2A2016;font-size:14px;line-height:1.5">${filaIcono(nombreIcono(r), r.text, { arriba: true })}</div>`).join("")}
       </div>`
     : ""
 
@@ -155,7 +156,7 @@ export function renderReporteMensual({ negocio, stats }) {
   // Logros: lo que mejoró gracias a los consejos del Jaguar.
   const logros = Array.isArray(stats.logros) && stats.logros.length
     ? `<div style="margin:18px 0 0;padding:16px 18px;background:#EAF4EC;border:1px solid #9FCFAD;border-radius:12px">
-        <p style="margin:0 0 8px;color:#2E6B40;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">🏆 Lo que ya lograste</p>
+        <div style="margin:0 0 10px;color:#2E6B40;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase">${filaIcono("logro", "Lo que ya lograste")}</div>
         ${stats.logros.map((l) => `<p style="margin:0 0 6px;color:#1C3B28;font-size:14px;line-height:1.5">✓ ${esc(l)}</p>`).join("")}
       </div>`
     : ""
@@ -188,7 +189,7 @@ export function renderReporteMensual({ negocio, stats }) {
         <th style="${th}color:#1C3B28">En ${nombreMes}</th>
         <th style="${th}">Total desde que abriste</th>
       </tr>
-      ${filaStat("👁️ Vieron tu ficha", stats.vistas.total, stats.vistas.mes)}
+      ${filaStat("vistas", "Vieron tu ficha", stats.vistas.total, stats.vistas.mes)}
       ${filas}
     </table>
     <p style="margin:8px 0 0;color:#6B6052;font-size:12px;line-height:1.5">Contamos veces, no personas: alguien puede ver tu ficha dos veces. Tocar WhatsApp abre el chat, pero no siempre envían el mensaje.</p>

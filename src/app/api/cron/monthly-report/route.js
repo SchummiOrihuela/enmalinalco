@@ -131,7 +131,7 @@ export async function GET(request) {
       } catch (e) { console.error('[monthly-report] diagnóstico', b.id, e?.message) }
 
       const recos = recomendaciones({ business: b, tasa: tasaContacto(b) }, 3)
-        .map((r) => ({ icon: r.icon, text: r.text }))
+        .map((r) => ({ red: r.red, text: r.text }))
 
       await enviarReporteMensual({
         email,
@@ -141,11 +141,11 @@ export async function GET(request) {
           valor,
           recomendaciones: recos,
           contactos: [
-            { label: '💬 Tocaron tu botón de WhatsApp', total: b.whatsapp_clicks || 0, mes: mes(b.whatsapp_clicks, b.whatsapp_clicks_last_month) },
-            { label: '📞 Tocaron para llamarte', total: b.phone_clicks || 0, mes: mes(b.phone_clicks, b.phone_clicks_last_month) },
-            { label: '📍 Pidieron cómo llegar', total: b.maps_clicks || 0, mes: mes(b.maps_clicks, b.maps_clicks_last_month) },
-            { label: '📸 Abrieron tu Instagram', total: b.instagram_clicks || 0, mes: mes(b.instagram_clicks, b.instagram_clicks_last_month) },
-            { label: '👍 Abrieron tu Facebook', total: b.facebook_clicks || 0, mes: mes(b.facebook_clicks, b.facebook_clicks_last_month) },
+            { icono: 'whatsapp', label: 'Tocaron tu botón de WhatsApp', total: b.whatsapp_clicks || 0, mes: mes(b.whatsapp_clicks, b.whatsapp_clicks_last_month) },
+            { icono: 'telefono', label: 'Tocaron para llamarte', total: b.phone_clicks || 0, mes: mes(b.phone_clicks, b.phone_clicks_last_month) },
+            { icono: 'ruta', label: 'Pidieron cómo llegar', total: b.maps_clicks || 0, mes: mes(b.maps_clicks, b.maps_clicks_last_month) },
+            { icono: 'instagram', label: 'Abrieron tu Instagram', total: b.instagram_clicks || 0, mes: mes(b.instagram_clicks, b.instagram_clicks_last_month) },
+            { icono: 'facebook', label: 'Abrieron tu Facebook', total: b.facebook_clicks || 0, mes: mes(b.facebook_clicks, b.facebook_clicks_last_month) },
           ],
           comparativa,
           diagnostico,
