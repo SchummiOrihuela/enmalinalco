@@ -323,6 +323,8 @@ Meta de negocio: crecer reserva directa (canteraycalma.com) y llenar los 50 cupo
 - El SDK de Resend NO lanza errores: los devuelve en `error`. Revisarlo siempre. Si algo del resumen falla, llega aviso a soporte@ (`fallaResumenEmail`).
 - **Números claros (1-ene-2027, pedido de Schummi):** en el correo y el PDF todo número dice de cuándo es (mes o total). El dinero sale de `valorEnClaro()`: clientes ENTEROS
   (contactos → clientes → pesos); si no suma ni un cliente, no se da total del mes. No comparar con el precio del plan. El nombre del mes sale de `mesCerrado()`.
+- **Iconos "Noche y oro" (1-ene-2027, elegidos por Schummi):** correo y PDF sin emojis; `filaIcono()` / `nombreIcono()` en `src/lib/iconosOro.js`. Son PNG en
+  `public/img/iconos-oro/` (Gmail y Outlook no muestran SVG) y salen de `node scripts/iconos-oro.mjs`. Un aviso u origen nuevo con emoji nuevo va también en `DE_EMOJI`.
 
 ## Formularios del panel en "Vitrina" (31-dic-2026, elegido por Schummi)
 - Cada sección donde el dueño llena su ficha va en `dashboard/Vitrina.js` (encabezado con medallón + `<Placa>` de oro con el botón de guardar). Los colores

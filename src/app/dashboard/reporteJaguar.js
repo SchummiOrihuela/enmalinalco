@@ -1,12 +1,14 @@
 // Lo que el dueño se lleva del Ojo de Jaguar: el reporte en PDF (Ocēlōtl) y la distinción para compartir.
 import { ojoJaguarSVG } from '@/app/components/OjoJaguar'
 import { pesos, valorEnClaro } from '@/lib/insights'
+import { filaIcono, nombreIcono } from '@/lib/iconosOro'
 
 // Exporta el reporte COMPLETO a una ventana imprimible (PDF). Premium y sólido:
 // consultor, alertas, acciones, KPIs, ROI, oportunidad, meta, recomendaciones por
 // red y Fase 2 (mejor franja, geo y atribución). Nada se queda fuera.
 export function exportarReporte({ negocio, tier, diagnostico, lectura, acciones, avisos, salud, tasa, ranking, roi, oportunidad, meta, recosPorRed, delMes, fase2 }) {
   const fecha = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
+  const fila = (nombre, texto, lado = 30) => filaIcono(nombre, texto, { lado, sitio: window.location.origin })
   const planName = tier === 3 ? 'Ocēlōtl' : tier === 2 ? 'Cuāuhtli' : 'Malinalli'
   const escD = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))
   const diagItems = diagnostico ? (tier >= 2 ? diagnostico.items : diagnostico.items.slice(0, 1)) : []
@@ -24,9 +26,9 @@ export function exportarReporte({ negocio, tier, diagnostico, lectura, acciones,
     delMes ? kpi('Vistas este mes', delMes.vistas, '#1C3B28', tasa ? `${tasa.vistas} en total` : '') : '',
   ].join('')
   const avisosHtml = (avisos && avisos.length)
-    ? blk('Atiende esto ya', avisos.map((a) => `<div class="item" style="background:${a.tono === 'alta' ? '#FBEAE0' : '#FBF4DD'};border:1px solid ${a.tono === 'alta' ? '#E8C3AE' : '#E4D7B4'};border-radius:10px;padding:10px 14px;margin:0 0 7px;font-size:13.5px;color:#2A2016">${a.icon} ${a.text}</div>`).join(''))
+    ? blk('Atiende esto ya', avisos.map((a) => `<div class="item" style="background:${a.tono === 'alta' ? '#FBEAE0' : '#FBF4DD'};border:1px solid ${a.tono === 'alta' ? '#E8C3AE' : '#E4D7B4'};border-radius:10px;padding:10px 14px;margin:0 0 7px;font-size:13.5px;color:#2A2016;line-height:1.5">${fila(nombreIcono(a), a.text)}</div>`).join(''))
     : ''
-  const accs = (acciones || []).map((a) => `<li style="margin:0 0 8px;font-size:14px;color:#2A2016;line-height:1.5">${a.icon} ${a.text}</li>`).join('')
+  const accs = (acciones || []).map((a) => `<div class="item" style="margin:0 0 10px;font-size:14px;color:#2A2016;line-height:1.5">${fila(nombreIcono(a), a.text)}</div>`).join('')
   // Contactos → posibles clientes → pesos, con la misma cuenta que el correo mensual.
   const valor = roi ? valorEnClaro(roi) : null
   const roiHtml = valor
@@ -50,16 +52,16 @@ export function exportarReporte({ negocio, tier, diagnostico, lectura, acciones,
     for (const red of Object.keys(recosPorRed)) {
       const items = (recosPorRed[red] || []).slice(0, 2)
       if (!items.length) continue
-      rr += `<div class="item" style="margin:0 0 10px;padding:12px 14px;border:1px solid #E4D7B4;border-radius:12px;background:#FFFDF6"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8A7A4F;font-weight:700;margin-bottom:4px">${redLabels[red] || red}</div>` +
-        items.map((r) => `<div style="font-size:13.5px;color:#2A2016;line-height:1.5;margin:0 0 4px">${r.icon} ${r.text}</div>`).join('') + `</div>`
+      rr += `<div class="item" style="margin:0 0 10px;padding:12px 14px;border:1px solid #E4D7B4;border-radius:12px;background:#FFFDF6"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8A7A4F;font-weight:700;margin-bottom:8px">${fila(nombreIcono({ red }), redLabels[red] || red)}</div>` +
+        items.map((r) => `<div style="font-size:13.5px;color:#2A2016;line-height:1.5;margin:0 0 6px;padding-left:41px">${r.text}</div>`).join('') + `</div>`
     }
     recosHtml = blk('Recomendaciones por red', rr, true)
   }
   let fase2Html = ''
   if (fase2) {
-    if (fase2.heatmap && fase2.heatmap.mejorTexto) fase2Html += blk('¿A qué hora te buscan?', `<div style="font-size:14px;color:#2A2016;background:#FFFDF6;border:1px solid #E4D7B4;border-radius:12px;padding:12px 14px">🔥 Tu mejor franja: <strong>${fase2.heatmap.mejorTexto}</strong>. Publica tus promos y ten personal de más ahí.</div>`)
+    if (fase2.heatmap && fase2.heatmap.mejorTexto) fase2Html += blk('¿A qué hora te buscan?', `<div style="font-size:14px;color:#2A2016;background:#FFFDF6;border:1px solid #E4D7B4;border-radius:12px;padding:12px 14px;line-height:1.5">${fila('hora', `Tu mejor franja: <strong>${fase2.heatmap.mejorTexto}</strong>. Publica tus promos y ten personal de más ahí.`)}</div>`)
     if (fase2.geo && fase2.geo.total > 0) fase2Html += blk('¿De dónde vienen?', fase2.geo.filas.map((g) => `<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#2A2016;margin:5px 0"><span style="width:190px">${escD(g.label)}</span><span style="flex:1;height:8px;border-radius:99px;background:#EDE4CE;overflow:hidden"><span style="display:block;height:100%;width:${Math.max(g.pct, 3)}%;background:linear-gradient(90deg,#F0D77A,#3A6B47)"></span></span><strong style="width:40px;text-align:right">${g.pct}%</strong></div>`).join(''))
-    if (fase2.atribucion && fase2.atribucion.length) fase2Html += blk('De dónde llegan tus clientes', fase2.atribucion.slice(0, 8).map((a) => `<div class="item" style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#2A2016;padding:7px 0;border-bottom:1px solid #EFE6CC"><span>${a.icono || '🔗'} <strong>${escD(a.nombre || a.slug || a.ref)}</strong></span><span style="white-space:nowrap;opacity:.8">${a.vistas} vistas · ${a.contactos} contactos</span></div>`).join(''))
+    if (fase2.atribucion && fase2.atribucion.length) fase2Html += blk('De dónde llegan tus clientes', fase2.atribucion.slice(0, 8).map((a) => `<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#2A2016;padding:7px 0;border-bottom:1px solid #EFE6CC"><span>${fila(nombreIcono(a), `<strong>${escD(a.nombre || a.slug || a.ref)}</strong>`, 26)}</span><span style="white-space:nowrap;opacity:.8">${a.vistas} vistas · ${a.contactos} contactos</span></div>`).join(''))
   }
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ojo de Jaguar — ${negocio || 'Mi negocio'}</title>
   <style>
@@ -87,7 +89,7 @@ export function exportarReporte({ negocio, tier, diagnostico, lectura, acciones,
       ${avisosHtml}
       ${lectura ? blk('La lectura de tu consultor', `<div style="background:#EAF4EC;border:1px solid #CFE3D4;border-left:4px solid #3A6B47;border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.6;color:#223">${lectura}<div style="margin-top:8px;font-size:12px;color:#6B6052;font-style:italic">— Tu consultor En Malinalco</div></div>`) : ''}
       ${diagHtml}
-      ${blk('Tus acciones de la semana', accs ? `<ol style="padding-left:18px;margin:0">${accs}</ol>` : '')}
+      ${blk('Tus acciones de la semana', accs)}
       ${blk('Tus números', kpis ? `<div style="display:flex;gap:10px">${kpis}</div>` : '')}
       ${roiHtml}
       ${oportHtml}
